@@ -1,12 +1,12 @@
-package usecase_test
+package cancelbullet_test
 
 import (
 	"fmt"
 	"testing"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase/mocks"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/cancelbullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -15,7 +15,7 @@ import (
 type CancelBulletUseCaseSuite struct {
 	suite.Suite
 	bulletRepoMock *mocks.MockBulletRepository
-	uc             *usecase.CancelBullet
+	uc             *cancelbullet.Usecase
 }
 
 func TestCancelBulletUseCaseSuite(t *testing.T) {
@@ -24,7 +24,7 @@ func TestCancelBulletUseCaseSuite(t *testing.T) {
 
 func (s *CancelBulletUseCaseSuite) SetupTest() {
 	s.bulletRepoMock = mocks.NewMockBulletRepository(s.T())
-	s.uc = usecase.NewCancelBullet(s.bulletRepoMock)
+	s.uc = cancelbullet.NewUsecase(s.bulletRepoMock)
 }
 
 func (s *CancelBulletUseCaseSuite) TestCancelBullet_NotFound() {
@@ -33,7 +33,7 @@ func (s *CancelBulletUseCaseSuite) TestCancelBullet_NotFound() {
 		Return(nil, domain.ErrNotFound).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CancelBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), cancelbullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -49,7 +49,7 @@ func (s *CancelBulletUseCaseSuite) TestCancelBullet_AlreadyCanceled() {
 		}, nil).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CancelBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), cancelbullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -65,7 +65,7 @@ func (s *CancelBulletUseCaseSuite) TestCancelBullet_NotOpen() {
 		}, nil).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CancelBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), cancelbullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -88,7 +88,7 @@ func (s *CancelBulletUseCaseSuite) TestCancelBullet_SaveError() {
 		Return(wantErr).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CancelBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), cancelbullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -97,7 +97,7 @@ func (s *CancelBulletUseCaseSuite) TestCancelBullet_SaveError() {
 }
 
 func (s *CancelBulletUseCaseSuite) TestCancelBullet_Success() {
-	input := usecase.CancelBulletInput{
+	input := cancelbullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	}

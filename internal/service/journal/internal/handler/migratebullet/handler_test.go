@@ -9,7 +9,6 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet/mocks"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -67,7 +66,7 @@ func TestJournalServer_MigrateBullet(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.MigrateBulletInput{
+						migratebullet.Input{
 							ID:     bulletID,
 							UserID: migrated.UserID,
 						},
@@ -88,7 +87,7 @@ func TestJournalServer_MigrateBullet(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.MigrateBulletInput{
+						migratebullet.Input{
 							ID:     bulletID,
 							UserID: migrated.UserID,
 						},
@@ -109,7 +108,7 @@ func TestJournalServer_MigrateBullet(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.MigrateBulletInput{
+						migratebullet.Input{
 							ID:     bulletID,
 							UserID: migrated.UserID,
 						},
@@ -132,7 +131,7 @@ func TestJournalServer_MigrateBullet(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.MigrateBulletInput{
+						migratebullet.Input{
 							ID:     bulletID,
 							UserID: migrated.UserID,
 						},

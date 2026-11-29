@@ -8,7 +8,6 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
@@ -16,7 +15,7 @@ import (
 )
 
 type ListBulletsUsecase interface {
-	Execute(ctx context.Context, in usecase.ListBulletsInput) ([]*domain.Bullet, error)
+	Execute(ctx context.Context, in Input) ([]*domain.Bullet, error)
 }
 
 type Handler struct {
@@ -33,7 +32,7 @@ func NewHandler(uc ListBulletsUsecase, logger *slog.Logger) *Handler {
 
 func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
 	r := postgres.NewBulletRepository(pool)
-	uc := usecase.NewListBullets(r)
+	uc := NewUsecase(r)
 	return NewHandler(uc, logger)
 }
 
@@ -44,7 +43,7 @@ func (h *Handler) Handle(ctx context.Context, req *journalv1.ListBulletsRequest)
 		return nil, status.Error(codes.InvalidArgument, "invalid user id")
 	}
 
-	bullets, err := h.uc.Execute(ctx, usecase.ListBulletsInput{UserID: userID})
+	bullets, err := h.uc.Execute(ctx, Input{UserID: userID})
 	if err != nil {
 		h.logger.Error("failed to list bullets", "error", err)
 		return nil, status.Error(codes.Internal, "internal error")

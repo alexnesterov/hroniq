@@ -1,26 +1,27 @@
-package usecase
+package migratebullet
 
 import (
 	"context"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port"
 	"github.com/google/uuid"
 )
 
-type MigrateBullet struct {
-	repo BulletRepository
+type Usecase struct {
+	repo port.BulletRepository
 }
 
-func NewMigrateBullet(repo BulletRepository) *MigrateBullet {
-	return &MigrateBullet{repo: repo}
+func NewUsecase(repo port.BulletRepository) *Usecase {
+	return &Usecase{repo: repo}
 }
 
-type MigrateBulletInput struct {
+type Input struct {
 	ID     uuid.UUID
 	UserID uuid.UUID
 }
 
-func (uc *MigrateBullet) Execute(ctx context.Context, in MigrateBulletInput) (*domain.Bullet, error) {
+func (uc *Usecase) Execute(ctx context.Context, in Input) (*domain.Bullet, error) {
 	bullet, err := uc.repo.Get(ctx, in.ID, in.UserID)
 	if err != nil {
 		return nil, err

@@ -9,7 +9,6 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets/mocks"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -66,7 +65,7 @@ func TestJournalServer_ListBullets(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.ListBulletsInput{UserID: userID},
+						listbullets.Input{UserID: userID},
 					).
 					Return(nil, assert.AnError).
 					Once()
@@ -83,7 +82,7 @@ func TestJournalServer_ListBullets(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.ListBulletsInput{UserID: userID},
+						listbullets.Input{UserID: userID},
 					).
 					Return([]*domain.Bullet{{}}, nil).
 					Once()
@@ -100,7 +99,7 @@ func TestJournalServer_ListBullets(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.ListBulletsInput{UserID: userID},
+						listbullets.Input{UserID: userID},
 					).
 					Return([]*domain.Bullet{task}, nil).
 					Once()
@@ -121,7 +120,7 @@ func TestJournalServer_ListBullets(t *testing.T) {
 				m.EXPECT().
 					Execute(
 						mock.Anything,
-						usecase.ListBulletsInput{UserID: userID},
+						listbullets.Input{UserID: userID},
 					).
 					Return([]*domain.Bullet{task, event, note}, nil).
 					Once()

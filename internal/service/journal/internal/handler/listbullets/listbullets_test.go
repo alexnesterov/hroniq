@@ -1,12 +1,12 @@
-package usecase_test
+package listbullets_test
 
 import (
 	"errors"
 	"testing"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase/mocks"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -15,7 +15,7 @@ import (
 type ListBulletsUseCaseSuite struct {
 	suite.Suite
 	bulletRepoMock *mocks.MockBulletRepository
-	uc             *usecase.ListBullets
+	uc             *listbullets.Usecase
 }
 
 func TestListBulletsUseCaseSuite(t *testing.T) {
@@ -24,7 +24,7 @@ func TestListBulletsUseCaseSuite(t *testing.T) {
 
 func (s *ListBulletsUseCaseSuite) SetupTest() {
 	s.bulletRepoMock = mocks.NewMockBulletRepository(s.T())
-	s.uc = usecase.NewListBullets(s.bulletRepoMock)
+	s.uc = listbullets.NewUsecase(s.bulletRepoMock)
 }
 
 func (s *ListBulletsUseCaseSuite) TestListBullets_ListError() {
@@ -35,7 +35,7 @@ func (s *ListBulletsUseCaseSuite) TestListBullets_ListError() {
 		Return(nil, wantErr).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.ListBulletsInput{UserID: uuid.New()})
+	got, gotErr := s.uc.Execute(s.T().Context(), listbullets.Input{UserID: uuid.New()})
 	s.Nil(got)
 	s.ErrorIs(gotErr, wantErr)
 }
@@ -48,7 +48,7 @@ func (s *ListBulletsUseCaseSuite) TestListBullets_Empty() {
 
 	userID := uuid.New()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.ListBulletsInput{UserID: userID})
+	got, gotErr := s.uc.Execute(s.T().Context(), listbullets.Input{UserID: userID})
 	s.NoError(gotErr)
 	s.Len(got, 0)
 }
@@ -62,7 +62,7 @@ func (s *ListBulletsUseCaseSuite) TestListBullets_Success() {
 		Return(want, nil).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.ListBulletsInput{UserID: userID})
+	got, gotErr := s.uc.Execute(s.T().Context(), listbullets.Input{UserID: userID})
 	s.NoError(gotErr)
 	s.Equal(want, got)
 }

@@ -1,34 +1,35 @@
-package usecase
+package completebullet
 
 import (
 	"context"
 	"errors"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port"
 	"github.com/google/uuid"
 )
 
-type CancelBullet struct {
-	repo BulletRepository
+type Usecase struct {
+	repo port.BulletRepository
 }
 
-func NewCancelBullet(repo BulletRepository) *CancelBullet {
-	return &CancelBullet{repo: repo}
+func NewUsecase(repo port.BulletRepository) *Usecase {
+	return &Usecase{repo: repo}
 }
 
-type CancelBulletInput struct {
+type Input struct {
 	ID     uuid.UUID
 	UserID uuid.UUID
 }
 
-func (uc *CancelBullet) Execute(ctx context.Context, in CancelBulletInput) (*domain.Bullet, error) {
+func (uc *Usecase) Execute(ctx context.Context, in Input) (*domain.Bullet, error) {
 	bullet, err := uc.repo.Get(ctx, in.ID, in.UserID)
 	if err != nil {
 		return nil, err
 	}
 
-	err = bullet.Cancel()
-	if errors.Is(err, domain.ErrBulletAlreadyCancelled) {
+	err = bullet.Complete()
+	if errors.Is(err, domain.ErrBulletAlreadyCompleted) {
 		return bullet, nil
 	}
 	if err != nil {
