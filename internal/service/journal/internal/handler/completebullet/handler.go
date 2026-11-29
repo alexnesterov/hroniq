@@ -9,7 +9,6 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
@@ -17,7 +16,7 @@ import (
 )
 
 type CompleteBulletUsecase interface {
-	Execute(ctx context.Context, in usecase.CompleteBulletInput) (*domain.Bullet, error)
+	Execute(ctx context.Context, in Input) (*domain.Bullet, error)
 }
 
 type Handler struct {
@@ -34,7 +33,7 @@ func NewHandler(uc CompleteBulletUsecase, logger *slog.Logger) *Handler {
 
 func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
 	r := postgres.NewBulletRepository(pool)
-	uc := usecase.NewCompleteBullet(r)
+	uc := NewUsecase(r)
 	return NewHandler(uc, logger)
 }
 
@@ -54,7 +53,7 @@ func (h *Handler) Handle(
 		return nil, status.Error(codes.InvalidArgument, "invalid bullet id")
 	}
 
-	bullet, err := h.uc.Execute(ctx, usecase.CompleteBulletInput{
+	bullet, err := h.uc.Execute(ctx, Input{
 		ID:     bulletID,
 		UserID: userID,
 	})

@@ -15,11 +15,10 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
 )
 
 type CreateBulletUsecase interface {
-	Execute(ctx context.Context, in usecase.CreateBulletInput) (*domain.Bullet, error)
+	Execute(ctx context.Context, in Input) (*domain.Bullet, error)
 }
 
 type Handler struct {
@@ -36,7 +35,7 @@ func NewHandler(uc CreateBulletUsecase, logger *slog.Logger) *Handler {
 
 func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
 	r := postgres.NewBulletRepository(pool)
-	uc := usecase.NewCreateBullet(r)
+	uc := NewUsecase(r)
 	return NewHandler(uc, logger)
 }
 
@@ -56,7 +55,7 @@ func (h *Handler) Handle(
 		return nil, status.Error(codes.InvalidArgument, "invalid kind")
 	}
 
-	input := usecase.CreateBulletInput{
+	input := Input{
 		UserID:  userID,
 		Kind:    kind,
 		Content: req.GetContent(),

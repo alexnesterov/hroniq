@@ -1,12 +1,12 @@
-package usecase_test
+package createbullet_test
 
 import (
 	"errors"
 	"testing"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase/mocks"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/createbullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -18,14 +18,14 @@ func TestCreateBulletUseCase(t *testing.T) {
 
 	cases := []struct {
 		name      string
-		input     usecase.CreateBulletInput
+		input     createbullet.Input
 		setupMock func(m *mocks.MockBulletRepository)
 		want      *domain.Bullet
 		wantErr   error
 	}{
 		{
 			name: "empty type",
-			input: usecase.CreateBulletInput{
+			input: createbullet.Input{
 				Kind:    "",
 				Content: "Заголовок",
 			},
@@ -35,7 +35,7 @@ func TestCreateBulletUseCase(t *testing.T) {
 		},
 		{
 			name: "repo error",
-			input: usecase.CreateBulletInput{
+			input: createbullet.Input{
 				Kind:    domain.KindTask,
 				Content: "Заголовок",
 				UserID:  uuid.New(),
@@ -51,7 +51,7 @@ func TestCreateBulletUseCase(t *testing.T) {
 		},
 		{
 			name: "empty content",
-			input: usecase.CreateBulletInput{
+			input: createbullet.Input{
 				Kind:    domain.KindTask,
 				Content: "",
 			},
@@ -61,7 +61,7 @@ func TestCreateBulletUseCase(t *testing.T) {
 		},
 		{
 			name: "success",
-			input: usecase.CreateBulletInput{
+			input: createbullet.Input{
 				Content: "Заголовок",
 				Kind:    domain.KindTask,
 				UserID:  uuid.New(),
@@ -81,7 +81,7 @@ func TestCreateBulletUseCase(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			mockRepo := mocks.NewMockBulletRepository(t)
 			tc.setupMock(mockRepo)
-			uc := usecase.NewCreateBullet(mockRepo)
+			uc := createbullet.NewUsecase(mockRepo)
 
 			got, gotErr := uc.Execute(t.Context(), tc.input)
 			if tc.wantErr != nil {

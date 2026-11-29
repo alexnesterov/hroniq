@@ -1,4 +1,4 @@
-package usecase_test
+package migratebullet_test
 
 import (
 	"errors"
@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase/mocks"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -16,7 +16,7 @@ import (
 type MigrateBulletUseCaseSuite struct {
 	suite.Suite
 	bulletRepoMock *mocks.MockBulletRepository
-	uc             *usecase.MigrateBullet
+	uc             *migratebullet.Usecase
 }
 
 func TestMigrateBulletUseCaseSuite(t *testing.T) {
@@ -25,7 +25,7 @@ func TestMigrateBulletUseCaseSuite(t *testing.T) {
 
 func (s *MigrateBulletUseCaseSuite) SetupTest() {
 	s.bulletRepoMock = mocks.NewMockBulletRepository(s.T())
-	s.uc = usecase.NewMigrateBullet(s.bulletRepoMock)
+	s.uc = migratebullet.NewUsecase(s.bulletRepoMock)
 }
 
 func (s *MigrateBulletUseCaseSuite) TestMigrateBullet_NotFound() {
@@ -37,7 +37,7 @@ func (s *MigrateBulletUseCaseSuite) TestMigrateBullet_NotFound() {
 		Return(nil, domain.ErrNotFound).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.MigrateBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), migratebullet.Input{
 		ID:     id,
 		UserID: userID,
 	})
@@ -69,7 +69,7 @@ func (s *MigrateBulletUseCaseSuite) TestMigrateBullet_SaveError() {
 		Return(wantErr).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.MigrateBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), migratebullet.Input{
 		ID:     id,
 		UserID: userID,
 	})
@@ -92,7 +92,7 @@ func (s *MigrateBulletUseCaseSuite) TestMigrateBullet_NotOpenTask() {
 		Return(bullet, nil).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.MigrateBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), migratebullet.Input{
 		ID:     id,
 		UserID: userID,
 	})
@@ -124,7 +124,7 @@ func (s *MigrateBulletUseCaseSuite) TestMigrateBullet_Success() {
 		Return(nil).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.MigrateBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), migratebullet.Input{
 		ID:     id,
 		UserID: userID,
 	})

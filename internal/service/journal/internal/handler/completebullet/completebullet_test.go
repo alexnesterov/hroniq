@@ -1,12 +1,12 @@
-package usecase_test
+package completebullet_test
 
 import (
 	"errors"
 	"testing"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase/mocks"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/completebullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -15,7 +15,7 @@ import (
 type CompleteBulletUseCaseSuite struct {
 	suite.Suite
 	bulletRepoMock *mocks.MockBulletRepository
-	uc             *usecase.CompleteBullet
+	uc             *completebullet.Usecase
 }
 
 func TestCompleteBulletUseCaseSuite(t *testing.T) {
@@ -24,7 +24,7 @@ func TestCompleteBulletUseCaseSuite(t *testing.T) {
 
 func (s *CompleteBulletUseCaseSuite) SetupTest() {
 	s.bulletRepoMock = mocks.NewMockBulletRepository(s.T())
-	s.uc = usecase.NewCompleteBullet(s.bulletRepoMock)
+	s.uc = completebullet.NewUsecase(s.bulletRepoMock)
 }
 
 func (s *CompleteBulletUseCaseSuite) TestCompleteBullet_NotFound() {
@@ -33,7 +33,7 @@ func (s *CompleteBulletUseCaseSuite) TestCompleteBullet_NotFound() {
 		Return(nil, domain.ErrNotFound).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CompleteBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), completebullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -50,7 +50,7 @@ func (s *CompleteBulletUseCaseSuite) TestCompleteBullet_AlreadyCompleted() {
 		}, nil).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CompleteBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), completebullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -67,7 +67,7 @@ func (s *CompleteBulletUseCaseSuite) TestCompleteBullet_ValidationError() {
 		}, nil).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CompleteBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), completebullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -92,7 +92,7 @@ func (s *CompleteBulletUseCaseSuite) TestCompleteBullet_SaveError() {
 		Return(wantErr).
 		Once()
 
-	got, gotErr := s.uc.Execute(s.T().Context(), usecase.CompleteBulletInput{
+	got, gotErr := s.uc.Execute(s.T().Context(), completebullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	})
@@ -101,7 +101,7 @@ func (s *CompleteBulletUseCaseSuite) TestCompleteBullet_SaveError() {
 }
 
 func (s *CompleteBulletUseCaseSuite) TestCompleteBullet_Success() {
-	input := usecase.CompleteBulletInput{
+	input := completebullet.Input{
 		ID:     uuid.New(),
 		UserID: uuid.New(),
 	}

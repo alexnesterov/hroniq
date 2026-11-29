@@ -8,7 +8,7 @@ import (
 	"context"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -49,7 +49,7 @@ func (_m *MockMigrateBulletUsecase) EXPECT() *MockMigrateBulletUsecase_Expecter 
 }
 
 // Execute provides a mock function for the type MockMigrateBulletUsecase
-func (_mock *MockMigrateBulletUsecase) Execute(ctx context.Context, in usecase.MigrateBulletInput) (*domain.Bullet, error) {
+func (_mock *MockMigrateBulletUsecase) Execute(ctx context.Context, in migratebullet.Input) (*domain.Bullet, error) {
 	ret := _mock.Called(ctx, in)
 
 	if len(ret) == 0 {
@@ -58,17 +58,17 @@ func (_mock *MockMigrateBulletUsecase) Execute(ctx context.Context, in usecase.M
 
 	var r0 *domain.Bullet
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.MigrateBulletInput) (*domain.Bullet, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, migratebullet.Input) (*domain.Bullet, error)); ok {
 		return returnFunc(ctx, in)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.MigrateBulletInput) *domain.Bullet); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, migratebullet.Input) *domain.Bullet); ok {
 		r0 = returnFunc(ctx, in)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*domain.Bullet)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, usecase.MigrateBulletInput) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, migratebullet.Input) error); ok {
 		r1 = returnFunc(ctx, in)
 	} else {
 		r1 = ret.Error(1)
@@ -83,20 +83,20 @@ type MockMigrateBulletUsecase_Execute_Call struct {
 
 // Execute is a helper method to define mock.On call
 //   - ctx context.Context
-//   - in usecase.MigrateBulletInput
+//   - in migratebullet.Input
 func (_e *MockMigrateBulletUsecase_Expecter) Execute(ctx any, in any) *MockMigrateBulletUsecase_Execute_Call {
 	return &MockMigrateBulletUsecase_Execute_Call{Call: _e.mock.On("Execute", ctx, in)}
 }
 
-func (_c *MockMigrateBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in usecase.MigrateBulletInput)) *MockMigrateBulletUsecase_Execute_Call {
+func (_c *MockMigrateBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in migratebullet.Input)) *MockMigrateBulletUsecase_Execute_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 usecase.MigrateBulletInput
+		var arg1 migratebullet.Input
 		if args[1] != nil {
-			arg1 = args[1].(usecase.MigrateBulletInput)
+			arg1 = args[1].(migratebullet.Input)
 		}
 		run(
 			arg0,
@@ -111,7 +111,7 @@ func (_c *MockMigrateBulletUsecase_Execute_Call) Return(bullet *domain.Bullet, e
 	return _c
 }
 
-func (_c *MockMigrateBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in usecase.MigrateBulletInput) (*domain.Bullet, error)) *MockMigrateBulletUsecase_Execute_Call {
+func (_c *MockMigrateBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in migratebullet.Input) (*domain.Bullet, error)) *MockMigrateBulletUsecase_Execute_Call {
 	_c.Call.Return(run)
 	return _c
 }

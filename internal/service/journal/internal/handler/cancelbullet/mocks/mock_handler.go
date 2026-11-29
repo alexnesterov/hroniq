@@ -8,7 +8,7 @@ import (
 	"context"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/cancelbullet"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -49,7 +49,7 @@ func (_m *MockCancelBulletUsecase) EXPECT() *MockCancelBulletUsecase_Expecter {
 }
 
 // Execute provides a mock function for the type MockCancelBulletUsecase
-func (_mock *MockCancelBulletUsecase) Execute(ctx context.Context, in usecase.CancelBulletInput) (*domain.Bullet, error) {
+func (_mock *MockCancelBulletUsecase) Execute(ctx context.Context, in cancelbullet.Input) (*domain.Bullet, error) {
 	ret := _mock.Called(ctx, in)
 
 	if len(ret) == 0 {
@@ -58,17 +58,17 @@ func (_mock *MockCancelBulletUsecase) Execute(ctx context.Context, in usecase.Ca
 
 	var r0 *domain.Bullet
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.CancelBulletInput) (*domain.Bullet, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, cancelbullet.Input) (*domain.Bullet, error)); ok {
 		return returnFunc(ctx, in)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.CancelBulletInput) *domain.Bullet); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, cancelbullet.Input) *domain.Bullet); ok {
 		r0 = returnFunc(ctx, in)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*domain.Bullet)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, usecase.CancelBulletInput) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, cancelbullet.Input) error); ok {
 		r1 = returnFunc(ctx, in)
 	} else {
 		r1 = ret.Error(1)
@@ -83,20 +83,20 @@ type MockCancelBulletUsecase_Execute_Call struct {
 
 // Execute is a helper method to define mock.On call
 //   - ctx context.Context
-//   - in usecase.CancelBulletInput
+//   - in cancelbullet.Input
 func (_e *MockCancelBulletUsecase_Expecter) Execute(ctx any, in any) *MockCancelBulletUsecase_Execute_Call {
 	return &MockCancelBulletUsecase_Execute_Call{Call: _e.mock.On("Execute", ctx, in)}
 }
 
-func (_c *MockCancelBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in usecase.CancelBulletInput)) *MockCancelBulletUsecase_Execute_Call {
+func (_c *MockCancelBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in cancelbullet.Input)) *MockCancelBulletUsecase_Execute_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 usecase.CancelBulletInput
+		var arg1 cancelbullet.Input
 		if args[1] != nil {
-			arg1 = args[1].(usecase.CancelBulletInput)
+			arg1 = args[1].(cancelbullet.Input)
 		}
 		run(
 			arg0,
@@ -111,7 +111,7 @@ func (_c *MockCancelBulletUsecase_Execute_Call) Return(bullet *domain.Bullet, er
 	return _c
 }
 
-func (_c *MockCancelBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in usecase.CancelBulletInput) (*domain.Bullet, error)) *MockCancelBulletUsecase_Execute_Call {
+func (_c *MockCancelBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in cancelbullet.Input) (*domain.Bullet, error)) *MockCancelBulletUsecase_Execute_Call {
 	_c.Call.Return(run)
 	return _c
 }

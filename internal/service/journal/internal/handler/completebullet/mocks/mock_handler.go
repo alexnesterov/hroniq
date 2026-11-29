@@ -8,7 +8,7 @@ import (
 	"context"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/completebullet"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -49,7 +49,7 @@ func (_m *MockCompleteBulletUsecase) EXPECT() *MockCompleteBulletUsecase_Expecte
 }
 
 // Execute provides a mock function for the type MockCompleteBulletUsecase
-func (_mock *MockCompleteBulletUsecase) Execute(ctx context.Context, in usecase.CompleteBulletInput) (*domain.Bullet, error) {
+func (_mock *MockCompleteBulletUsecase) Execute(ctx context.Context, in completebullet.Input) (*domain.Bullet, error) {
 	ret := _mock.Called(ctx, in)
 
 	if len(ret) == 0 {
@@ -58,17 +58,17 @@ func (_mock *MockCompleteBulletUsecase) Execute(ctx context.Context, in usecase.
 
 	var r0 *domain.Bullet
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.CompleteBulletInput) (*domain.Bullet, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, completebullet.Input) (*domain.Bullet, error)); ok {
 		return returnFunc(ctx, in)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.CompleteBulletInput) *domain.Bullet); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, completebullet.Input) *domain.Bullet); ok {
 		r0 = returnFunc(ctx, in)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*domain.Bullet)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, usecase.CompleteBulletInput) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, completebullet.Input) error); ok {
 		r1 = returnFunc(ctx, in)
 	} else {
 		r1 = ret.Error(1)
@@ -83,20 +83,20 @@ type MockCompleteBulletUsecase_Execute_Call struct {
 
 // Execute is a helper method to define mock.On call
 //   - ctx context.Context
-//   - in usecase.CompleteBulletInput
+//   - in completebullet.Input
 func (_e *MockCompleteBulletUsecase_Expecter) Execute(ctx any, in any) *MockCompleteBulletUsecase_Execute_Call {
 	return &MockCompleteBulletUsecase_Execute_Call{Call: _e.mock.On("Execute", ctx, in)}
 }
 
-func (_c *MockCompleteBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in usecase.CompleteBulletInput)) *MockCompleteBulletUsecase_Execute_Call {
+func (_c *MockCompleteBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in completebullet.Input)) *MockCompleteBulletUsecase_Execute_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 usecase.CompleteBulletInput
+		var arg1 completebullet.Input
 		if args[1] != nil {
-			arg1 = args[1].(usecase.CompleteBulletInput)
+			arg1 = args[1].(completebullet.Input)
 		}
 		run(
 			arg0,
@@ -111,7 +111,7 @@ func (_c *MockCompleteBulletUsecase_Execute_Call) Return(bullet *domain.Bullet, 
 	return _c
 }
 
-func (_c *MockCompleteBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in usecase.CompleteBulletInput) (*domain.Bullet, error)) *MockCompleteBulletUsecase_Execute_Call {
+func (_c *MockCompleteBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in completebullet.Input) (*domain.Bullet, error)) *MockCompleteBulletUsecase_Execute_Call {
 	_c.Call.Return(run)
 	return _c
 }

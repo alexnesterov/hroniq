@@ -8,7 +8,7 @@ import (
 	"context"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/createbullet"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -49,7 +49,7 @@ func (_m *MockCreateBulletUsecase) EXPECT() *MockCreateBulletUsecase_Expecter {
 }
 
 // Execute provides a mock function for the type MockCreateBulletUsecase
-func (_mock *MockCreateBulletUsecase) Execute(ctx context.Context, in usecase.CreateBulletInput) (*domain.Bullet, error) {
+func (_mock *MockCreateBulletUsecase) Execute(ctx context.Context, in createbullet.Input) (*domain.Bullet, error) {
 	ret := _mock.Called(ctx, in)
 
 	if len(ret) == 0 {
@@ -58,17 +58,17 @@ func (_mock *MockCreateBulletUsecase) Execute(ctx context.Context, in usecase.Cr
 
 	var r0 *domain.Bullet
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.CreateBulletInput) (*domain.Bullet, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, createbullet.Input) (*domain.Bullet, error)); ok {
 		return returnFunc(ctx, in)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, usecase.CreateBulletInput) *domain.Bullet); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, createbullet.Input) *domain.Bullet); ok {
 		r0 = returnFunc(ctx, in)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*domain.Bullet)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, usecase.CreateBulletInput) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(context.Context, createbullet.Input) error); ok {
 		r1 = returnFunc(ctx, in)
 	} else {
 		r1 = ret.Error(1)
@@ -83,20 +83,20 @@ type MockCreateBulletUsecase_Execute_Call struct {
 
 // Execute is a helper method to define mock.On call
 //   - ctx context.Context
-//   - in usecase.CreateBulletInput
+//   - in createbullet.Input
 func (_e *MockCreateBulletUsecase_Expecter) Execute(ctx any, in any) *MockCreateBulletUsecase_Execute_Call {
 	return &MockCreateBulletUsecase_Execute_Call{Call: _e.mock.On("Execute", ctx, in)}
 }
 
-func (_c *MockCreateBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in usecase.CreateBulletInput)) *MockCreateBulletUsecase_Execute_Call {
+func (_c *MockCreateBulletUsecase_Execute_Call) Run(run func(ctx context.Context, in createbullet.Input)) *MockCreateBulletUsecase_Execute_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 usecase.CreateBulletInput
+		var arg1 createbullet.Input
 		if args[1] != nil {
-			arg1 = args[1].(usecase.CreateBulletInput)
+			arg1 = args[1].(createbullet.Input)
 		}
 		run(
 			arg0,
@@ -111,7 +111,7 @@ func (_c *MockCreateBulletUsecase_Execute_Call) Return(bullet *domain.Bullet, er
 	return _c
 }
 
-func (_c *MockCreateBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in usecase.CreateBulletInput) (*domain.Bullet, error)) *MockCreateBulletUsecase_Execute_Call {
+func (_c *MockCreateBulletUsecase_Execute_Call) RunAndReturn(run func(ctx context.Context, in createbullet.Input) (*domain.Bullet, error)) *MockCreateBulletUsecase_Execute_Call {
 	_c.Call.Return(run)
 	return _c
 }
