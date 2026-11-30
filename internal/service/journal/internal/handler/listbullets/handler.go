@@ -5,8 +5,8 @@ import (
 	"log/slog"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"

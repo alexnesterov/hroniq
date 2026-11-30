@@ -11,12 +11,12 @@ import (
 	"time"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/config"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/cancelbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/completebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/createbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 	"google.golang.org/grpc"
 )
