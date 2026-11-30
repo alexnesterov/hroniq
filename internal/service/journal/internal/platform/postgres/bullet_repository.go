@@ -49,44 +49,6 @@ func (r *BulletRepository) Get(ctx context.Context, id, userID uuid.UUID) (*doma
 	return bullet, nil
 }
 
-func (r *BulletRepository) List(ctx context.Context, userID uuid.UUID) ([]*domain.Bullet, error) {
-	query := `
-		SELECT id, kind, signifier, content, user_id, created_at, updated_at
-		FROM bullets
-		WHERE user_id = $1
-	`
-
-	rows, err := transactor.GetQueryer(ctx, r.pool).Query(ctx, query, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	bullets, err := pgx.CollectRows(rows,
-		func(row pgx.CollectableRow) (*domain.Bullet, error) {
-			bullet := &domain.Bullet{}
-			err := row.Scan(
-				&bullet.ID,
-				&bullet.Kind,
-				&bullet.Signifier,
-				&bullet.Content,
-				&bullet.UserID,
-				&bullet.CreatedAt,
-				&bullet.UpdatedAt,
-			)
-			if err != nil {
-				return nil, err
-			}
-			return bullet, nil
-		})
-
-	if err != nil {
-		return nil, err
-	}
-
-	return bullets, nil
-}
-
 func (r *BulletRepository) Save(ctx context.Context, bullet *domain.Bullet) error {
 	query := `
 		INSERT INTO bullets (id, kind, signifier, content, user_id, created_at, updated_at)
