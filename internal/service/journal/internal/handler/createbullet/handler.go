@@ -12,8 +12,8 @@ import (
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
 	"github.com/alexnesterov/rapidlog-api/internal/pkg/protoenum"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 )
 
