@@ -4,15 +4,18 @@ import (
 	"context"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port"
 	"github.com/google/uuid"
 )
 
-type Usecase struct {
-	repo port.BulletRepository
+type Repository interface {
+	List(ctx context.Context, userID uuid.UUID) ([]*domain.Bullet, error)
 }
 
-func NewUsecase(repo port.BulletRepository) *Usecase {
+type Usecase struct {
+	repo Repository
+}
+
+func NewUsecase(repo Repository) *Usecase {
 	return &Usecase{repo: repo}
 }
 
