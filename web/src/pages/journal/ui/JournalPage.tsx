@@ -1,10 +1,19 @@
 import { useCallback, useState } from 'react';
-import type { Bullet, MigrateTarget } from '../model/bullet';
-import { useBulletsQuery, useCancelBulletMutation, useCompleteBulletMutation, useMigrateBulletMutation } from '../api/bulletsQueries';
+import type { Bullet, BulletEdit, MigrateTarget } from '../model/bullet';
+import {
+  useBulletsQuery,
+  useCancelBulletMutation,
+  useCompleteBulletMutation,
+  useDeleteBulletWithUndo,
+  useMigrateBulletMutation,
+  useUpdateBulletMutation,
+} from '../api/bulletsQueries';
 import { todayIsoDate } from '@/shared/lib';
 import { Splash } from '@/shared/ui/splash';
 import { PageLayout } from '@/widgets/page-layout';
 import { DaySection } from './DaySection';
+import { UndoToast } from './UndoToast';
+import type { OpenEditor } from './openEditor';
 import './JournalPage.css';
 
 export function JournalPage() {
@@ -12,8 +21,11 @@ export function JournalPage() {
   const completeMutation = useCompleteBulletMutation();
   const cancelMutation = useCancelBulletMutation();
   const migrateMutation = useMigrateBulletMutation();
+  const updateMutation = useUpdateBulletMutation();
+  const { remove: deleteBullet, undo: undoDelete, hasPending: deletePending } = useDeleteBulletWithUndo();
 
   const [error, setError] = useState<string | null>(null);
+  const [openEditor, setOpenEditor] = useState<OpenEditor>(null);
 
   const completeBullet = useCallback(
     (bullet: Bullet) => {
@@ -49,6 +61,19 @@ export function JournalPage() {
     [cancelMutation],
   );
 
+  const editBullet = useCallback(
+    (bullet: Bullet, edit: BulletEdit) => {
+      updateMutation.mutate(
+        { bullet, edit },
+        {
+          onSuccess: () => setError(null),
+          onError: () => setError('не удалось изменить запись'),
+        },
+      );
+    },
+    [updateMutation],
+  );
+
   const today = todayIsoDate();
   const displayError = listError ? 'не удалось загрузить записи' : error;
 
@@ -75,11 +100,17 @@ export function JournalPage() {
               onComplete={completeBullet}
               onMigrate={moveBullet}
               onCancel={cancelBulletEntry}
+              onEdit={editBullet}
+              onDelete={deleteBullet}
+              openEditor={openEditor}
+              onOpenEditorChange={setOpenEditor}
               animationDelay={index * 70}
             />
           ))}
         </div>
       )}
+
+      {deletePending && <UndoToast onUndo={undoDelete} />}
     </PageLayout>
   );
 }

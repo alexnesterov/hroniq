@@ -1,7 +1,8 @@
-import type { Bullet, MigrateTarget } from "../model/bullet";
+import type { Bullet, BulletEdit, MigrateTarget } from "../model/bullet";
 import { dayMonth, weekday } from "@/shared/lib";
 import { BulletForm } from "./BulletForm";
 import { BulletList } from "./BulletList";
+import { NEW_BULLET, type OpenEditor } from "./openEditor";
 
 interface DaySectionProps {
   date: string;
@@ -10,6 +11,10 @@ interface DaySectionProps {
   onComplete: (bullet: Bullet) => void;
   onMigrate: (bullet: Bullet, target: MigrateTarget) => void;
   onCancel: (bullet: Bullet) => void;
+  onEdit: (bullet: Bullet, edit: BulletEdit) => void;
+  onDelete: (bullet: Bullet) => void;
+  openEditor: OpenEditor;
+  onOpenEditorChange: (editor: OpenEditor) => void;
   animationDelay: number;
 }
 
@@ -20,6 +25,10 @@ export function DaySection({
   onComplete,
   onMigrate,
   onCancel,
+  onEdit,
+  onDelete,
+  openEditor,
+  onOpenEditorChange,
   animationDelay,
 }: DaySectionProps) {
   return (
@@ -34,8 +43,17 @@ export function DaySection({
         onComplete={onComplete}
         onMigrate={onMigrate}
         onCancel={onCancel}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        editingId={openEditor !== null && openEditor !== NEW_BULLET ? openEditor : null}
+        onEditingChange={onOpenEditorChange}
       />
-      {isToday && <BulletForm />}
+      {isToday && (
+        <BulletForm
+          expanded={openEditor === NEW_BULLET}
+          onExpandedChange={(expanded) => onOpenEditorChange(expanded ? NEW_BULLET : null)}
+        />
+      )}
     </section>
   );
 }
