@@ -3,7 +3,7 @@ import type { Bullet, MigrateTarget } from '../model/bullet';
 import { useBulletsQuery, useCancelBulletMutation, useCompleteBulletMutation, useMigrateBulletMutation } from '../api/bulletsQueries';
 import { todayIsoDate } from '@/shared/lib';
 import { Splash } from '@/shared/ui/splash';
-import { PageHeader } from '@/widgets/page-layout';
+import { PageLayout } from '@/widgets/page-layout';
 import { DaySection } from './DaySection';
 import './JournalPage.css';
 
@@ -59,9 +59,7 @@ export function JournalPage() {
   }
 
   return (
-    <div className="page">
-      <PageHeader title="журнал" />
-
+    <PageLayout title="журнал">
       {isFetching && <div className="sync-indicator" aria-hidden="true" />}
 
       {displayError && <p className="log-state log-state--error">{displayError}</p>}
@@ -82,8 +80,7 @@ export function JournalPage() {
           ))}
         </div>
       )}
-
-    </div>
+    </PageLayout>
   );
 }
 
