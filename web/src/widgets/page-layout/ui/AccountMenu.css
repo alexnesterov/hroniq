@@ -1,0 +1,126 @@
+/* меню аккаунта в шапке: первая буква email в рукописном кружке, по клику — email и действия */
+.account__toggle {
+  position: relative;
+  anchor-name: --account;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.account__toggle:hover,
+.account__toggle:has(+ .account__menu:popover-open) {
+  color: var(--ink);
+}
+
+.account__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.account__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.account__initial {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: lowercase;
+}
+
+/* popover живёт в top layer; absolute — от начала документа, поэтому едет вместе со страницей.
+   Фолбэк — правый край колонки .page; где есть anchor positioning — точно под кнопкой. */
+.account__menu {
+  position: absolute;
+  inset: auto;
+  top: 60px;
+  right: calc(max(0px, (100vw - 640px) / 2) + 24px);
+  margin: 0;
+  min-width: 180px;
+  max-width: min(280px, calc(100vw - 32px));
+  padding: 6px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+/* display только у открытого: иначе он перебивает display: none, которым браузер прячет popover */
+.account__menu:popover-open {
+  display: flex;
+}
+
+@supports (position-anchor: --account) {
+  .account__menu {
+    position-anchor: --account;
+    top: calc(anchor(bottom) + 8px);
+    right: anchor(right);
+  }
+}
+
+/* подпись меню: кто вошёл — тише пунктов, отделена чертой */
+.account__email {
+  margin: 0 0 4px;
+  padding: 6px 10px 10px;
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--paper-line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* пункты — как в меню записи журнала: строка во всю ширину, подсветка при наведении */
+.account__link,
+.account__logout {
+  display: block;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.account__link:hover,
+.account__logout:hover:not(:disabled) {
+  background: var(--paper-line);
+}
+
+.account__link:focus-visible,
+.account__logout:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.account__logout:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}

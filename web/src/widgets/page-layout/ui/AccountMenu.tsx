@@ -1,3 +1,6 @@
+import { Link } from "@tanstack/react-router";
+import "./AccountMenu.css";
+
 interface AccountMenuProps {
   email: string;
   onLogout: () => void;
@@ -19,6 +22,9 @@ export function AccountMenu({ email, onLogout, pending }: AccountMenuProps) {
       </button>
       <div id="account-menu" className="account__menu" popover="auto">
         <p className="account__email">{email}</p>
+        <Link to="/settings" className="account__link">
+          Сменить пароль
+        </Link>
         <button type="button" className="account__logout" onClick={onLogout} disabled={pending}>
           Выйти
         </button>

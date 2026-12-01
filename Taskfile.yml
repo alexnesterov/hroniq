@@ -213,3 +213,20 @@ tasks:
       - echo "🛑 Остановка всех сервисов..."
       - docker compose down
     silent: true
+
+  kratos-reindex-recovery:
+    desc: Пересохранить identity Kratos, чтобы появились recovery-адреса (без пагинации, до 500 identity)
+    vars:
+      KRATOS_ADMIN: '{{.KRATOS_ADMIN | default "http://localhost:4434"}}'
+    cmds:
+      - |
+        set -euo pipefail
+        curl -fsS '{{.KRATOS_ADMIN}}/admin/identities?page_size=500' | jq -c '.[]' | while read -r identity; do
+          id=$(jq -r '.id' <<<"$identity")
+          email=$(jq -r '.traits.email' <<<"$identity")
+          jq -c '{schema_id, traits, state, metadata_public, metadata_admin}' <<<"$identity" \
+            | curl -fsS -o /dev/null -X PUT -H 'Content-Type: application/json' --data @- \
+                '{{.KRATOS_ADMIN}}/admin/identities/'"$id"
+          echo "$email → ok"
+        done
+    silent: true

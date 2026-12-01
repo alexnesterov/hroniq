@@ -24,6 +24,15 @@
   line-height: 0.8;
 }
 
+/* сообщение без ошибки (код отправлен, пароль изменён) — «–», заметка в нотации Bullet Journal */
+.flow-form__alert--info {
+  color: var(--ink);
+}
+
+.flow-form__alert--info::before {
+  content: "–";
+}
+
 .flow-form__alert p {
   margin: 0;
   grid-column: 2;
@@ -88,8 +97,14 @@
   color: var(--danger);
 }
 
+.flow-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
 .flow-form__submit {
-  align-self: flex-start;
   font-size: 15px;
   font-weight: 600;
   color: var(--paper);
@@ -110,6 +125,35 @@
 }
 
 .flow-form__submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.flow-form__secondary,
+.flow-form__aside {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.flow-form__aside:hover,
+.flow-form__secondary:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.flow-form__aside:focus-visible,
+.flow-form__secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.flow-form__secondary:disabled {
   opacity: 0.6;
   cursor: progress;
 }

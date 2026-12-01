@@ -1,33 +1,51 @@
 import { useState } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { submitFlow, type AuthFlowKind } from "@/shared/api/auth";
+import { SessionRefreshRequired, submitFlow, type AuthFlowKind } from "@/shared/api/auth";
 import { authFlowQuery } from "../api/authFlowQuery";
 import { safeReturnPath } from "../lib/returnTo";
 
 interface Options {
   flowId?: string;
   returnTo?: string;
+  refresh?: boolean;
 }
 
-export function useAuthFlow(kind: AuthFlowKind, { flowId, returnTo }: Options) {
+export function useAuthFlow(kind: AuthFlowKind, { flowId, returnTo, refresh }: Options) {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const query = authFlowQuery(kind, flowId);
+  const query = authFlowQuery(kind, flowId, refresh);
   const { data: flow } = useSuspenseQuery(query);
   // вход/регистрация прошли, грузим журнал — на это время форму закрывает сплэш
   const [entering, setEntering] = useState(false);
 
   const submit = useMutation({
-    mutationFn: (values: Record<string, string>) => submitFlow(kind, flow.id, values),
+    mutationFn: (values: Record<string, string>) => submitFlow(kind, flow.id, values, { refresh }),
+    // смена пароля в сессии старше privileged_session_max_age: повторный вход и обратно на /settings
+    onError: (err) => {
+      if (err instanceof SessionRefreshRequired) {
+        void router.navigate({ to: "/login", search: { refresh: true, return_to: "/settings" } });
+      }
+    },
     onSuccess: async (result) => {
-      if (!result.ok) {
+      if (result.ok === false) {
         queryClient.setQueryData(query.queryKey, result.flow);
         return;
       }
 
       // Новая сессия — кэш прошлого юзера не нужен; flow текущей формы оставляем, чтобы она не мигнула.
       queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth-flow" });
+
+      // recovery: код принят, Kratos выдал сессию — дальше форма нового пароля
+      if (result.ok === "redirect") {
+        setEntering(true);
+        try {
+          await router.navigate({ href: result.to });
+        } finally {
+          setEntering(false);
+        }
+        return;
+      }
 
       // Под сплэшем грузим журнал (сессия, записи, шрифты) и только потом переходим.
       // finally: если переход не увёл со страницы входа, сплэш не должен остаться висеть
@@ -39,6 +57,9 @@ export function useAuthFlow(kind: AuthFlowKind, { flowId, returnTo }: Options) {
         const preload = { href: to } as Parameters<typeof router.preloadRoute>[0];
         await router.preloadRoute(preload).catch(() => undefined);
         await router.navigate({ href: to });
+        // refresh-flow использован; удаляем уже после ухода со страницы — следующий повторный вход
+        // получит новый (удаление при размонтировании ломалось о двойное монтирование StrictMode)
+        if (refresh) queryClient.removeQueries({ queryKey: query.queryKey, exact: true });
       } finally {
         setEntering(false);
       }

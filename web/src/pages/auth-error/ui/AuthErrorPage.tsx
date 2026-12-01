@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { AuthLayout } from "@/shared/ui/auth-layout";
+import { AuthLayout } from "@/widgets/page-layout";
 import { flowErrorQuery } from "../api/flowErrorQuery";
 
 const route = getRouteApi("/error");

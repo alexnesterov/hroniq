@@ -1,6 +1,6 @@
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { AuthFlowForm } from "@/features/auth-flow";
-import { AuthLayout } from "@/shared/ui/auth-layout";
+import { AuthLayout } from "@/widgets/page-layout";
 
 const route = getRouteApi("/registration");
 
