@@ -1,4 +1,4 @@
-import { AuthLayout } from "@/shared/ui/auth-layout";
+import { AuthLayout } from "@/widgets/page-layout";
 
 // errorComponent маршрутов входа/регистрации: flow не удалось создать.
 export function AuthFlowFailed() {

@@ -1,2 +1,3 @@
 export { createFlow, getFlowError, getSession, logout, submitFlow } from "./kratos";
-export type { AuthFlow, AuthFlowKind, FlowError, FlowField, FlowMessage, Session, SubmitResult } from "./types";
+export { SUBMITTER, SessionRefreshRequired } from "./types";
+export type { AuthFlow, AuthFlowKind, CreateFlowOptions, FlowError, FlowField, FlowMessage, Session, SubmitResult } from "./types";

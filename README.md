@@ -73,6 +73,20 @@ Kratos в продакшене запускается без `--dev`, поэто
 (`KRATOS_APP_URL`) должен быть на HTTPS — иначе браузер не сохранит Secure-cookie
 сессии.
 
+### Письма
+
+Kratos отправляет письма с кодом восстановления пароля по SMTP. Локально их ловит
+Mailpit (сервис в `infra.yaml`): все письма видны на http://localhost:8025. В проде —
+SMTP транзакционного провайдера (Resend, Postmark, Unisender Go и т.п.) с
+подтверждённым доменом (SPF/DKIM): `KRATOS_SMTP_URI=smtps://<user>:<pass>@<host>:465/`
+(логин и пароль URL-encoded), отправитель — `KRATOS_SMTP_FROM_ADDRESS`/`_NAME`.
+Шаблоны писем на русском — `deploy/kratos/courier-templates/`.
+
+Адреса для восстановления Kratos вычисляет при сохранении identity, поэтому после
+правки `identity.schema.json` старые аккаунты нужно пересохранить:
+`task kratos-reindex-recovery` (локально, через admin API на `localhost:4434`; пароли и
+сессии не меняются).
+
 ### Конфигурация
 
 Сервисы на Go — только переменные окружения, файлов конфигурации нет. Дефолты
@@ -95,6 +109,9 @@ Kratos в продакшене запускается без `--dev`, поэто
 |          | `KRATOS_SECRETS_COOKIE`          | dev-значение из `kratos.yml`, ≥ 16 символов         |
 |          | `KRATOS_SECRETS_CIPHER`          | dev-значение из `kratos.yml`, ровно 32 символа      |
 |          | `KRATOS_APP_URL`                 | `http://localhost:8080`                             |
+|          | `KRATOS_SMTP_URI`                | `smtp://mailpit:1025/?disable_starttls=true` (compose); в проде обязателен |
+|          | `KRATOS_SMTP_FROM_ADDRESS`       | `noreply@rapidlog.local`                            |
+|          | `KRATOS_SMTP_FROM_NAME`          | `RapidLog`                                          |
 
 ## Разработка
 

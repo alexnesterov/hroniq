@@ -1,10 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { Navigate, Outlet, createRootRouteWithContext, createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { sessionQuery } from "@/entities/session";
-import { AuthFlowFailed, authFlowQuery } from "@/features/auth-flow";
-import { AuthErrorPage } from "@/pages/auth-error";
+import { authFlowQuery, ensureSettingsFlow } from "@/features/auth-flow";
+import { AuthErrorPage, AuthFlowFailed } from "@/pages/auth-error";
 import { JournalPage, bulletsQuery } from "@/pages/journal";
 import { LoginPage } from "@/pages/login";
+import { RecoveryPage } from "@/pages/recovery";
+import { SettingsPage } from "@/pages/settings";
 import { RegistrationPage } from "@/pages/registration";
 import { waitForFonts } from "@/shared/lib";
 import { Splash } from "@/shared/ui/splash";
@@ -18,11 +20,21 @@ interface AuthSearch {
   return_to?: string;
 }
 
+interface LoginSearch extends AuthSearch {
+  // повторный вход при живой сессии (Kratos требует его перед сменой пароля)
+  refresh?: boolean;
+}
+
 const optionalString = (value: unknown) => (typeof value === "string" && value !== "" ? value : undefined);
 
 const validateAuthSearch = (search: Record<string, unknown>): AuthSearch => ({
   flow: optionalString(search.flow),
   return_to: optionalString(search.return_to),
+});
+
+const validateLoginSearch = (search: Record<string, unknown>): LoginSearch => ({
+  ...validateAuthSearch(search),
+  refresh: search.refresh === true || search.refresh === "true" ? true : undefined,
 });
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
@@ -57,10 +69,11 @@ const guestOnly = async ({ context }: { context: RouterContext }) => {
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
-  validateSearch: validateAuthSearch,
-  beforeLoad: guestOnly,
-  loaderDeps: ({ search }) => ({ flow: search.flow }),
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(authFlowQuery("login", deps.flow)),
+  validateSearch: validateLoginSearch,
+  // повторный вход (refresh) — как раз для залогиненного
+  beforeLoad: ({ context, search }) => (search.refresh ? undefined : guestOnly({ context })),
+  loaderDeps: ({ search }) => ({ flow: search.flow, refresh: search.refresh ?? false }),
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(authFlowQuery("login", deps.flow, deps.refresh)),
   errorComponent: AuthFlowFailed,
   component: LoginPage,
 });
@@ -76,6 +89,31 @@ const registrationRoute = createRoute({
   component: RegistrationPage,
 });
 
+const recoveryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/recovery",
+  validateSearch: validateAuthSearch,
+  beforeLoad: guestOnly,
+  loaderDeps: ({ search }) => ({ flow: search.flow }),
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(authFlowQuery("recovery", deps.flow)),
+  errorComponent: AuthFlowFailed,
+  component: RecoveryPage,
+});
+
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings",
+  validateSearch: (search: Record<string, unknown>): { flow?: string } => ({ flow: optionalString(search.flow) }),
+  beforeLoad: async ({ context }) => {
+    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    if (!session) throw redirect({ to: "/login", search: { return_to: "/settings" } });
+  },
+  loaderDeps: ({ search }) => ({ flow: search.flow }),
+  loader: ({ context, deps }) => ensureSettingsFlow(context.queryClient, deps.flow),
+  errorComponent: AuthFlowFailed,
+  component: SettingsPage,
+});
+
 const errorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/error",
@@ -83,7 +121,7 @@ const errorRoute = createRoute({
   component: AuthErrorPage,
 });
 
-const routeTree = rootRoute.addChildren([journalRoute, loginRoute, registrationRoute, errorRoute]);
+const routeTree = rootRoute.addChildren([journalRoute, loginRoute, registrationRoute, recoveryRoute, settingsRoute, errorRoute]);
 
 export function createAppRouter(queryClient: QueryClient) {
   return createRouter({

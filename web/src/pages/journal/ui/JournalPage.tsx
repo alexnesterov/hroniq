@@ -1,13 +1,9 @@
 import { useCallback, useState } from 'react';
 import type { Bullet, MigrateTarget } from '../model/bullet';
 import { useBulletsQuery, useCancelBulletMutation, useCompleteBulletMutation, useMigrateBulletMutation } from '../api/bulletsQueries';
-import { useRouter } from '@tanstack/react-router';
-import { useLogout, useSession } from '@/entities/session';
-import { ThemeMenu } from '@/features/theme-switch';
 import { todayIsoDate } from '@/shared/lib';
-import { Logo } from '@/shared/ui/logo';
 import { Splash } from '@/shared/ui/splash';
-import { AccountMenu } from './AccountMenu';
+import { PageHeader } from '@/widgets/page-layout';
 import { DaySection } from './DaySection';
 import './JournalPage.css';
 
@@ -16,9 +12,6 @@ export function JournalPage() {
   const completeMutation = useCompleteBulletMutation();
   const cancelMutation = useCancelBulletMutation();
   const migrateMutation = useMigrateBulletMutation();
-  const { data: session } = useSession();
-  const router = useRouter();
-  const logoutMutation = useLogout(() => router.navigate({ to: '/login', search: {} }));
 
   const [error, setError] = useState<string | null>(null);
 
@@ -67,22 +60,7 @@ export function JournalPage() {
 
   return (
     <div className="page">
-      <header className="page__header">
-        <h1>
-          <Logo size="compact" />
-          <span className="visually-hidden">: журнал</span>
-        </h1>
-        <div className="page__actions">
-          <ThemeMenu />
-          {session && (
-            <AccountMenu
-              email={session.email}
-              onLogout={() => logoutMutation.mutate()}
-              pending={logoutMutation.isPending}
-            />
-          )}
-        </div>
-      </header>
+      <PageHeader title="журнал" />
 
       {isFetching && <div className="sync-indicator" aria-hidden="true" />}
 

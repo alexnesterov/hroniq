@@ -1,11 +1,21 @@
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { AuthFlowForm } from "@/features/auth-flow";
-import { AuthLayout } from "@/shared/ui/auth-layout";
+import { AuthLayout } from "@/widgets/page-layout";
 
 const route = getRouteApi("/login");
 
 export function LoginPage() {
-  const { flow: flowId, return_to: returnTo } = route.useSearch();
+  const { flow: flowId, return_to: returnTo, refresh } = route.useSearch();
+
+  // повторный вход перед сменой пароля: регистрация и восстановление тут не к месту
+  if (refresh) {
+    return (
+      <AuthLayout title="подтвердите вход" footer={<Link to="/">← в журнал</Link>}>
+        <AuthFlowForm key={flowId} kind="login" flowId={flowId} returnTo={returnTo} refresh submitLabel="Подтвердить" />
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout
       title="вход"
@@ -18,7 +28,18 @@ export function LoginPage() {
         </>
       }
     >
-      <AuthFlowForm key={flowId} kind="login" flowId={flowId} returnTo={returnTo} submitLabel="Войти" />
+      <AuthFlowForm
+        key={flowId}
+        kind="login"
+        flowId={flowId}
+        returnTo={returnTo}
+        submitLabel="Войти"
+        aside={
+          <Link to="/recovery" className="flow-form__aside">
+            забыли пароль?
+          </Link>
+        }
+      />
     </AuthLayout>
   );
 }

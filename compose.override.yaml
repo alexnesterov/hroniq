@@ -18,3 +18,8 @@ services:
     command: serve -c /etc/config/kratos/kratos.yml --dev --watch-courier
     ports:
       - '4433:4433'
+      # admin API — только локально, для task kratos-reindex-recovery
+      - '4434:4434'
+    depends_on:
+      mailpit:
+        condition: service_started

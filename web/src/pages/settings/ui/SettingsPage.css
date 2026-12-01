@@ -1,0 +1,42 @@
+.password-changed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* та же рукописная строка, что у полей формы, — запись закрыта знаком выполненной задачи */
+.password-changed__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-hand);
+  font-size: 28px;
+  line-height: 1.25;
+  color: var(--ink-hand);
+}
+
+.password-changed__mark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.password-changed__hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* ссылка в виде основной кнопки формы */
+.password-changed__action {
+  margin-top: 16px;
+  display: inline-block;
+  text-decoration: none;
+}

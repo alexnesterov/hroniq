@@ -19,8 +19,12 @@ selfservice:
       config:
         min_password_length: 8
         identifier_similarity_check_enabled: true
+    # код из письма — только для восстановления пароля, входа по коду нет
     code:
-      enabled: false
+      enabled: true
+      passwordless_enabled: false
+      config:
+        lifespan: 15m
     link:
       enabled: false
 
@@ -49,7 +53,17 @@ selfservice:
         default_browser_return_url: http://localhost:8080/login
 
     recovery:
-      enabled: false
+      enabled: true
+      use: code
+      ui_url: http://localhost:8080/recovery
+      lifespan: 1h
+
+    # смена пароля: после recovery Kratos ведёт сюда же; сессия старше 15 минут — повторный вход
+    settings:
+      ui_url: http://localhost:8080/settings
+      lifespan: 1h
+      privileged_session_max_age: 15m
+      required_aal: highest_available
     verification:
       enabled: false
 
@@ -79,9 +93,13 @@ identity:
       url: file:///etc/config/kratos/identity.schema.json
 
 courier:
-  # письма не отправляем (verification/recovery выключены), но поле обязательно для старта
+  # письма с кодом восстановления; локально — Mailpit (UI на :8025), в проде SMTP провайдера
+  # из KRATOS_SMTP_* (см. compose.yaml)
+  template_override_path: /etc/config/kratos/courier-templates
   smtp:
-    connection_uri: smtps://noop:noop@localhost:465/?skip_ssl_verify=true
+    connection_uri: smtp://localhost:1025/?disable_starttls=true
+    from_address: noreply@rapidlog.local
+    from_name: RapidLog
 
 log:
   level: info
