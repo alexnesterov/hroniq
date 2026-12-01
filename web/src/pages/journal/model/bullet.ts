@@ -10,6 +10,9 @@ export type Signifier =
 
 export type MigrateTarget = 'today';
 
+// как entity.MaxBulletContentLength в journal
+export const MAX_CONTENT_LENGTH = 200;
+
 export interface Bullet {
   id: string;
   kind: Kind;
@@ -17,6 +20,12 @@ export interface Bullet {
   content: string;
   createdAt: string;
   updatedAt: string;
+}
+
+// правка открытой записи: текст и тип
+export interface BulletEdit {
+  content: string;
+  kind: Kind;
 }
 
 export interface CreateBulletRequest {

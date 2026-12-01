@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
-import type { Bullet, MigrateTarget } from "../model/bullet";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import type { Bullet, BulletEdit, MigrateTarget } from "../model/bullet";
+import { BulletEditor } from "./BulletEditor";
 import { MIGRATE_TARGETS, SIGNIFIER_MARKS, KIND_MARKS } from "./bulletMarks";
 import { StrikeLine } from "./bulletIcons";
+import { features } from "@/shared/config";
 import { linkifyText } from "@/shared/lib";
 
 function MoreIcon() {
@@ -129,9 +131,24 @@ interface BulletListProps {
   onComplete: (bullet: Bullet) => void;
   onMigrate: (bullet: Bullet, target: MigrateTarget) => void;
   onCancel: (bullet: Bullet) => void;
+  onEdit: (bullet: Bullet, edit: BulletEdit) => void;
+  onDelete: (bullet: Bullet) => void;
+  // id записи в правке; управляет страница, чтобы карточка была открыта одна
+  editingId: string | null;
+  onEditingChange: (id: string | null) => void;
 }
 
-export function BulletList({ bullets, canMigrate, onComplete, onMigrate, onCancel }: BulletListProps) {
+export function BulletList({
+  bullets,
+  canMigrate,
+  onComplete,
+  onMigrate,
+  onCancel,
+  onEdit,
+  onDelete,
+  editingId,
+  onEditingChange,
+}: BulletListProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
 
@@ -173,7 +190,13 @@ export function BulletList({ bullets, canMigrate, onComplete, onMigrate, onCance
         const ClosedMark = SIGNIFIER_MARKS[bullet.signifier];
         const KindMark = KIND_MARKS[bullet.kind];
 
+        const editing = editingId === bullet.id;
+
         const actions: LineAction[] = [];
+        // менять можно только открытую запись: выполненная и отменённая — уже история
+        if (features.bulletEdit && canCancel) {
+          actions.push({ key: "edit", label: "Изменить", onSelect: () => onEditingChange(bullet.id) });
+        }
         if (showMigrate) {
           for (const target of MIGRATE_TARGETS) {
             actions.push({
@@ -184,12 +207,31 @@ export function BulletList({ bullets, canMigrate, onComplete, onMigrate, onCance
           }
         }
         if (canCancel) {
-          actions.push({ key: "cancel", label: "Отменить", danger: true, onSelect: () => onCancel(bullet) });
+          actions.push({ key: "cancel", label: "Отменить", onSelect: () => onCancel(bullet) });
+        }
+        if (features.bulletEdit) {
+          actions.push({ key: "delete", label: "Удалить", danger: true, onSelect: () => onDelete(bullet) });
         }
 
         return (
-          <li className={`log-line ${cancelled ? "is-cancelled" : ""} ${pickerOpen ? "is-picking" : ""}`} key={bullet.id}>
-            {cancelled ? (
+          <li
+            className={`log-line ${cancelled ? "is-cancelled" : ""} ${pickerOpen ? "is-picking" : ""} ${editing ? "is-editing" : ""}`}
+            key={bullet.id}
+          >
+            {editing ? (
+              <BulletEditor
+                initialContent={bullet.content}
+                initialKind={bullet.kind}
+                inputLabel="Текст записи"
+                submitLabel="Сохранить"
+                errorMessage={() => "не удалось изменить запись"}
+                onSubmit={(content, kind) => {
+                  onEditingChange(null);
+                  if (content !== bullet.content || kind !== bullet.kind) onEdit(bullet, { content, kind });
+                }}
+                onCancel={() => onEditingChange(null)}
+              />
+            ) : cancelled ? (
               <CancelledEntry content={bullet.content} KindMark={KindMark} />
             ) : (
               <OpenEntry
@@ -200,6 +242,7 @@ export function BulletList({ bullets, canMigrate, onComplete, onMigrate, onCance
                 markAriaLabel="Отметить выполненным"
               />
             )}
+            {!editing && (
             <div className="log-line__menu" ref={pickerOpen ? pickerRef : undefined}>
               {actions.length > 0 && (
                 <button
@@ -216,22 +259,26 @@ export function BulletList({ bullets, canMigrate, onComplete, onMigrate, onCance
               )}
               {pickerOpen && (
                 <ul className="log-line__menu-list" role="menu" aria-label="Действия с записью">
-                  {actions.map((action) => (
-                    <li
-                      key={action.key}
-                      role="menuitem"
-                      className={`log-line__menu-option ${action.danger ? "log-line__menu-option--danger" : ""}`}
-                      onClick={() => {
-                        setOpenId(null);
-                        action.onSelect();
-                      }}
-                    >
-                      {action.label}
-                    </li>
+                  {actions.map((action, i) => (
+                    <Fragment key={action.key}>
+                      {/* разрушительное действие — отдельной группой под линией */}
+                      {action.danger && i > 0 && <li role="separator" className="log-line__menu-separator" />}
+                      <li
+                        role="menuitem"
+                        className={`log-line__menu-option ${action.danger ? "log-line__menu-option--danger" : ""}`}
+                        onClick={() => {
+                          setOpenId(null);
+                          action.onSelect();
+                        }}
+                      >
+                        {action.label}
+                      </li>
+                    </Fragment>
                   ))}
                 </ul>
               )}
             </div>
+            )}
           </li>
         );
       })}

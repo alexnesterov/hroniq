@@ -492,6 +492,16 @@ button.log-line__mark:hover {
   color: var(--ink-hand);
 }
 
+/* правка: строка уступает место той же карточке, что и при создании */
+.log-line.is-editing {
+  padding: 0;
+}
+
+.log-line.is-editing .scribble-card {
+  flex: 1;
+  min-width: 0;
+}
+
 .log-line__title a {
   color: var(--accent);
   text-decoration: underline;
@@ -588,10 +598,63 @@ button.log-line__mark:hover {
   background: var(--paper-line);
 }
 
+/* разрушительное действие (сейчас только «Удалить») — красным и отдельно от остальных;
+   «Отменить» — обычное действие нотации, зачёркивает запись, поэтому цвета текста */
 .log-line__menu-option--danger {
   color: var(--danger);
 }
 
+/* та же ширина, что у подсветки пунктов; с gap списка (2px) — по 5px воздуха сверху и снизу */
+.log-line__menu-separator {
+  height: 1px;
+  margin: 3px 0;
+  background: var(--paper-line);
+}
+
 .log-line.is-picking {
   z-index: 2;
+}
+
+/* «Вернуть» после удаления — внизу по центру колонки, в цветах бумаги;
+   индикатор синхронизации остаётся в правом углу */
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px var(--shadow);
+  white-space: nowrap;
+}
+
+.undo-toast__action {
+  padding: 4px 0;
+  font-size: 14px;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.undo-toast__action:hover {
+  color: var(--accent-strong);
+}
+
+.undo-toast__action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
