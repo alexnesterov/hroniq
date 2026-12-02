@@ -1,11 +1,11 @@
 services:
   postgres:
-    image: postgres
+    image: postgres:18
     restart: unless-stopped
     environment:
       POSTGRES_USER: rapidlog
       POSTGRES_PASSWORD: rapidlog
-      POSTGRES_DB: rapidlog
+      POSTGRES_DB: postgres
     configs:
       - source: init-journal-db
         target: /docker-entrypoint-initdb.d/init-journal-db.sql
@@ -16,7 +16,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD', 'pg_isready', '-U', 'rapidlog']
+      test: ['CMD', 'pg_isready', '-U', 'rapidlog', '-d', 'postgres']
       interval: 5s
       timeout: 3s
       retries: 5
