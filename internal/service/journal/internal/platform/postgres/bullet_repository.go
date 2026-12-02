@@ -23,7 +23,7 @@ func (r *BulletRepository) Get(ctx context.Context, id, userID uuid.UUID) (*doma
 	query := `
 		SELECT id, kind, signifier, content, user_id, created_at, updated_at
 		FROM bullets
-		WHERE id = $1 AND user_id = $2
+		WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
 	`
 
 	row := transactor.GetQueryer(ctx, r.pool).QueryRow(ctx, query, id, userID)

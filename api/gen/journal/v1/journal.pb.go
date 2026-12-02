@@ -135,6 +135,7 @@ type Bullet struct {
 	Content       string                 `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	DeletedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -214,6 +215,13 @@ func (x *Bullet) GetCreatedAt() *timestamppb.Timestamp {
 func (x *Bullet) GetUpdatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *Bullet) GetDeletedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeletedAt
 	}
 	return nil
 }
@@ -698,12 +706,204 @@ func (x *CancelBulletResponse) GetData() *Bullet {
 	return nil
 }
 
+type DeleteBulletRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBulletRequest) Reset() {
+	*x = DeleteBulletRequest{}
+	mi := &file_journal_v1_journal_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBulletRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBulletRequest) ProtoMessage() {}
+
+func (x *DeleteBulletRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_journal_v1_journal_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBulletRequest.ProtoReflect.Descriptor instead.
+func (*DeleteBulletRequest) Descriptor() ([]byte, []int) {
+	return file_journal_v1_journal_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *DeleteBulletRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DeleteBulletRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type DeleteBulletResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Data          *Bullet                `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBulletResponse) Reset() {
+	*x = DeleteBulletResponse{}
+	mi := &file_journal_v1_journal_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBulletResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBulletResponse) ProtoMessage() {}
+
+func (x *DeleteBulletResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_journal_v1_journal_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBulletResponse.ProtoReflect.Descriptor instead.
+func (*DeleteBulletResponse) Descriptor() ([]byte, []int) {
+	return file_journal_v1_journal_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *DeleteBulletResponse) GetData() *Bullet {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type RestoreBulletRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreBulletRequest) Reset() {
+	*x = RestoreBulletRequest{}
+	mi := &file_journal_v1_journal_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreBulletRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreBulletRequest) ProtoMessage() {}
+
+func (x *RestoreBulletRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_journal_v1_journal_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreBulletRequest.ProtoReflect.Descriptor instead.
+func (*RestoreBulletRequest) Descriptor() ([]byte, []int) {
+	return file_journal_v1_journal_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *RestoreBulletRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *RestoreBulletRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type RestoreBulletResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Data          *Bullet                `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreBulletResponse) Reset() {
+	*x = RestoreBulletResponse{}
+	mi := &file_journal_v1_journal_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreBulletResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreBulletResponse) ProtoMessage() {}
+
+func (x *RestoreBulletResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_journal_v1_journal_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreBulletResponse.ProtoReflect.Descriptor instead.
+func (*RestoreBulletResponse) Descriptor() ([]byte, []int) {
+	return file_journal_v1_journal_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *RestoreBulletResponse) GetData() *Bullet {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 var File_journal_v1_journal_proto protoreflect.FileDescriptor
 
 const file_journal_v1_journal_proto_rawDesc = "" +
 	"\n" +
 	"\x18journal/v1/journal.proto\x12\n" +
-	"journal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9c\x02\n" +
+	"journal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd7\x02\n" +
 	"\x06Bullet\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12$\n" +
@@ -713,7 +913,9 @@ const file_journal_v1_journal_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"n\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x129\n" +
+	"\n" +
+	"deleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAt\"n\n" +
 	"\x13CreateBulletRequest\x12$\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x10.journal.v1.KindR\x04kind\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\x17\n" +
@@ -738,6 +940,16 @@ const file_journal_v1_journal_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\">\n" +
 	"\x14CancelBulletResponse\x12&\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\">\n" +
+	"\x13DeleteBulletRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\">\n" +
+	"\x14DeleteBulletResponse\x12&\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"?\n" +
+	"\x14RestoreBulletRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"?\n" +
+	"\x15RestoreBulletResponse\x12&\n" +
 	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data*J\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\r\n" +
@@ -749,13 +961,15 @@ const file_journal_v1_journal_proto_rawDesc = "" +
 	"\x15SIGNIFIER_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eSIGNIFIER_OPEN\x10\x01\x12\x17\n" +
 	"\x13SIGNIFIER_COMPLETED\x10\x02\x12\x17\n" +
-	"\x13SIGNIFIER_CANCELLED\x10\x032\xbf\x03\n" +
+	"\x13SIGNIFIER_CANCELLED\x10\x032\xec\x04\n" +
 	"\x0eJournalService\x12S\n" +
 	"\fCreateBullet\x12\x1f.journal.v1.CreateBulletRequest\x1a .journal.v1.CreateBulletResponse\"\x00\x12P\n" +
 	"\vListBullets\x12\x1e.journal.v1.ListBulletsRequest\x1a\x1f.journal.v1.ListBulletsResponse\"\x00\x12Y\n" +
 	"\x0eCompleteBullet\x12!.journal.v1.CompleteBulletRequest\x1a\".journal.v1.CompleteBulletResponse\"\x00\x12V\n" +
 	"\rMigrateBullet\x12 .journal.v1.MigrateBulletRequest\x1a!.journal.v1.MigrateBulletResponse\"\x00\x12S\n" +
-	"\fCancelBullet\x12\x1f.journal.v1.CancelBulletRequest\x1a .journal.v1.CancelBulletResponse\"\x00BCZAgithub.com/alexnesterov/rapidlog-api/api/gen/journal/v1;journalv1b\x06proto3"
+	"\fCancelBullet\x12\x1f.journal.v1.CancelBulletRequest\x1a .journal.v1.CancelBulletResponse\"\x00\x12S\n" +
+	"\fDeleteBullet\x12\x1f.journal.v1.DeleteBulletRequest\x1a .journal.v1.DeleteBulletResponse\"\x00\x12V\n" +
+	"\rRestoreBullet\x12 .journal.v1.RestoreBulletRequest\x1a!.journal.v1.RestoreBulletResponse\"\x00BCZAgithub.com/alexnesterov/rapidlog-api/api/gen/journal/v1;journalv1b\x06proto3"
 
 var (
 	file_journal_v1_journal_proto_rawDescOnce sync.Once
@@ -770,7 +984,7 @@ func file_journal_v1_journal_proto_rawDescGZIP() []byte {
 }
 
 var file_journal_v1_journal_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_journal_v1_journal_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_journal_v1_journal_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_journal_v1_journal_proto_goTypes = []any{
 	(Kind)(0),                      // 0: journal.v1.Kind
 	(Signifier)(0),                 // 1: journal.v1.Signifier
@@ -785,34 +999,45 @@ var file_journal_v1_journal_proto_goTypes = []any{
 	(*MigrateBulletResponse)(nil),  // 10: journal.v1.MigrateBulletResponse
 	(*CancelBulletRequest)(nil),    // 11: journal.v1.CancelBulletRequest
 	(*CancelBulletResponse)(nil),   // 12: journal.v1.CancelBulletResponse
-	(*timestamppb.Timestamp)(nil),  // 13: google.protobuf.Timestamp
+	(*DeleteBulletRequest)(nil),    // 13: journal.v1.DeleteBulletRequest
+	(*DeleteBulletResponse)(nil),   // 14: journal.v1.DeleteBulletResponse
+	(*RestoreBulletRequest)(nil),   // 15: journal.v1.RestoreBulletRequest
+	(*RestoreBulletResponse)(nil),  // 16: journal.v1.RestoreBulletResponse
+	(*timestamppb.Timestamp)(nil),  // 17: google.protobuf.Timestamp
 }
 var file_journal_v1_journal_proto_depIdxs = []int32{
 	0,  // 0: journal.v1.Bullet.kind:type_name -> journal.v1.Kind
 	1,  // 1: journal.v1.Bullet.signifier:type_name -> journal.v1.Signifier
-	13, // 2: journal.v1.Bullet.created_at:type_name -> google.protobuf.Timestamp
-	13, // 3: journal.v1.Bullet.updated_at:type_name -> google.protobuf.Timestamp
-	0,  // 4: journal.v1.CreateBulletRequest.kind:type_name -> journal.v1.Kind
-	2,  // 5: journal.v1.CreateBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 6: journal.v1.ListBulletsResponse.data:type_name -> journal.v1.Bullet
-	2,  // 7: journal.v1.CompleteBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 8: journal.v1.MigrateBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 9: journal.v1.CancelBulletResponse.data:type_name -> journal.v1.Bullet
-	3,  // 10: journal.v1.JournalService.CreateBullet:input_type -> journal.v1.CreateBulletRequest
-	5,  // 11: journal.v1.JournalService.ListBullets:input_type -> journal.v1.ListBulletsRequest
-	7,  // 12: journal.v1.JournalService.CompleteBullet:input_type -> journal.v1.CompleteBulletRequest
-	9,  // 13: journal.v1.JournalService.MigrateBullet:input_type -> journal.v1.MigrateBulletRequest
-	11, // 14: journal.v1.JournalService.CancelBullet:input_type -> journal.v1.CancelBulletRequest
-	4,  // 15: journal.v1.JournalService.CreateBullet:output_type -> journal.v1.CreateBulletResponse
-	6,  // 16: journal.v1.JournalService.ListBullets:output_type -> journal.v1.ListBulletsResponse
-	8,  // 17: journal.v1.JournalService.CompleteBullet:output_type -> journal.v1.CompleteBulletResponse
-	10, // 18: journal.v1.JournalService.MigrateBullet:output_type -> journal.v1.MigrateBulletResponse
-	12, // 19: journal.v1.JournalService.CancelBullet:output_type -> journal.v1.CancelBulletResponse
-	15, // [15:20] is the sub-list for method output_type
-	10, // [10:15] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	17, // 2: journal.v1.Bullet.created_at:type_name -> google.protobuf.Timestamp
+	17, // 3: journal.v1.Bullet.updated_at:type_name -> google.protobuf.Timestamp
+	17, // 4: journal.v1.Bullet.deleted_at:type_name -> google.protobuf.Timestamp
+	0,  // 5: journal.v1.CreateBulletRequest.kind:type_name -> journal.v1.Kind
+	2,  // 6: journal.v1.CreateBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 7: journal.v1.ListBulletsResponse.data:type_name -> journal.v1.Bullet
+	2,  // 8: journal.v1.CompleteBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 9: journal.v1.MigrateBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 10: journal.v1.CancelBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 11: journal.v1.DeleteBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 12: journal.v1.RestoreBulletResponse.data:type_name -> journal.v1.Bullet
+	3,  // 13: journal.v1.JournalService.CreateBullet:input_type -> journal.v1.CreateBulletRequest
+	5,  // 14: journal.v1.JournalService.ListBullets:input_type -> journal.v1.ListBulletsRequest
+	7,  // 15: journal.v1.JournalService.CompleteBullet:input_type -> journal.v1.CompleteBulletRequest
+	9,  // 16: journal.v1.JournalService.MigrateBullet:input_type -> journal.v1.MigrateBulletRequest
+	11, // 17: journal.v1.JournalService.CancelBullet:input_type -> journal.v1.CancelBulletRequest
+	13, // 18: journal.v1.JournalService.DeleteBullet:input_type -> journal.v1.DeleteBulletRequest
+	15, // 19: journal.v1.JournalService.RestoreBullet:input_type -> journal.v1.RestoreBulletRequest
+	4,  // 20: journal.v1.JournalService.CreateBullet:output_type -> journal.v1.CreateBulletResponse
+	6,  // 21: journal.v1.JournalService.ListBullets:output_type -> journal.v1.ListBulletsResponse
+	8,  // 22: journal.v1.JournalService.CompleteBullet:output_type -> journal.v1.CompleteBulletResponse
+	10, // 23: journal.v1.JournalService.MigrateBullet:output_type -> journal.v1.MigrateBulletResponse
+	12, // 24: journal.v1.JournalService.CancelBullet:output_type -> journal.v1.CancelBulletResponse
+	14, // 25: journal.v1.JournalService.DeleteBullet:output_type -> journal.v1.DeleteBulletResponse
+	16, // 26: journal.v1.JournalService.RestoreBullet:output_type -> journal.v1.RestoreBulletResponse
+	20, // [20:27] is the sub-list for method output_type
+	13, // [13:20] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_journal_v1_journal_proto_init() }
@@ -826,7 +1051,7 @@ func file_journal_v1_journal_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_journal_v1_journal_proto_rawDesc), len(file_journal_v1_journal_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   11,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

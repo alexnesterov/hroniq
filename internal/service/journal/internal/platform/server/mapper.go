@@ -43,6 +43,12 @@ func ToProtoBullet(bullet *domain.Bullet) (*journalv1.Bullet, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	var deletedAt *timestamppb.Timestamp
+	if bullet.DeletedAt != nil {
+		deletedAt = timestamppb.New(*bullet.DeletedAt)
+	}
+
 	return &journalv1.Bullet{
 		Id:        bullet.ID.String(),
 		UserId:    bullet.UserID.String(),
@@ -51,6 +57,7 @@ func ToProtoBullet(bullet *domain.Bullet) (*journalv1.Bullet, error) {
 		Signifier: signifierProto,
 		CreatedAt: timestamppb.New(bullet.CreatedAt),
 		UpdatedAt: timestamppb.New(bullet.UpdatedAt),
+		DeletedAt: deletedAt,
 	}, nil
 }
 

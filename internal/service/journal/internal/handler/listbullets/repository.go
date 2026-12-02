@@ -22,7 +22,7 @@ func (r *PostgresRepo) List(ctx context.Context, userID uuid.UUID) ([]*domain.Bu
 	query := `
 		SELECT id, kind, signifier, content, user_id, created_at, updated_at
 		FROM bullets
-		WHERE user_id = $1
+		WHERE user_id = $1 AND deleted_at IS NULL
 	`
 
 	rows, err := transactor.GetQueryer(ctx, r.pool).Query(ctx, query, userID)

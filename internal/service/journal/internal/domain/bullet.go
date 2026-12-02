@@ -73,6 +73,7 @@ type Bullet struct {
 	Content   string
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	DeletedAt *time.Time
 }
 
 func NewBullet(userID uuid.UUID, kind Kind, content string) (*Bullet, error) {
