@@ -24,6 +24,8 @@ const (
 	JournalService_CompleteBullet_FullMethodName = "/journal.v1.JournalService/CompleteBullet"
 	JournalService_MigrateBullet_FullMethodName  = "/journal.v1.JournalService/MigrateBullet"
 	JournalService_CancelBullet_FullMethodName   = "/journal.v1.JournalService/CancelBullet"
+	JournalService_DeleteBullet_FullMethodName   = "/journal.v1.JournalService/DeleteBullet"
+	JournalService_RestoreBullet_FullMethodName  = "/journal.v1.JournalService/RestoreBullet"
 )
 
 // JournalServiceClient is the client API for JournalService service.
@@ -35,6 +37,8 @@ type JournalServiceClient interface {
 	CompleteBullet(ctx context.Context, in *CompleteBulletRequest, opts ...grpc.CallOption) (*CompleteBulletResponse, error)
 	MigrateBullet(ctx context.Context, in *MigrateBulletRequest, opts ...grpc.CallOption) (*MigrateBulletResponse, error)
 	CancelBullet(ctx context.Context, in *CancelBulletRequest, opts ...grpc.CallOption) (*CancelBulletResponse, error)
+	DeleteBullet(ctx context.Context, in *DeleteBulletRequest, opts ...grpc.CallOption) (*DeleteBulletResponse, error)
+	RestoreBullet(ctx context.Context, in *RestoreBulletRequest, opts ...grpc.CallOption) (*RestoreBulletResponse, error)
 }
 
 type journalServiceClient struct {
@@ -95,6 +99,26 @@ func (c *journalServiceClient) CancelBullet(ctx context.Context, in *CancelBulle
 	return out, nil
 }
 
+func (c *journalServiceClient) DeleteBullet(ctx context.Context, in *DeleteBulletRequest, opts ...grpc.CallOption) (*DeleteBulletResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteBulletResponse)
+	err := c.cc.Invoke(ctx, JournalService_DeleteBullet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *journalServiceClient) RestoreBullet(ctx context.Context, in *RestoreBulletRequest, opts ...grpc.CallOption) (*RestoreBulletResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RestoreBulletResponse)
+	err := c.cc.Invoke(ctx, JournalService_RestoreBullet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // JournalServiceServer is the server API for JournalService service.
 // All implementations must embed UnimplementedJournalServiceServer
 // for forward compatibility.
@@ -104,6 +128,8 @@ type JournalServiceServer interface {
 	CompleteBullet(context.Context, *CompleteBulletRequest) (*CompleteBulletResponse, error)
 	MigrateBullet(context.Context, *MigrateBulletRequest) (*MigrateBulletResponse, error)
 	CancelBullet(context.Context, *CancelBulletRequest) (*CancelBulletResponse, error)
+	DeleteBullet(context.Context, *DeleteBulletRequest) (*DeleteBulletResponse, error)
+	RestoreBullet(context.Context, *RestoreBulletRequest) (*RestoreBulletResponse, error)
 	mustEmbedUnimplementedJournalServiceServer()
 }
 
@@ -128,6 +154,12 @@ func (UnimplementedJournalServiceServer) MigrateBullet(context.Context, *Migrate
 }
 func (UnimplementedJournalServiceServer) CancelBullet(context.Context, *CancelBulletRequest) (*CancelBulletResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelBullet not implemented")
+}
+func (UnimplementedJournalServiceServer) DeleteBullet(context.Context, *DeleteBulletRequest) (*DeleteBulletResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteBullet not implemented")
+}
+func (UnimplementedJournalServiceServer) RestoreBullet(context.Context, *RestoreBulletRequest) (*RestoreBulletResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RestoreBullet not implemented")
 }
 func (UnimplementedJournalServiceServer) mustEmbedUnimplementedJournalServiceServer() {}
 func (UnimplementedJournalServiceServer) testEmbeddedByValue()                        {}
@@ -240,6 +272,42 @@ func _JournalService_CancelBullet_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _JournalService_DeleteBullet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteBulletRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(JournalServiceServer).DeleteBullet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: JournalService_DeleteBullet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(JournalServiceServer).DeleteBullet(ctx, req.(*DeleteBulletRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _JournalService_RestoreBullet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RestoreBulletRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(JournalServiceServer).RestoreBullet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: JournalService_RestoreBullet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(JournalServiceServer).RestoreBullet(ctx, req.(*RestoreBulletRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // JournalService_ServiceDesc is the grpc.ServiceDesc for JournalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -266,6 +334,14 @@ var JournalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelBullet",
 			Handler:    _JournalService_CancelBullet_Handler,
+		},
+		{
+			MethodName: "DeleteBullet",
+			Handler:    _JournalService_DeleteBullet_Handler,
+		},
+		{
+			MethodName: "RestoreBullet",
+			Handler:    _JournalService_RestoreBullet_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

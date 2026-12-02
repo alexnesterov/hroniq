@@ -28,6 +28,7 @@ message Bullet {
   string                    content    = 5;
   google.protobuf.Timestamp created_at = 6;
   google.protobuf.Timestamp updated_at = 7;
+  google.protobuf.Timestamp deleted_at = 8;
 }
 
 message CreateBulletRequest {
@@ -75,10 +76,30 @@ message CancelBulletResponse {
   Bullet data = 1;
 }
 
+message DeleteBulletRequest {
+  string id      = 1;
+  string user_id = 2;
+}
+
+message DeleteBulletResponse {
+  Bullet data = 1;
+}
+
+message RestoreBulletRequest {
+  string id      = 1;
+  string user_id = 2;
+}
+
+message RestoreBulletResponse {
+  Bullet data = 1;
+}
+
 service JournalService {
   rpc CreateBullet(CreateBulletRequest) returns (CreateBulletResponse) {}
   rpc ListBullets(ListBulletsRequest) returns (ListBulletsResponse) {}
   rpc CompleteBullet(CompleteBulletRequest) returns (CompleteBulletResponse) {}
   rpc MigrateBullet(MigrateBulletRequest) returns (MigrateBulletResponse) {}
   rpc CancelBullet(CancelBulletRequest) returns (CancelBulletResponse) {}
+  rpc DeleteBullet(DeleteBulletRequest) returns (DeleteBulletResponse) {}
+  rpc RestoreBullet(RestoreBulletRequest) returns (RestoreBulletResponse) {}
 }
