@@ -15,6 +15,7 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/cancelbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/completebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/createbullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/deletebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/health"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/migratebullet"
@@ -55,6 +56,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	completebullet.Setup(api, journalClient, logger)
 	cancelbullet.Setup(api, journalClient, logger)
 	migratebullet.Setup(api, journalClient, logger)
+	deletebullet.Setup(api, journalClient, logger)
 
 	router := http.NewServeMux()
 	health.Setup(router)
