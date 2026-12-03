@@ -209,9 +209,7 @@ export function BulletList({
         if (canCancel) {
           actions.push({ key: "cancel", label: "Отменить", onSelect: () => onCancel(bullet) });
         }
-        if (features.bulletEdit) {
-          actions.push({ key: "delete", label: "Удалить", danger: true, onSelect: () => onDelete(bullet) });
-        }
+        actions.push({ key: "delete", label: "Удалить", danger: true, onSelect: () => onDelete(bullet) });
 
         return (
           <li

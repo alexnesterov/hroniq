@@ -59,3 +59,15 @@ export async function cancelBullet(id: string): Promise<Bullet> {
     method: "POST",
   });
 }
+
+export async function deleteBullet(id: string): Promise<void> {
+  await request<unknown>(`/bullets/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function restoreBullet(id: string): Promise<Bullet> {
+  return request<Bullet>(`/bullets/${id}/restore`, {
+    method: "POST",
+  });
+}
