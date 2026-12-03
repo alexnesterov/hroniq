@@ -1,0 +1,24 @@
+meta {
+  name: DeleteBullet
+  type: grpc
+  seq: 6
+}
+
+grpc {
+  url: localhost:50052
+  method: /journal.v1.JournalService/DeleteBullet
+  body: grpc
+  protoPath: ../proto/journal/v1/journal.proto
+  auth: none
+  methodType: unary
+}
+
+body:grpc {
+  name: message 1
+  content: '''
+    {
+      "id": "21461a9a-1487-4c0b-8085-81c0db5676cb",
+      "user_id": "9b407c26-c6a5-4fd7-b2d5-8b1f2923873b"
+    }
+  '''
+}

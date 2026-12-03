@@ -14,6 +14,7 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/cancelbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/completebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/createbullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/postgres"
@@ -49,6 +50,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		CompleteBullet: completebullet.Setup(pool, logger),
 		ListBullets:    listbullets.Setup(pool, logger),
 		MigrateBullet:  migratebullet.Setup(pool, logger),
+		DeleteBullet:   deletebullet.Setup(pool, logger),
 	})
 
 	ln, err := net.Listen("tcp", ":"+cfg.Port)
