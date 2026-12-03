@@ -168,3 +168,9 @@ func (b *Bullet) Cancel() error {
 
 	return nil
 }
+
+func (b *Bullet) Delete() error {
+	now := time.Now()
+	b.DeletedAt = &now
+	return nil
+}

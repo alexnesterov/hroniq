@@ -6,7 +6,7 @@ import (
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port/mocks"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -14,7 +14,7 @@ import (
 
 type ListBulletsUseCaseSuite struct {
 	suite.Suite
-	bulletRepoMock *mocks.MockBulletRepository
+	bulletRepoMock *mocks.MockRepository
 	uc             *listbullets.Usecase
 }
 
@@ -23,7 +23,7 @@ func TestListBulletsUseCaseSuite(t *testing.T) {
 }
 
 func (s *ListBulletsUseCaseSuite) SetupTest() {
-	s.bulletRepoMock = mocks.NewMockBulletRepository(s.T())
+	s.bulletRepoMock = mocks.NewMockRepository(s.T())
 	s.uc = listbullets.NewUsecase(s.bulletRepoMock)
 }
 
