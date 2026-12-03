@@ -27,12 +27,17 @@ type MigrateBulletHandler interface {
 	Handle(ctx context.Context, req *journalv1.MigrateBulletRequest) (*journalv1.MigrateBulletResponse, error)
 }
 
+type DeleteBulletHandler interface {
+	Handle(ctx context.Context, req *journalv1.DeleteBulletRequest) (*journalv1.DeleteBulletResponse, error)
+}
+
 type Handlers struct {
 	CreateBullet   CreateBulletHandler
 	CancelBullet   CancelBulletHandler
 	CompleteBullet CompleteBulletHandler
 	ListBullets    ListBulletsHandler
 	MigrateBullet  MigrateBulletHandler
+	DeleteBullet   DeleteBulletHandler
 }
 
 type JournalService struct {
@@ -62,6 +67,10 @@ func (s *JournalService) ListBullets(ctx context.Context, req *journalv1.ListBul
 
 func (s *JournalService) MigrateBullet(ctx context.Context, req *journalv1.MigrateBulletRequest) (*journalv1.MigrateBulletResponse, error) {
 	return s.h.MigrateBullet.Handle(ctx, req)
+}
+
+func (s *JournalService) DeleteBullet(ctx context.Context, req *journalv1.DeleteBulletRequest) (*journalv1.DeleteBulletResponse, error) {
+	return s.h.DeleteBullet.Handle(ctx, req)
 }
 
 func Register(srv *grpc.Server, h Handlers) {
