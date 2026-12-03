@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { cancelBullet, createBullet, listBullets, markBulletDone, migrateBullet } from "./bulletsApi";
+import {
+  cancelBullet,
+  createBullet,
+  deleteBullet as deleteBulletRequest,
+  listBullets,
+  markBulletDone,
+  migrateBullet,
+  restoreBullet as restoreBulletRequest,
+} from "./bulletsApi";
 import type { Bullet, BulletDayGroup, BulletEdit, CreateBulletRequest, MigrateTarget } from "../model/bullet";
 import { todayIsoDate } from "@/shared/lib";
 
@@ -119,8 +127,7 @@ export function useMigrateBulletMutation() {
   });
 }
 
-// TODO(backend): правка и удаление пока живут только в кэше, запросов к серверу нет — фоновый refetch
-// вернёт записи как были. Заменить на PATCH / DELETE /api/bullets/{id}, когда появится бэкенд.
+// TODO(backend): правка пока живёт только в кэше, запросов к серверу нет.
 
 export function useUpdateBulletMutation() {
   const queryClient = useQueryClient();
@@ -148,6 +155,10 @@ interface RemovedBullet {
   bullet: Bullet;
   day: string;
   index: number;
+}
+
+interface PendingRemoval extends RemovedBullet {
+  deletePromise: Promise<boolean>;
 }
 
 const UNDO_DELAY_MS = 5000;
@@ -182,16 +193,16 @@ function restoreBullet(days: BulletDayGroup[], removed: RemovedBullet): BulletDa
   });
 }
 
-// Удаление сразу убирает запись из ленты; несколько секунд её можно вернуть, потом удаление
-// уходит на сервер. Новое удаление, пока висит предыдущее, сразу отправляет предыдущее.
+// Удаление сразу уходит на сервер; несколько секунд Undo может отправить отдельный запрос
+// восстановления. При новом удалении окно Undo для предыдущей записи закрывается.
 export function useDeleteBulletWithUndo() {
   const queryClient = useQueryClient();
-  const [pending, setPending] = useState<RemovedBullet | null>(null);
-  const pendingRef = useRef<RemovedBullet | null>(null);
+  const [pending, setPending] = useState<PendingRemoval | null>(null);
+  const [error, setError] = useState<"delete" | "restore" | null>(null);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const pendingRef = useRef<PendingRemoval | null>(null);
+  const restoringRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // TODO(backend): здесь будет DELETE /api/bullets/{id}; при ошибке — вернуть запись и показать ошибку
-  const commit = useCallback((_removed: RemovedBullet) => {}, []);
 
   const settle = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -202,40 +213,67 @@ export function useDeleteBulletWithUndo() {
 
   const remove = useCallback(
     (bullet: Bullet) => {
-      if (pendingRef.current) commit(pendingRef.current);
       settle();
+      setError(null);
 
+      void queryClient.cancelQueries({ queryKey: bulletsQueryKey });
       const days = queryClient.getQueryData<BulletDayGroup[]>(bulletsQueryKey);
       if (!days) return;
       const { days: next, removed } = removeBullet(days, bullet.id);
       if (!removed) return;
       queryClient.setQueryData(bulletsQueryKey, next);
 
-      pendingRef.current = removed;
-      setPending(removed);
-      timerRef.current = setTimeout(() => {
-        commit(removed);
-        settle();
-      }, UNDO_DELAY_MS);
+      const pendingRemoval: PendingRemoval = { ...removed, deletePromise: Promise.resolve(false) };
+      pendingRef.current = pendingRemoval;
+      setPending(pendingRemoval);
+      pendingRemoval.deletePromise = deleteBulletRequest(bullet.id)
+        .then(() => true)
+        .catch(() => {
+          queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
+            prev ? restoreBullet(prev, pendingRemoval) : prev,
+          );
+          setError("delete");
+          if (pendingRef.current === pendingRemoval) settle();
+          return false;
+        });
+      timerRef.current = setTimeout(settle, UNDO_DELAY_MS);
     },
-    [queryClient, commit, settle],
+    [queryClient, settle],
   );
 
   const undo = useCallback(() => {
     const removed = pendingRef.current;
-    if (!removed) return;
-    settle();
-    queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) => (prev ? restoreBullet(prev, removed) : prev));
+    if (!removed || restoringRef.current) return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
+    setError(null);
+    restoringRef.current = true;
+    setIsRestoring(true);
+    void (async () => {
+      try {
+        if (!(await removed.deletePromise)) return;
+        await restoreBulletRequest(removed.bullet.id);
+        queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
+          prev ? restoreBullet(prev, removed) : prev,
+        );
+        settle();
+      } catch {
+        setError("restore");
+      } finally {
+        restoringRef.current = false;
+        setIsRestoring(false);
+      }
+    })();
   }, [queryClient, settle]);
 
-  // ушли со страницы, не дождавшись таймера — удаление всё равно отправляем
+  // Удаление отправлено сразу; при уходе со страницы закрываем только окно Undo.
   useEffect(
     () => () => {
       if (timerRef.current) clearTimeout(timerRef.current);
-      if (pendingRef.current) commit(pendingRef.current);
+      pendingRef.current = null;
     },
-    [commit],
+    [],
   );
 
-  return { remove, undo, hasPending: pending !== null };
+  return { remove, undo, hasPending: pending !== null, error, isRestoring };
 }

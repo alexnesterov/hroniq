@@ -10,6 +10,7 @@ import {
 } from '../api/bulletsQueries';
 import { todayIsoDate } from '@/shared/lib';
 import { Splash } from '@/shared/ui/splash';
+import { features } from '@/shared/config';
 import { PageLayout } from '@/widgets/page-layout';
 import { DaySection } from './DaySection';
 import { UndoToast } from './UndoToast';
@@ -22,7 +23,13 @@ export function JournalPage() {
   const cancelMutation = useCancelBulletMutation();
   const migrateMutation = useMigrateBulletMutation();
   const updateMutation = useUpdateBulletMutation();
-  const { remove: deleteBullet, undo: undoDelete, hasPending: deletePending } = useDeleteBulletWithUndo();
+  const {
+    remove: deleteBullet,
+    undo: undoDelete,
+    hasPending: deletePending,
+    error: deleteError,
+    isRestoring: isRestoringBullet,
+  } = useDeleteBulletWithUndo();
 
   const [error, setError] = useState<string | null>(null);
   const [openEditor, setOpenEditor] = useState<OpenEditor>(null);
@@ -75,7 +82,15 @@ export function JournalPage() {
   );
 
   const today = todayIsoDate();
-  const displayError = listError ? 'не удалось загрузить записи' : error;
+  const deleteErrorMessage =
+    deleteError === "delete"
+      ? "не удалось удалить запись"
+      : deleteError === "restore"
+        ? "не удалось восстановить запись"
+        : null;
+  const displayError = listError
+    ? 'не удалось загрузить записи'
+    : error ?? deleteErrorMessage;
 
   // шрифты ждёт корневой loader, записи — loader маршрута; сюда попадаем, только если
   // записей в кэше всё же нет (например, prefetch ещё не успел)
@@ -89,7 +104,7 @@ export function JournalPage() {
 
       {displayError && <p className="log-state log-state--error">{displayError}</p>}
 
-      {!displayError && (
+      {!listError && (
         <div className="days">
           {days.map((day, index) => (
             <DaySection
@@ -110,7 +125,9 @@ export function JournalPage() {
         </div>
       )}
 
-      {deletePending && <UndoToast onUndo={undoDelete} />}
+      {features.bulletEdit && deletePending && (
+        <UndoToast onUndo={undoDelete} isRestoring={isRestoringBullet} />
+      )}
     </PageLayout>
   );
 }
