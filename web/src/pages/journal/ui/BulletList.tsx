@@ -184,7 +184,7 @@ export function BulletList({
         // stay full ink — the cross mark alone says they're done
         const cancelled = bullet.signifier === "SIGNIFIER_CANCELLED";
         const canComplete = bullet.kind === "KIND_TASK" && bullet.signifier === "SIGNIFIER_OPEN";
-        const showMigrate = canMigrate && canComplete;
+        const showMigrate = canMigrate && bullet.signifier === 'SIGNIFIER_OPEN';
         const canCancel = bullet.signifier === "SIGNIFIER_OPEN";
         const pickerOpen = openId === bullet.id;
         const ClosedMark = SIGNIFIER_MARKS[bullet.signifier];
