@@ -97,7 +97,7 @@ func (s *MigrateBulletUseCaseSuite) TestMigrateBullet_NotOpenTask() {
 		UserID: userID,
 	})
 	s.Nil(got)
-	s.ErrorIs(gotErr, domain.ErrBulletNotOpenTask)
+	s.ErrorIs(gotErr, domain.ErrBulletNotOpen)
 }
 
 func (s *MigrateBulletUseCaseSuite) TestMigrateBullet_Success() {

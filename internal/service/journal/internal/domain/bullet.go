@@ -18,7 +18,6 @@ var ErrBulletUserIDRequired = errors.New("bullet user id is required")
 
 var ErrBulletNotOpen = errors.New("bullet is not open")
 var ErrBulletNotTask = errors.New("bullet is not a task")
-var ErrBulletNotOpenTask = errors.New("bullet is not an open task")
 
 var ErrBulletAlreadyCompleted = errors.New("bullet already completed")
 var ErrBulletAlreadyCancelled = errors.New("bullet already cancelled")
@@ -139,8 +138,8 @@ func (b *Bullet) Complete() error {
 }
 
 func (b *Bullet) Migrate() error {
-	if b.Kind != KindTask || b.Signifier != SignifierOpen {
-		return &ValidationError{Err: ErrBulletNotOpenTask}
+	if b.Signifier != SignifierOpen {
+		return &ValidationError{Err: ErrBulletNotOpen}
 	}
 
 	if b.CreatedAt.Format("2006-01-02") == time.Now().Format("2006-01-02") {
