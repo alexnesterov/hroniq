@@ -10,15 +10,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type PostgresRepo struct {
+type Repository struct {
 	pool *pgxpool.Pool
 }
 
-func NewPostgresRepo(pool *pgxpool.Pool) *PostgresRepo {
-	return &PostgresRepo{pool: pool}
+func NewRepository(pool *pgxpool.Pool) *Repository {
+	return &Repository{pool: pool}
 }
 
-func (r *PostgresRepo) List(ctx context.Context, userID uuid.UUID) ([]*domain.Bullet, error) {
+func (r *Repository) List(ctx context.Context, userID uuid.UUID) ([]*domain.Bullet, error) {
 	query := `
 		SELECT id, kind, signifier, content, user_id, created_at, updated_at
 		FROM bullets

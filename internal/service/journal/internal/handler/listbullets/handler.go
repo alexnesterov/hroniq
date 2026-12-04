@@ -52,7 +52,7 @@ func (h *Handler) Handle(ctx context.Context, req *journalv1.ListBulletsRequest)
 }
 
 func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
-	repo := NewPostgresRepo(pool)
+	repo := NewRepository(pool)
 	uc := NewUsecase(repo)
 	return NewHandler(uc, logger)
 }
