@@ -5,7 +5,6 @@ import (
 	"log/slog"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -13,26 +12,16 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type ListBulletsUsecase interface {
-	Execute(ctx context.Context, in Input) ([]*domain.Bullet, error)
-}
-
 type Handler struct {
-	uc     ListBulletsUsecase
+	uc     *Usecase
 	logger *slog.Logger
 }
 
-func NewHandler(uc ListBulletsUsecase, logger *slog.Logger) *Handler {
+func NewHandler(uc *Usecase, logger *slog.Logger) *Handler {
 	return &Handler{
 		uc:     uc,
 		logger: logger,
 	}
-}
-
-func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
-	r := NewPostgresRepo(pool)
-	uc := NewUsecase(r)
-	return NewHandler(uc, logger)
 }
 
 func (h *Handler) Handle(ctx context.Context, req *journalv1.ListBulletsRequest) (*journalv1.ListBulletsResponse, error) {
@@ -60,4 +49,10 @@ func (h *Handler) Handle(ctx context.Context, req *journalv1.ListBulletsRequest)
 	return &journalv1.ListBulletsResponse{
 		Data: data,
 	}, nil
+}
+
+func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
+	repo := NewPostgresRepo(pool)
+	uc := NewUsecase(repo)
+	return NewHandler(uc, logger)
 }

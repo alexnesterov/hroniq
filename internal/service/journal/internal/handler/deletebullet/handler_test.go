@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/deletebullet"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/postgres"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/assert"
@@ -68,12 +68,11 @@ func TestMain(m *testing.M) {
 func TestHandle_DeleteOwnBullet(t *testing.T) {
 	ctx := t.Context()
 	repo := postgres.NewBulletRepository(testPool)
+	h := deletebullet.Setup(repo, slog.New(slog.DiscardHandler))
 
 	bullet, err := domain.NewBullet(uuid.New(), domain.KindTask, "удалить меня")
 	require.NoError(t, err)
 	require.NoError(t, repo.Save(ctx, bullet))
-
-	h := deletebullet.Setup(testPool, slog.New(slog.DiscardHandler))
 
 	resp, err := h.Handle(ctx, &journalv1.DeleteBulletRequest{
 		Id:     bullet.ID.String(),

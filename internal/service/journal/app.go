@@ -11,13 +11,13 @@ import (
 	"time"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/config"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/cancelbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/completebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/createbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 	"google.golang.org/grpc"
 )
@@ -43,14 +43,16 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("failed to run migrations: %w", err)
 	}
 
+	bulletRepo := postgres.NewBulletRepository(pool)
+
 	grpcServer := grpc.NewServer()
 	server.Register(grpcServer, server.Handlers{
-		CreateBullet:   createbullet.Setup(pool, logger),
-		CancelBullet:   cancelbullet.Setup(pool, logger),
-		CompleteBullet: completebullet.Setup(pool, logger),
+		CreateBullet:   createbullet.Setup(bulletRepo, logger),
+		CancelBullet:   cancelbullet.Setup(bulletRepo, logger),
+		CompleteBullet: completebullet.Setup(bulletRepo, logger),
 		ListBullets:    listbullets.Setup(pool, logger),
-		MigrateBullet:  migratebullet.Setup(pool, logger),
-		DeleteBullet:   deletebullet.Setup(pool, logger),
+		MigrateBullet:  migratebullet.Setup(bulletRepo, logger),
+		DeleteBullet:   deletebullet.Setup(bulletRepo, logger),
 	})
 
 	ln, err := net.Listen("tcp", ":"+cfg.Port)

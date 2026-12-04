@@ -6,37 +6,26 @@ import (
 	"log/slog"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
 	"github.com/alexnesterov/rapidlog-api/internal/pkg/protoenum"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port"
 )
 
-type CreateBulletUsecase interface {
-	Execute(ctx context.Context, in Input) (*domain.Bullet, error)
-}
-
 type Handler struct {
-	uc     CreateBulletUsecase
+	uc     *Usecase
 	logger *slog.Logger
 }
 
-func NewHandler(uc CreateBulletUsecase, logger *slog.Logger) *Handler {
+func NewHandler(uc *Usecase, logger *slog.Logger) *Handler {
 	return &Handler{
 		uc:     uc,
 		logger: logger,
 	}
-}
-
-func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
-	r := postgres.NewBulletRepository(pool)
-	uc := NewUsecase(r)
-	return NewHandler(uc, logger)
 }
 
 func (h *Handler) Handle(
@@ -86,4 +75,9 @@ func (h *Handler) Handle(
 	return &journalv1.CreateBulletResponse{
 		Data: data,
 	}, nil
+}
+
+func Setup(repo port.BulletRepository, logger *slog.Logger) *Handler {
+	uc := NewUsecase(repo)
+	return NewHandler(uc, logger)
 }
