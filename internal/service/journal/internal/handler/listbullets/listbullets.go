@@ -7,15 +7,11 @@ import (
 	"github.com/google/uuid"
 )
 
-type Repository interface {
-	List(ctx context.Context, userID uuid.UUID) ([]*domain.Bullet, error)
-}
-
 type Usecase struct {
-	repo Repository
+	repo *Repository
 }
 
-func NewUsecase(repo Repository) *Usecase {
+func NewUsecase(repo *Repository) *Usecase {
 	return &Usecase{repo: repo}
 }
 
