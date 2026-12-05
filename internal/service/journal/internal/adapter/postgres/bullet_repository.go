@@ -79,7 +79,7 @@ func (r *BulletRepository) Save(ctx context.Context, bullet *domain.Bullet) erro
 	}
 
 	if tag.RowsAffected() == 0 {
-		return domain.ErrOwnerMismatch
+		return domain.ErrNotFound
 	}
 
 	return nil
