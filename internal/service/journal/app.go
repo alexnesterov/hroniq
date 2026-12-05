@@ -43,16 +43,14 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("failed to run migrations: %w", err)
 	}
 
-	bulletRepo := postgres.NewBulletRepository(pool)
-
 	grpcServer := grpc.NewServer()
 	server.Register(grpcServer, server.Handlers{
-		CreateBullet:   createbullet.Setup(bulletRepo, logger),
-		CancelBullet:   cancelbullet.Setup(bulletRepo, logger),
-		CompleteBullet: completebullet.Setup(bulletRepo, logger),
+		CreateBullet:   createbullet.Setup(pool, logger),
+		CancelBullet:   cancelbullet.Setup(pool, logger),
+		CompleteBullet: completebullet.Setup(pool, logger),
 		ListBullets:    listbullets.Setup(pool, logger),
-		MigrateBullet:  migratebullet.Setup(bulletRepo, logger),
-		DeleteBullet:   deletebullet.Setup(bulletRepo, logger),
+		MigrateBullet:  migratebullet.Setup(pool, logger),
+		DeleteBullet:   deletebullet.Setup(pool, logger),
 	})
 
 	ln, err := net.Listen("tcp", ":"+cfg.Port)

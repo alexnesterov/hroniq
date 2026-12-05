@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/testutil"
@@ -19,8 +18,8 @@ func TestHandle_DeleteOwnBullet(t *testing.T) {
 	testutil.TruncateTables(t, "bullets")
 
 	ctx := t.Context()
-	repo := postgres.NewBulletRepository(pool)
-	h := deletebullet.Setup(repo, slog.New(slog.DiscardHandler))
+	repo := deletebullet.NewRepository(pool)
+	h := deletebullet.Setup(pool, slog.New(slog.DiscardHandler))
 
 	bullet, err := domain.NewBullet(uuid.New(), domain.KindTask, "удалить меня")
 	require.NoError(t, err)

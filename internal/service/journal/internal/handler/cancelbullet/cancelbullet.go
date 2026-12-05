@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port"
 	"github.com/google/uuid"
 )
 
@@ -15,10 +14,10 @@ type Input struct {
 }
 
 type Usecase struct {
-	repo port.BulletRepository
+	repo *Repository
 }
 
-func NewUsecase(repo port.BulletRepository) *Usecase {
+func NewUsecase(repo *Repository) *Usecase {
 	return &Usecase{repo: repo}
 }
 
