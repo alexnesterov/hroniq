@@ -24,7 +24,9 @@ func NewHandler(uc *Usecase, logger *slog.Logger) *Handler {
 	}
 }
 
-func (h *Handler) Handle(ctx context.Context, req *journalv1.ListBulletsRequest) (*journalv1.ListBulletsResponse, error) {
+func (h *Handler) Handle(ctx context.Context,
+	req *journalv1.ListBulletsRequest,
+) (*journalv1.ListBulletsResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())
 	if err != nil {
 		h.logger.Warn("invalid user id", "user_id", req.GetUserId(), "error", err)

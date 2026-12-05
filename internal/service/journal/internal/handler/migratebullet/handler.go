@@ -8,8 +8,8 @@ import (
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -26,8 +26,7 @@ func NewHandler(uc *Usecase, logger *slog.Logger) *Handler {
 	}
 }
 
-func (h *Handler) Handle(
-	ctx context.Context,
+func (h *Handler) Handle(ctx context.Context,
 	req *journalv1.MigrateBulletRequest,
 ) (*journalv1.MigrateBulletResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())
@@ -72,7 +71,8 @@ func (h *Handler) Handle(
 	}, nil
 }
 
-func Setup(repo port.BulletRepository, logger *slog.Logger) *Handler {
+func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
+	repo := NewRepository(pool)
 	uc := NewUsecase(repo)
 	return NewHandler(uc, logger)
 }

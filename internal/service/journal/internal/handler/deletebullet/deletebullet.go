@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port"
 	"github.com/google/uuid"
 )
 
@@ -19,17 +18,17 @@ type Output struct {
 }
 
 type Usecase struct {
-	bulletRepo port.BulletRepository
+	repo *Repository
 }
 
-func NewUsecase(bulletRepo port.BulletRepository) *Usecase {
+func NewUsecase(repo *Repository) *Usecase {
 	return &Usecase{
-		bulletRepo: bulletRepo,
+		repo: repo,
 	}
 }
 
 func (h *Usecase) Execute(ctx context.Context, in *Input) (*Output, error) {
-	bullet, err := h.bulletRepo.Get(ctx, in.BulletID, in.UserID)
+	bullet, err := h.repo.Get(ctx, in.BulletID, in.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +36,7 @@ func (h *Usecase) Execute(ctx context.Context, in *Input) (*Output, error) {
 	now := time.Now()
 	bullet.DeletedAt = &now
 
-	if err := h.bulletRepo.Save(ctx, bullet); err != nil {
+	if err := h.repo.Save(ctx, bullet); err != nil {
 		return nil, err
 	}
 
