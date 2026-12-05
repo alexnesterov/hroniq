@@ -27,8 +27,8 @@ func NewUsecase(repo *Repository) *Usecase {
 	}
 }
 
-func (h *Usecase) Execute(ctx context.Context, in *Input) (*Output, error) {
-	bullet, err := h.repo.Get(ctx, in.BulletID, in.UserID)
+func (uc *Usecase) Execute(ctx context.Context, in *Input) (*Output, error) {
+	bullet, err := uc.repo.Get(ctx, in.BulletID, in.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (h *Usecase) Execute(ctx context.Context, in *Input) (*Output, error) {
 	now := time.Now()
 	bullet.DeletedAt = &now
 
-	if err := h.repo.Save(ctx, bullet); err != nil {
+	if err := uc.repo.Save(ctx, bullet); err != nil {
 		return nil, err
 	}
 
