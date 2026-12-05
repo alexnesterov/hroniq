@@ -2,7 +2,6 @@ package deletebullet
 
 import (
 	"context"
-	"time"
 
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/google/uuid"
@@ -33,8 +32,7 @@ func (uc *Usecase) Execute(ctx context.Context, in *Input) (*Output, error) {
 		return nil, err
 	}
 
-	now := time.Now()
-	bullet.DeletedAt = &now
+	bullet.Delete()
 
 	if err := uc.repo.Save(ctx, bullet); err != nil {
 		return nil, err
