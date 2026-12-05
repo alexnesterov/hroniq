@@ -119,6 +119,20 @@ func (b *Bullet) Validate() error {
 	return nil
 }
 
+func (b *Bullet) Cancel() error {
+	if b.Signifier == SignifierCancelled {
+		return &ValidationError{Err: ErrBulletAlreadyCancelled}
+	}
+	if b.Signifier != SignifierOpen {
+		return &ValidationError{Err: ErrBulletNotOpen}
+	}
+
+	b.Signifier = SignifierCancelled
+	b.UpdatedAt = time.Now()
+
+	return nil
+}
+
 func (b *Bullet) Complete() error {
 	if b.Signifier == SignifierCompleted {
 		return &ValidationError{Err: ErrBulletAlreadyCompleted}
@@ -137,6 +151,12 @@ func (b *Bullet) Complete() error {
 	return nil
 }
 
+func (b *Bullet) Delete() {
+	now := time.Now()
+	b.DeletedAt = &now
+	b.UpdatedAt = now
+}
+
 func (b *Bullet) Migrate() error {
 	if b.Signifier != SignifierOpen {
 		return &ValidationError{Err: ErrBulletNotOpen}
@@ -150,20 +170,6 @@ func (b *Bullet) Migrate() error {
 
 	b.CreatedAt = now
 	b.UpdatedAt = now
-
-	return nil
-}
-
-func (b *Bullet) Cancel() error {
-	if b.Signifier == SignifierCancelled {
-		return &ValidationError{Err: ErrBulletAlreadyCancelled}
-	}
-	if b.Signifier != SignifierOpen {
-		return &ValidationError{Err: ErrBulletNotOpen}
-	}
-
-	b.Signifier = SignifierCancelled
-	b.UpdatedAt = time.Now()
 
 	return nil
 }

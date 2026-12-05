@@ -69,7 +69,6 @@ func (h *Handler) Handle(ctx context.Context,
 }
 
 func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
-
 	repo := NewRepository(pool)
 	uc := NewUsecase(repo)
 	return NewHandler(uc, logger)
