@@ -14,7 +14,7 @@ type Input struct {
 }
 
 type Output struct {
-	*domain.Bullet
+	domain.Bullet
 }
 
 type Usecase struct {
@@ -27,20 +27,20 @@ func NewUsecase(repo *Repository) *Usecase {
 	}
 }
 
-func (h *Usecase) Execute(ctx context.Context, in *Input) (*Output, error) {
+func (h *Usecase) Execute(ctx context.Context, in Input) (Output, error) {
 	bullet, err := h.repo.Get(ctx, in.BulletID, in.UserID)
 	if err != nil {
-		return nil, err
+		return Output{}, err
 	}
 
 	now := time.Now()
 	bullet.DeletedAt = &now
 
 	if err := h.repo.Save(ctx, bullet); err != nil {
-		return nil, err
+		return Output{}, err
 	}
 
-	return &Output{
-		bullet,
+	return Output{
+		*bullet,
 	}, nil
 }

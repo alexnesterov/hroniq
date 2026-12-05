@@ -40,7 +40,7 @@ func (h *Handler) Handle(ctx context.Context,
 		return nil, status.Error(codes.InvalidArgument, "invalid bullet id")
 	}
 
-	out, err := h.uc.Execute(ctx, &Input{
+	out, err := h.uc.Execute(ctx, Input{
 		BulletID: bulletID,
 		UserID:   userID,
 	})
@@ -53,7 +53,7 @@ func (h *Handler) Handle(ctx context.Context,
 		return nil, status.Error(codes.Internal, codes.Internal.String())
 	}
 
-	data, err := server.ToProtoBullet(out.Bullet)
+	data, err := server.ToProtoBullet(&out.Bullet)
 	if err != nil {
 		h.logger.Error("failed to convert bullet to proto",
 			"bullet_id", out.ID,
@@ -69,7 +69,6 @@ func (h *Handler) Handle(ctx context.Context,
 }
 
 func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
-
 	repo := NewRepository(pool)
 	uc := NewUsecase(repo)
 	return NewHandler(uc, logger)
