@@ -46,6 +46,11 @@ func (h *Handler) Handle(ctx context.Context,
 		UserID: userID,
 	})
 	if err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			h.logger.Warn("bullet not found", "error", err)
+			return nil, status.Error(codes.NotFound, codes.NotFound.String())
+		}
+
 		var validationErr *domain.ValidationError
 		if errors.As(err, &validationErr) {
 			h.logger.Warn("invalid complete bullet request", "error", err)
