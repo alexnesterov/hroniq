@@ -50,6 +50,37 @@ func (r *BulletRepository) Get(ctx context.Context, id, userID uuid.UUID) (*doma
 	return bullet, nil
 }
 
+func (r *BulletRepository) GetDeleted(ctx context.Context, id, userID uuid.UUID) (*domain.Bullet, error) {
+	query := `
+		SELECT id, kind, signifier, content, user_id, created_at, updated_at, deleted_at
+		FROM bullets
+		WHERE id = $1 AND user_id = $2 AND deleted_at IS NOT NULL
+	`
+
+	row := transactor.GetQueryer(ctx, r.pool).QueryRow(ctx, query, id, userID)
+
+	bullet := &domain.Bullet{}
+	err := row.Scan(
+		&bullet.ID,
+		&bullet.Kind,
+		&bullet.Signifier,
+		&bullet.Content,
+		&bullet.UserID,
+		&bullet.CreatedAt,
+		&bullet.UpdatedAt,
+		&bullet.DeletedAt,
+	)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, domain.ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return bullet, nil
+}
+
 func (r *BulletRepository) Save(ctx context.Context, bullet *domain.Bullet) error {
 	query := `
 		INSERT INTO bullets (id, kind, signifier, content, user_id, created_at, updated_at, deleted_at)

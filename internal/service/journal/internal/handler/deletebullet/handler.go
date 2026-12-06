@@ -47,7 +47,7 @@ func (h *Handler) Handle(ctx context.Context,
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {
 			h.logger.Warn("bullet not found", "error", err)
-			return nil, status.Error(codes.NotFound, codes.NotFound.String())
+			return nil, status.Error(codes.NotFound, "bullet not found")
 		}
 		h.logger.Error("failed to execute delete bullet usecase", "error", err)
 		return nil, status.Error(codes.Internal, codes.Internal.String())
