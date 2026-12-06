@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/alexnesterov/rapidlog-api/internal/pkg/transactor"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
@@ -44,7 +45,7 @@ func (r *BulletRepository) Get(ctx context.Context, id, userID uuid.UUID) (*doma
 		return nil, domain.ErrNotFound
 	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("get bullet %s: %w", id, err)
 	}
 
 	return bullet, nil
@@ -75,7 +76,7 @@ func (r *BulletRepository) GetDeleted(ctx context.Context, id, userID uuid.UUID)
 		return nil, domain.ErrNotFound
 	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("get deleted bullet %s: %w", id, err)
 	}
 
 	return bullet, nil
@@ -106,7 +107,7 @@ func (r *BulletRepository) Save(ctx context.Context, bullet *domain.Bullet) erro
 		bullet.DeletedAt,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("save bullet %s: %w", bullet.ID, err)
 	}
 
 	if tag.RowsAffected() == 0 {
