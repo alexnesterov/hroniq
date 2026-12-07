@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/server"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -26,16 +25,6 @@ func Setup(mux *http.ServeMux, api journalv1.JournalServiceClient, logger *slog.
 }
 
 func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
-	userID, ok := server.UserIDFromContext(r.Context())
-	if !ok {
-		h.logger.Error("user id not found in context")
-		respond.Error(w,
-			http.StatusUnauthorized,
-			http.StatusText(http.StatusUnauthorized),
-		)
-		return
-	}
-
 	id, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
 		h.logger.Error("failed to parse bullet id", "error", err)
@@ -47,8 +36,7 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	req := &journalv1.CancelBulletRequest{
-		Id:     id.String(),
-		UserId: userID.String(),
+		Id: id.String(),
 	}
 
 	resp, err := h.api.CancelBullet(r.Context(), req)

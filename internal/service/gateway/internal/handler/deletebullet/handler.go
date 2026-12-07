@@ -21,19 +21,8 @@ func NewHandler(api journalv1.JournalServiceClient, logger *slog.Logger) *Handle
 }
 
 func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
-	userID, ok := server.UserIDFromContext(r.Context())
-	if !ok {
-		h.logger.Error("user id not found in context")
-		respond.Error(w,
-			http.StatusUnauthorized,
-			http.StatusText(http.StatusUnauthorized),
-		)
-		return
-	}
-
 	req := &journalv1.DeleteBulletRequest{
-		Id:     r.PathValue("id"),
-		UserId: userID.String(),
+		Id: r.PathValue("id"),
 	}
 
 	resp, err := h.api.DeleteBullet(r.Context(), req)

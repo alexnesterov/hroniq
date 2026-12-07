@@ -18,6 +18,7 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/interceptor"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 	"google.golang.org/grpc"
 )
@@ -43,7 +44,9 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("failed to run migrations: %w", err)
 	}
 
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(
+		grpc.UnaryInterceptor(interceptor.User),
+	)
 	server.Register(grpcServer, server.Handlers{
 		CreateBullet:   createbullet.Setup(pool, logger),
 		CancelBullet:   cancelbullet.Setup(pool, logger),

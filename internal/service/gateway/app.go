@@ -19,10 +19,12 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/health"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/migratebullet"
+	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/interceptor"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/kratos"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/middleware"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/pkg/journalgrpc"
 	"github.com/alexnesterov/rapidlog-api/web"
+	"google.golang.org/grpc"
 )
 
 func Run(ctx context.Context, logger *slog.Logger) error {
@@ -44,7 +46,9 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("kratos new proxy: %w", err)
 	}
 
-	journalClient, err := journalgrpc.NewClient(cfg.Journal)
+	journalClient, err := journalgrpc.NewClient(cfg.Journal,
+		grpc.WithUnaryInterceptor(interceptor.UserClient),
+	)
 	if err != nil {
 		return fmt.Errorf("journal new client: %w", err)
 	}
