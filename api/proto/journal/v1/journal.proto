@@ -34,24 +34,20 @@ message Bullet {
 message CreateBulletRequest {
   Kind   kind    = 1;
   string content = 2;
-  string user_id = 3;
 }
 
 message CreateBulletResponse {
   Bullet data = 1;
 }
 
-message ListBulletsRequest {
-  string user_id = 1;
-}
+message ListBulletsRequest {}
 
 message ListBulletsResponse {
   repeated Bullet data = 1;
 }
 
 message CompleteBulletRequest {
-  string id      = 1;
-  string user_id = 2;
+  string id = 1;
 }
 
 message CompleteBulletResponse {
@@ -59,8 +55,7 @@ message CompleteBulletResponse {
 }
 
 message MigrateBulletRequest {
-  string id      = 1;
-  string user_id = 2;
+  string id = 1;
 }
 
 message MigrateBulletResponse {
@@ -68,8 +63,7 @@ message MigrateBulletResponse {
 }
 
 message CancelBulletRequest {
-  string id      = 1;
-  string user_id = 2;
+  string id = 1;
 }
 
 message CancelBulletResponse {
@@ -77,8 +71,7 @@ message CancelBulletResponse {
 }
 
 message DeleteBulletRequest {
-  string id      = 1;
-  string user_id = 2;
+  string id = 1;
 }
 
 message DeleteBulletResponse {
@@ -86,8 +79,7 @@ message DeleteBulletResponse {
 }
 
 message RestoreBulletRequest {
-  string id      = 1;
-  string user_id = 2;
+  string id = 1;
 }
 
 message RestoreBulletResponse {

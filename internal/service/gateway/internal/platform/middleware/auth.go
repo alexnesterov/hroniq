@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/userctx"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/kratos"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/server"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
 	"github.com/google/uuid"
 )
@@ -33,7 +33,7 @@ func Auth(resolver SessionResolver, logger *slog.Logger) func(http.Handler) http
 				return
 			}
 
-			next.ServeHTTP(w, r.WithContext(server.WithUserID(r.Context(), userID)))
+			next.ServeHTTP(w, r.WithContext(userctx.WithUserID(r.Context(), userID)))
 		})
 	}
 }

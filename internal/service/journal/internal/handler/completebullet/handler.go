@@ -6,6 +6,7 @@ import (
 	"log/slog"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/userctx"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 	"github.com/google/uuid"
@@ -29,11 +30,7 @@ func NewHandler(uc *Usecase, logger *slog.Logger) *Handler {
 func (h *Handler) Handle(ctx context.Context,
 	req *journalv1.CompleteBulletRequest,
 ) (*journalv1.CompleteBulletResponse, error) {
-	userID, err := uuid.Parse(req.GetUserId())
-	if err != nil {
-		h.logger.Warn("invalid user id", "user_id", req.GetUserId(), "error", err)
-		return nil, status.Error(codes.InvalidArgument, "invalid user id")
-	}
+	userID := userctx.MustUserIDFromContext(ctx)
 
 	bulletID, err := uuid.Parse(req.GetId())
 	if err != nil {

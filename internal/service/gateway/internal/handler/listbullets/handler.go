@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/server"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -25,15 +24,7 @@ func Setup(mux *http.ServeMux, api journalv1.JournalServiceClient, logger *slog.
 }
 
 func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
-	userID, ok := server.UserIDFromContext(r.Context())
-	if !ok {
-		respond.Error(w, http.StatusUnauthorized, http.StatusText(http.StatusUnauthorized))
-		return
-	}
-
-	resp, err := h.api.ListBullets(r.Context(), &journalv1.ListBulletsRequest{
-		UserId: userID.String(),
-	})
+	resp, err := h.api.ListBullets(r.Context(), &journalv1.ListBulletsRequest{})
 	if err != nil {
 		respond.Error(w,
 			http.StatusInternalServerError,

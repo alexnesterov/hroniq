@@ -230,7 +230,6 @@ type CreateBulletRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Kind          Kind                   `protobuf:"varint,1,opt,name=kind,proto3,enum=journal.v1.Kind" json:"kind,omitempty"`
 	Content       string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
-	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -275,13 +274,6 @@ func (x *CreateBulletRequest) GetKind() Kind {
 func (x *CreateBulletRequest) GetContent() string {
 	if x != nil {
 		return x.Content
-	}
-	return ""
-}
-
-func (x *CreateBulletRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
 	}
 	return ""
 }
@@ -332,7 +324,6 @@ func (x *CreateBulletResponse) GetData() *Bullet {
 
 type ListBulletsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -365,13 +356,6 @@ func (x *ListBulletsRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ListBulletsRequest.ProtoReflect.Descriptor instead.
 func (*ListBulletsRequest) Descriptor() ([]byte, []int) {
 	return file_journal_v1_journal_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *ListBulletsRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
 }
 
 type ListBulletsResponse struct {
@@ -421,7 +405,6 @@ func (x *ListBulletsResponse) GetData() []*Bullet {
 type CompleteBulletRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -459,13 +442,6 @@ func (*CompleteBulletRequest) Descriptor() ([]byte, []int) {
 func (x *CompleteBulletRequest) GetId() string {
 	if x != nil {
 		return x.Id
-	}
-	return ""
-}
-
-func (x *CompleteBulletRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
 	}
 	return ""
 }
@@ -517,7 +493,6 @@ func (x *CompleteBulletResponse) GetData() *Bullet {
 type MigrateBulletRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -555,13 +530,6 @@ func (*MigrateBulletRequest) Descriptor() ([]byte, []int) {
 func (x *MigrateBulletRequest) GetId() string {
 	if x != nil {
 		return x.Id
-	}
-	return ""
-}
-
-func (x *MigrateBulletRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
 	}
 	return ""
 }
@@ -613,7 +581,6 @@ func (x *MigrateBulletResponse) GetData() *Bullet {
 type CancelBulletRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -651,13 +618,6 @@ func (*CancelBulletRequest) Descriptor() ([]byte, []int) {
 func (x *CancelBulletRequest) GetId() string {
 	if x != nil {
 		return x.Id
-	}
-	return ""
-}
-
-func (x *CancelBulletRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
 	}
 	return ""
 }
@@ -709,7 +669,6 @@ func (x *CancelBulletResponse) GetData() *Bullet {
 type DeleteBulletRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -747,13 +706,6 @@ func (*DeleteBulletRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteBulletRequest) GetId() string {
 	if x != nil {
 		return x.Id
-	}
-	return ""
-}
-
-func (x *DeleteBulletRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
 	}
 	return ""
 }
@@ -805,7 +757,6 @@ func (x *DeleteBulletResponse) GetData() *Bullet {
 type RestoreBulletRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -843,13 +794,6 @@ func (*RestoreBulletRequest) Descriptor() ([]byte, []int) {
 func (x *RestoreBulletRequest) GetId() string {
 	if x != nil {
 		return x.Id
-	}
-	return ""
-}
-
-func (x *RestoreBulletRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
 	}
 	return ""
 }
@@ -915,40 +859,33 @@ const file_journal_v1_journal_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x129\n" +
 	"\n" +
-	"deleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAt\"n\n" +
+	"deleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAt\"U\n" +
 	"\x13CreateBulletRequest\x12$\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x10.journal.v1.KindR\x04kind\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\tR\acontent\x12\x17\n" +
-	"\auser_id\x18\x03 \x01(\tR\x06userId\">\n" +
+	"\acontent\x18\x02 \x01(\tR\acontent\">\n" +
 	"\x14CreateBulletResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"-\n" +
-	"\x12ListBulletsRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"=\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"\x14\n" +
+	"\x12ListBulletsRequest\"=\n" +
 	"\x13ListBulletsResponse\x12&\n" +
-	"\x04data\x18\x01 \x03(\v2\x12.journal.v1.BulletR\x04data\"@\n" +
+	"\x04data\x18\x01 \x03(\v2\x12.journal.v1.BulletR\x04data\"'\n" +
 	"\x15CompleteBulletRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"@\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"@\n" +
 	"\x16CompleteBulletResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"?\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"&\n" +
 	"\x14MigrateBulletRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"?\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"?\n" +
 	"\x15MigrateBulletResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\">\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"%\n" +
 	"\x13CancelBulletRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\">\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\">\n" +
 	"\x14CancelBulletResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\">\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"%\n" +
 	"\x13DeleteBulletRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\">\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\">\n" +
 	"\x14DeleteBulletResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"?\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"&\n" +
 	"\x14RestoreBulletRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"?\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"?\n" +
 	"\x15RestoreBulletResponse\x12&\n" +
 	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data*J\n" +
 	"\x04Kind\x12\x14\n" +

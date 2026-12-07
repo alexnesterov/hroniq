@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/userctx"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/testutil"
@@ -28,9 +29,10 @@ func TestHandle_DeleteBullet(t *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, repo.Save(ctx, b))
 
+		ctx = userctx.WithUserID(ctx, b.UserID)
+
 		got, gotErr := h.Handle(ctx, &journalv1.DeleteBulletRequest{
-			Id:     b.ID.String(),
-			UserId: b.UserID.String(),
+			Id: b.ID.String(),
 		})
 		require.NotNil(t, got)
 		require.NoError(t, gotErr)
@@ -46,25 +48,11 @@ func TestHandle_DeleteBullet(t *testing.T) {
 		assert.NotNil(t, deleted.DeletedAt)
 	})
 
-	t.Run("invalid user id", func(t *testing.T) {
-		got, gotErr := h.Handle(ctx, &journalv1.DeleteBulletRequest{
-			Id:     uuid.NewString(),
-			UserId: "invalid-bullet-id",
-		})
-		require.Nil(t, got)
-		require.Error(t, gotErr)
-
-		gotStatus, gotOk := status.FromError(gotErr)
-		require.True(t, gotOk)
-
-		assert.Equal(t, gotStatus.Code(), codes.InvalidArgument)
-		assert.Equal(t, gotStatus.Message(), "invalid user id")
-	})
-
 	t.Run("invalid bullet id", func(t *testing.T) {
+		ctx = userctx.WithUserID(ctx, uuid.New())
+
 		got, gotErr := h.Handle(ctx, &journalv1.DeleteBulletRequest{
-			Id:     "invalid-bullet-id",
-			UserId: uuid.NewString(),
+			Id: "invalid-bullet-id",
 		})
 		require.Nil(t, got)
 		require.Error(t, gotErr)
@@ -77,9 +65,10 @@ func TestHandle_DeleteBullet(t *testing.T) {
 	})
 
 	t.Run("not found", func(t *testing.T) {
+		ctx = userctx.WithUserID(ctx, uuid.New())
+
 		got, gotErr := h.Handle(ctx, &journalv1.DeleteBulletRequest{
-			Id:     uuid.New().String(),
-			UserId: uuid.New().String(),
+			Id: uuid.New().String(),
 		})
 		require.Nil(t, got)
 		require.Error(t, gotErr)
