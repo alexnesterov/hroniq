@@ -6,8 +6,6 @@ import (
 	"github.com/google/uuid"
 )
 
-const MetadataUserIDKey = "x-user-id"
-
 type ctxUserIDKey struct{}
 
 var userIDKey ctxUserIDKey

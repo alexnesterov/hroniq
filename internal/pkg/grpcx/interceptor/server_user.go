@@ -11,7 +11,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func User(ctx context.Context,
+func ServerUserID(ctx context.Context,
 	req any,
 	info *grpc.UnaryServerInfo,
 	handler grpc.UnaryHandler,
@@ -21,7 +21,7 @@ func User(ctx context.Context,
 		return nil, status.Error(codes.Unauthenticated, "missing metadata")
 	}
 
-	values := md.Get(userctx.MetadataUserIDKey)
+	values := md.Get(HeaderUserID)
 	if len(values) != 1 {
 		return nil, status.Error(codes.Unauthenticated, "user id not found")
 	}

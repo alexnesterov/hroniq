@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/grpcx/interceptor"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/config"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/cancelbullet"
@@ -18,7 +19,6 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler/migratebullet"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/interceptor"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
 	"google.golang.org/grpc"
 )
@@ -45,7 +45,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	}
 
 	grpcServer := grpc.NewServer(
-		grpc.UnaryInterceptor(interceptor.User),
+		grpc.UnaryInterceptor(interceptor.ServerUserID),
 	)
 	server.Register(grpcServer, server.Handlers{
 		CreateBullet:   createbullet.Setup(pool, logger),

@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/grpcx/interceptor"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/config"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/cancelbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/completebullet"
@@ -19,7 +20,6 @@ import (
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/health"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/listbullets"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/migratebullet"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/interceptor"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/kratos"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/middleware"
 	"github.com/alexnesterov/rapidlog-api/internal/service/journal/pkg/journalgrpc"
@@ -47,7 +47,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	}
 
 	journalClient, err := journalgrpc.NewClient(cfg.Journal,
-		grpc.WithUnaryInterceptor(interceptor.UserClient),
+		grpc.WithUnaryInterceptor(interceptor.ClientUserID),
 	)
 	if err != nil {
 		return fmt.Errorf("journal new client: %w", err)
