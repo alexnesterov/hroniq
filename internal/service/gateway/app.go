@@ -56,12 +56,12 @@ func Run(ctx context.Context, log *slog.Logger) error {
 	defer func() { _ = journalClient.Close() }()
 
 	api := http.NewServeMux()
-	listbullets.Setup(api, journalClient, log)
-	createbullet.Setup(api, journalClient, log)
-	completebullet.Setup(api, journalClient, log)
-	cancelbullet.Setup(api, journalClient, log)
-	migratebullet.Setup(api, journalClient, log)
-	deletebullet.Setup(api, journalClient, log)
+	listbullets.Setup(api, journalClient)
+	createbullet.Setup(api, journalClient)
+	completebullet.Setup(api, journalClient)
+	cancelbullet.Setup(api, journalClient)
+	migratebullet.Setup(api, journalClient)
+	deletebullet.Setup(api, journalClient)
 
 	router := http.NewServeMux()
 	health.Setup(router)
