@@ -5,15 +5,19 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/logger"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway"
 )
 
 func main() {
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil)).
-		With("service", "gateway")
+	log := logger.Setup(logger.Config{
+		Env:     logger.EnvLocal,
+		Service: "gateway",
+	})
+	slog.SetDefault(log)
 
-	if err := gateway.Run(context.Background(), logger); err != nil {
-		logger.Error("failed to run service", "error", err)
+	if err := gateway.Run(context.Background(), log); err != nil {
+		log.Error("failed to run service", "error", err)
 		os.Exit(1)
 	}
 }

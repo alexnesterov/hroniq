@@ -23,7 +23,7 @@ import (
 	"google.golang.org/grpc"
 )
 
-func Run(ctx context.Context, logger *slog.Logger) error {
+func Run(ctx context.Context, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -38,7 +38,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	}
 	defer pool.Close()
 
-	logger.Info("connected to postgres")
+	log.Info("connected to postgres")
 
 	if err := postgres.Migrate(cfg.DSN); err != nil {
 		return fmt.Errorf("failed to run migrations: %w", err)
@@ -48,12 +48,12 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 		grpc.UnaryInterceptor(interceptor.ServerUserID),
 	)
 	server.Register(grpcServer, server.Handlers{
-		CreateBullet:   createbullet.Setup(pool, logger),
-		CancelBullet:   cancelbullet.Setup(pool, logger),
-		CompleteBullet: completebullet.Setup(pool, logger),
-		ListBullets:    listbullets.Setup(pool, logger),
-		MigrateBullet:  migratebullet.Setup(pool, logger),
-		DeleteBullet:   deletebullet.Setup(pool, logger),
+		CreateBullet:   createbullet.Setup(pool, log),
+		CancelBullet:   cancelbullet.Setup(pool, log),
+		CompleteBullet: completebullet.Setup(pool, log),
+		ListBullets:    listbullets.Setup(pool, log),
+		MigrateBullet:  migratebullet.Setup(pool, log),
+		DeleteBullet:   deletebullet.Setup(pool, log),
 	})
 
 	ln, err := net.Listen("tcp", ":"+cfg.Port)
@@ -63,7 +63,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		logger.Info("gRPC server listening", "port", cfg.Port)
+		log.Info("gRPC server listening", "port", cfg.Port)
 		if err := grpcServer.Serve(ln); err != nil {
 			errCh <- err
 		}
@@ -74,7 +74,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	case err := <-errCh:
 		return fmt.Errorf("failed to serve gRPC server: %w", err)
 	case <-ctx.Done():
-		logger.Info("gRPC server shutting down")
+		log.Info("gRPC server shutting down")
 	}
 
 	stopped := make(chan struct{})
@@ -85,9 +85,9 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 
 	select {
 	case <-stopped:
-		logger.Info("gRPC server stopped")
+		log.Info("gRPC server stopped")
 	case <-time.After(5 * time.Second):
-		logger.Info("gRPC server stop timed out, forcing stop")
+		log.Info("gRPC server stop timed out, forcing stop")
 		grpcServer.Stop()
 	}
 
