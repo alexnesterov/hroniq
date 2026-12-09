@@ -1,10 +1,10 @@
 package deletebullet
 
 import (
-	"log/slog"
 	"net/http"
 
 	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/logger"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/server"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
 	"google.golang.org/grpc/status"
@@ -12,22 +12,23 @@ import (
 )
 
 type Handler struct {
-	api    journalv1.JournalServiceClient
-	logger *slog.Logger
+	api journalv1.JournalServiceClient
 }
 
-func NewHandler(api journalv1.JournalServiceClient, logger *slog.Logger) *Handler {
-	return &Handler{api: api, logger: logger}
+func NewHandler(api journalv1.JournalServiceClient) *Handler {
+	return &Handler{api: api}
 }
 
 func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
+	log := logger.FromContext(r.Context())
+
 	req := &journalv1.DeleteBulletRequest{
 		Id: r.PathValue("id"),
 	}
 
 	resp, err := h.api.DeleteBullet(r.Context(), req)
 	if err != nil {
-		h.logger.Error("failed to delete bullet", "error", err)
+		log.Error("failed to delete bullet", "error", err)
 		st, ok := status.FromError(err)
 		if !ok {
 			respond.Error(w,
@@ -47,7 +48,7 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 
 	data, err := protojson.Marshal(resp)
 	if err != nil {
-		h.logger.Error("failed to marshal response", "error", err)
+		log.Error("failed to marshal response", "error", err)
 		respond.Error(w,
 			http.StatusInternalServerError,
 			http.StatusText(http.StatusInternalServerError),
@@ -58,7 +59,7 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 	respond.Bytes(w, http.StatusOK, data)
 }
 
-func Setup(mux *http.ServeMux, api journalv1.JournalServiceClient, logger *slog.Logger) {
-	h := NewHandler(api, logger)
+func Setup(mux *http.ServeMux, api journalv1.JournalServiceClient) {
+	h := NewHandler(api)
 	mux.HandleFunc("DELETE /api/bullets/{id}", h.Handle)
 }
