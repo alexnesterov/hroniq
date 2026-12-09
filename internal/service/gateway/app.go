@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/alexnesterov/rapidlog-api/internal/pkg/grpcx/interceptor"
+	"github.com/alexnesterov/rapidlog-api/internal/pkg/logger"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/config"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/cancelbullet"
 	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/completebullet"
@@ -27,7 +28,7 @@ import (
 	"google.golang.org/grpc"
 )
 
-func Run(ctx context.Context, logger *slog.Logger) error {
+func Run(ctx context.Context, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -55,12 +56,12 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	defer func() { _ = journalClient.Close() }()
 
 	api := http.NewServeMux()
-	listbullets.Setup(api, journalClient, logger)
-	createbullet.Setup(api, journalClient, logger)
-	completebullet.Setup(api, journalClient, logger)
-	cancelbullet.Setup(api, journalClient, logger)
-	migratebullet.Setup(api, journalClient, logger)
-	deletebullet.Setup(api, journalClient, logger)
+	listbullets.Setup(api, journalClient, log)
+	createbullet.Setup(api, journalClient, log)
+	completebullet.Setup(api, journalClient, log)
+	cancelbullet.Setup(api, journalClient, log)
+	migratebullet.Setup(api, journalClient, log)
+	deletebullet.Setup(api, journalClient, log)
 
 	router := http.NewServeMux()
 	health.Setup(router)
@@ -69,11 +70,11 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	// публичный API Kratos на том же origin, что и SPA: cookie сессии и CSRF без CORS
 	router.Handle("/auth/", http.StripPrefix("/auth", kratosProxy))
 
-	router.Handle("/api/", middleware.Auth(kratosClient, logger)(api))
+	router.Handle("/api/", middleware.Auth(kratosClient, log)(api))
 
 	var handler http.Handler = router
-	handler = middleware.Logging(logger)(handler)
-	handler = middleware.Recovery(logger)(handler)
+	handler = logger.Middleware(log)(handler)
+	handler = middleware.Recovery(log)(handler)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
@@ -85,7 +86,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		logger.Info("starting server", "port", cfg.Port)
+		log.Info("starting server", "port", cfg.Port)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
@@ -96,7 +97,7 @@ func Run(ctx context.Context, logger *slog.Logger) error {
 	case err := <-errCh:
 		return fmt.Errorf("failed to start server: %w", err)
 	case <-ctx.Done():
-		logger.Info("server shutting down")
+		log.Info("server shutting down")
 	}
 
 	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
