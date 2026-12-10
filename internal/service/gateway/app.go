@@ -63,18 +63,21 @@ func Run(ctx context.Context, log *slog.Logger) error {
 	migratebullet.Setup(api, journalClient)
 	deletebullet.Setup(api, journalClient)
 
+	apiHandler := middleware.Auth(kratosClient, log)(api)
+
+	logged := http.NewServeMux()
+	logged.Handle("/api/", apiHandler)
+	logged.Handle("/auth/", http.StripPrefix("/auth", kratosProxy))
+
+	loggedHandler := logger.Middleware(log)(logged)
+
 	router := http.NewServeMux()
 	health.Setup(router)
-
+	router.Handle("/api/", loggedHandler)
+	router.Handle("/auth/", loggedHandler)
 	router.Handle("/", web.Handler())
-	// публичный API Kratos на том же origin, что и SPA: cookie сессии и CSRF без CORS
-	router.Handle("/auth/", http.StripPrefix("/auth", kratosProxy))
 
-	router.Handle("/api/", middleware.Auth(kratosClient, log)(api))
-
-	var handler http.Handler = router
-	handler = logger.Middleware(log)(handler)
-	handler = middleware.Recovery(log)(handler)
+	handler := middleware.Recovery(log)(router)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
