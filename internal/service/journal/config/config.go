@@ -7,6 +7,7 @@ import (
 )
 
 type Config struct {
+	Env  string `mapstructure:"env"`
 	DSN  string `mapstructure:"dsn"`
 	Port string `mapstructure:"port"`
 }
@@ -16,6 +17,7 @@ func Load() (*Config, error) {
 	v.AutomaticEnv()
 	v.SetEnvPrefix("journal")
 
+	v.SetDefault("env", "local")
 	v.SetDefault("dsn", "postgres://rapidlog:rapidlog@localhost:5432/journal?sslmode=disable")
 	v.SetDefault("port", 50052)
 

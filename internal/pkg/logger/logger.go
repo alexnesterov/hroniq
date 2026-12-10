@@ -37,8 +37,11 @@ type Config struct {
 }
 
 func Setup(cfg Config) *slog.Logger {
-	if cfg.Env == "" {
-		cfg.Env = EnvLocal
+	switch cfg.Env {
+	case EnvLocal, EnvProduction:
+	default:
+		slog.Warn("unknown logger env, falling back to production", "provided", cfg.Env)
+		cfg.Env = EnvProduction
 	}
 
 	level := slog.LevelInfo
