@@ -3,8 +3,6 @@ package middleware
 import (
 	"context"
 	"errors"
-	"io"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -75,8 +73,7 @@ func TestAuth(t *testing.T) {
 			req.Header.Set("X-Session-Token", "tok")
 			res := httptest.NewRecorder()
 
-			logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-			Auth(resolver, logger)(next).ServeHTTP(res, req)
+			Auth(resolver)(next).ServeHTTP(res, req)
 
 			require.Equal(t, tc.wantStatus, res.Code)
 			assert.Equal(t, tc.wantNext, nextCalled)
