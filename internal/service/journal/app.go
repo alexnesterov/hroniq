@@ -23,14 +23,9 @@ import (
 	"google.golang.org/grpc"
 )
 
-func Run(ctx context.Context, log *slog.Logger) error {
+func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-
-	cfg, err := config.Load()
-	if err != nil {
-		return fmt.Errorf("failed to load config: %w", err)
-	}
 
 	pool, err := postgres.Connect(ctx, cfg.DSN)
 	if err != nil {

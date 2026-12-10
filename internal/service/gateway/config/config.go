@@ -21,6 +21,7 @@ type KratosConfig struct {
 }
 
 type Config struct {
+	Env     string `mapstructure:"env"`
 	Port    string `mapstructure:"port"`
 	HTTP    HTTPConfig
 	Journal string `mapstructure:"journal"`
@@ -34,6 +35,7 @@ func Load() (*Config, error) {
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	v.SetEnvPrefix("gateway")
 
+	v.SetDefault("env", "local")
 	v.SetDefault("port", 8080)
 	v.SetDefault("journal", "localhost:50052")
 
