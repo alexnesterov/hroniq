@@ -63,7 +63,7 @@ func Run(ctx context.Context, log *slog.Logger) error {
 	migratebullet.Setup(api, journalClient)
 	deletebullet.Setup(api, journalClient)
 
-	apiHandler := middleware.Auth(kratosClient, log)(api)
+	apiHandler := middleware.Auth(kratosClient)(api)
 
 	logged := http.NewServeMux()
 	logged.Handle("/api/", apiHandler)
