@@ -11,6 +11,8 @@ services:
       - GATEWAY_ENV=${ENVIRONMENT}
       - GATEWAY_JOURNAL=${GATEWAY_JOURNAL}
       - GATEWAY_KRATOS_PUBLIC_URL=${GATEWAY_KRATOS_PUBLIC_URL}
+    labels:
+      logging: promtail
     depends_on:
       journal:
         condition: service_started
@@ -26,6 +28,8 @@ services:
     environment:
       - JOURNAL_ENV=${ENVIRONMENT}
       - JOURNAL_DSN=${JOURNAL_DSN}
+    labels:
+      logging: promtail
 
   kratos-migrate:
     image: oryd/kratos:v26.2.0
