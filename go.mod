@@ -1,4 +1,4 @@
-module github.com/alexnesterov/rapidlog-api
+module github.com/alexnesterov/hroniq
 
 go 1.26.0
 

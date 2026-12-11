@@ -3,7 +3,7 @@ package journalgrpc
 import (
 	"fmt"
 
-	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
+	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

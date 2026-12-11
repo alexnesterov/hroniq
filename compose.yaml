@@ -3,10 +3,9 @@ services:
     build:
       context: .
       target: gateway
-    image: rapidlog-gateway
     restart: unless-stopped
     ports:
-      - '${GATEWAY_PORT}:8080'
+      - "${GATEWAY_PORT}:8080"
     environment:
       - GATEWAY_ENV=${ENVIRONMENT}
       - GATEWAY_JOURNAL=${GATEWAY_JOURNAL}
@@ -23,7 +22,6 @@ services:
     build:
       context: .
       target: journal
-    image: rapidlog-journal
     restart: unless-stopped
     environment:
       - JOURNAL_ENV=${ENVIRONMENT}
@@ -46,8 +44,8 @@ services:
       SECRETS_COOKIE_0: ${KRATOS_SECRETS_COOKIE}
       SECRETS_CIPHER_0: ${KRATOS_SECRETS_CIPHER}
       COURIER_SMTP_CONNECTION_URI: ${KRATOS_SMTP_URI:?KRATOS_SMTP_URI is required (see .env.example)}
-      COURIER_SMTP_FROM_ADDRESS: ${KRATOS_SMTP_FROM_ADDRESS:-noreply@rapidlog.local}
-      COURIER_SMTP_FROM_NAME: ${KRATOS_SMTP_FROM_NAME:-RapidLog}
+      COURIER_SMTP_FROM_ADDRESS: ${KRATOS_SMTP_FROM_ADDRESS:-noreply@hroniq.local}
+      COURIER_SMTP_FROM_NAME: ${KRATOS_SMTP_FROM_NAME:-Hroniq}
       SERVE_PUBLIC_BASE_URL: ${KRATOS_APP_URL}/auth/
       SELFSERVICE_DEFAULT_BROWSER_RETURN_URL: ${KRATOS_APP_URL}/
       SELFSERVICE_FLOWS_ERROR_UI_URL: ${KRATOS_APP_URL}/error

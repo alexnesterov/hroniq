@@ -3,8 +3,8 @@ services:
     image: postgres:18
     restart: unless-stopped
     environment:
-      POSTGRES_USER: rapidlog
-      POSTGRES_PASSWORD: rapidlog
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
     configs:
       - source: init-journal-db
@@ -12,11 +12,11 @@ services:
       - source: init-kratos-db
         target: /docker-entrypoint-initdb.d/init-kratos-db.sql
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD', 'pg_isready', '-U', 'rapidlog', '-d', 'postgres']
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -27,11 +27,11 @@ services:
     image: axllent/mailpit:v1.21
     restart: unless-stopped
     ports:
-      - '1025:1025'
-      - '8025:8025'
+      - "1025:1025"
+      - "8025:8025"
 
 volumes:
-  postgres-data:
+  postgres_data:
 
 configs:
   init-journal-db:

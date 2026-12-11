@@ -1,7 +1,7 @@
 package cancelbullet
 
 import (
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
+	"github.com/alexnesterov/hroniq/internal/service/journal/internal/adapter/postgres"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

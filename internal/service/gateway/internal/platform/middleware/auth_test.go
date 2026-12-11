@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/userctx"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/kratos"
+	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/kratos"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

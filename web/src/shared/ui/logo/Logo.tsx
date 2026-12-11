@@ -12,7 +12,7 @@ export function Logo({ size = "full" }: LogoProps) {
   return (
     <span className={`logo logo--${size}`}>
       <LogoMark className="logo__mark" />
-      <span className="logo__word">rapidlog</span>
+      <span className="logo__word">hroniq</span>
       <span className="logo__note">preview</span>
     </span>
   );

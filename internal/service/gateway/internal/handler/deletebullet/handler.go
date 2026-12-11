@@ -3,10 +3,10 @@ package deletebullet
 import (
 	"net/http"
 
-	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/logger"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/server"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
+	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
+	"github.com/alexnesterov/hroniq/internal/pkg/logger"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/server"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 )

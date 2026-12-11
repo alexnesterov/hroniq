@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
+	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"github.com/google/uuid"
 )
 

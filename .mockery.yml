@@ -1,25 +1,25 @@
 all: false
-dir: '{{.InterfaceDir}}/mocks'
+dir: "{{.InterfaceDir}}/mocks"
 filename: 'mock_{{.InterfaceFile | base | trimSuffix ".go"}}.go'
 force-file-write: true
 formatter: goimports
 log-level: info
-structname: '{{.Mock}}{{.InterfaceName}}'
+structname: "{{.Mock}}{{.InterfaceName}}"
 pkgname: mocks
 recursive: false
 template: testify
 packages:
-  github.com/alexnesterov/rapidlog-api/internal/pkg:
+  github.com/alexnesterov/hroniq/internal/pkg:
     config:
       all: true
       recursive: true
-  github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/usecase:
+  github.com/alexnesterov/hroniq/internal/service/journal/internal/usecase:
     config:
       all: true
-  github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/port:
+  github.com/alexnesterov/hroniq/service/journal/internal/port:
     config:
       all: true
-  github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/handler:
+  github.com/alexnesterov/hroniq/internal/service/journal/internal/handler:
     config:
       all: true
       recursive: true

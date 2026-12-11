@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/transactor"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
+	"github.com/alexnesterov/hroniq/internal/pkg/transactor"
+	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"

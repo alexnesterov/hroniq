@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/logger"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/config"
+	"github.com/alexnesterov/hroniq/internal/pkg/logger"
+	"github.com/alexnesterov/hroniq/internal/service/gateway"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/config"
 )
 
 func main() {

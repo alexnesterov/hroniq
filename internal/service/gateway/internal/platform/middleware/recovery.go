@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
 )
 
 func Recovery(logger *slog.Logger) func(http.Handler) http.Handler {

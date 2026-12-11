@@ -1,8 +1,6 @@
-# RapidLog
+# Hroniq
 
-Цифровой bullet journal для быстрых заметок, задач и событий. Позволяет вести
-журнал дня — задачи можно завершать, переносить на другой день или отменять,
-как в бумажном bullet journal.
+**hroniq** — это персональный веб-сервис для ведения ежедневника по методологии Bullet Journal. Проект создан как быстрая и чистая альтернатива перегруженным таск-трекерам, где главная цель — не тратить время на настройку досок, а сразу фиксировать происходящее.
 
 Backend на Go + Postgres, фронтенд на React встраивается в бинарник `gateway`.
 
@@ -76,7 +74,7 @@ Kratos в продакшене запускается без `--dev`, поэто
 ### Письма
 
 Kratos отправляет письма с кодом восстановления пароля по SMTP. Локально их ловит
-Mailpit (сервис в `infra.yaml`): все письма видны на http://localhost:8025. В проде —
+Mailpit (сервис в `infra.yaml`): все письма видны на <http://localhost:8025>. В проде —
 SMTP транзакционного провайдера (Resend, Postmark, Unisender Go и т.п.) с
 подтверждённым доменом (SPF/DKIM): `KRATOS_SMTP_URI=smtps://<user>:<pass>@<host>:465/`
 (логин и пароль URL-encoded), отправитель — `KRATOS_SMTP_FROM_ADDRESS`/`_NAME`.
@@ -103,15 +101,15 @@ SMTP транзакционного провайдера (Resend, Postmark, Unis
 |          | `GATEWAY_HTTP_READ_TIMEOUT`      | `5s`                                                |
 |          | `GATEWAY_HTTP_WRITE_TIMEOUT`     | `10s`                                               |
 |          | `GATEWAY_HTTP_IDLE_TIMEOUT`      | `15s`                                               |
-| journal  | `JOURNAL_DSN`                    | `postgres://rapidlog:rapidlog@localhost:5432/journal`  |
+| journal  | `JOURNAL_DSN`                    | `postgres://postgres:postgres@localhost:5432/journal`  |
 |          | `JOURNAL_PORT`                   | `50052`                                             |
-| kratos   | `KRATOS_DSN`                     | `postgres://rapidlog:rapidlog@postgres:5432/kratos?sslmode=disable` (compose) |
+| kratos   | `KRATOS_DSN`                     | `postgres://postgres:postgres@postgres:5432/kratos?sslmode=disable` (compose) |
 |          | `KRATOS_SECRETS_COOKIE`          | dev-значение из `kratos.yml`, ≥ 16 символов         |
 |          | `KRATOS_SECRETS_CIPHER`          | dev-значение из `kratos.yml`, ровно 32 символа      |
 |          | `KRATOS_APP_URL`                 | `http://localhost:8080`                             |
 |          | `KRATOS_SMTP_URI`                | `smtp://mailpit:1025/?disable_starttls=true` (compose); в проде обязателен |
-|          | `KRATOS_SMTP_FROM_ADDRESS`       | `noreply@rapidlog.local`                            |
-|          | `KRATOS_SMTP_FROM_NAME`          | `RapidLog`                                          |
+|          | `KRATOS_SMTP_FROM_ADDRESS`       | `noreply@hroniq.local`                            |
+|          | `KRATOS_SMTP_FROM_NAME`          | `Hroniq`                                          |
 
 ## Разработка
 

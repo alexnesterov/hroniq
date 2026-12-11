@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/adapter/postgres"
+	"github.com/alexnesterov/hroniq/internal/service/journal/internal/adapter/postgres"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/require"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"

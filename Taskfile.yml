@@ -1,4 +1,4 @@
-version: '3'
+version: "3"
 
 vars:
   MOCKERY_VERSION: v3.8.0
@@ -7,12 +7,12 @@ vars:
   PROTOC_GEN_GO_GRPC_VERSION: v1.6.2
   MIGRATE_VERSION: v4.19.1
 
-  BIN_DIR: '{{.ROOT_DIR}}/bin'
-  MOCKERY: '{{.BIN_DIR}}/mockery'
-  BUF: '{{.BIN_DIR}}/buf'
-  PROTOC_GEN_GO: '{{.BIN_DIR}}/protoc-gen-go'
-  PROTOC_GEN_GO_GRPC: '{{.BIN_DIR}}/protoc-gen-go-grpc'
-  MIGRATE: '{{.BIN_DIR}}/migrate'
+  BIN_DIR: "{{.ROOT_DIR}}/bin"
+  MOCKERY: "{{.BIN_DIR}}/mockery"
+  BUF: "{{.BIN_DIR}}/buf"
+  PROTOC_GEN_GO: "{{.BIN_DIR}}/protoc-gen-go"
+  PROTOC_GEN_GO_GRPC: "{{.BIN_DIR}}/protoc-gen-go-grpc"
+  MIGRATE: "{{.BIN_DIR}}/migrate"
 
   GREEN: echo "🟩 [GREEN] Отлично! Все тесты прошли."
   RED: echo "🟥 [RED] Тесты упали! Исправляй код." && exit 1
@@ -72,7 +72,7 @@ tasks:
       - GOBIN={{.BIN_DIR}} go install github.com/vektra/mockery/v3@{{.MOCKERY_VERSION}}
       - echo "✅ mockery установлена в {{.MOCKERY}}"
     status:
-      - '{{.MOCKERY}} version 2>/dev/null | grep -qx {{.MOCKERY_VERSION}}'
+      - "{{.MOCKERY}} version 2>/dev/null | grep -qx {{.MOCKERY_VERSION}}"
     silent: true
 
   mock:
@@ -80,7 +80,7 @@ tasks:
     deps: [install-mockery]
     cmds:
       - echo "🔄 Генерация mock файлов..."
-      - '{{.MOCKERY}}'
+      - "{{.MOCKERY}}"
       - echo "✅ Mock файлы сгенерированы!"
     silent: true
 
@@ -119,7 +119,7 @@ tasks:
     deps: [install-buf, install-protoc-gen-go, install-protoc-gen-go-grpc]
     cmds:
       - echo "🔄 Генерация buf файлов..."
-      - '{{.BUF}} generate'
+      - "{{.BUF}} generate"
       - echo "✅ Buf файлы сгенерированы!"
     silent: true
 
@@ -130,42 +130,48 @@ tasks:
       - GOBIN={{.BIN_DIR}} go install -tags 'postgres' -ldflags '-X main.Version={{.MIGRATE_VERSION}}' github.com/golang-migrate/migrate/v4/cmd/migrate@{{.MIGRATE_VERSION}}
       - echo "✅ migrate установлен в {{.MIGRATE}}"
     status:
-      - '{{.MIGRATE}} -version 2>&1 | grep -qx {{.MIGRATE_VERSION}}'
+      - "{{.MIGRATE}} -version 2>&1 | grep -qx {{.MIGRATE_VERSION}}"
     silent: true
 
   migrate-create:
-    desc: 'Новая миграция: task migrate-create SVC=journal NAME=add_collections'
+    desc: "Новая миграция: task migrate-create SVC=journal NAME=add_collections"
     requires:
       vars: [NAME]
     cmds:
       - task: _migrate
-        vars: { SVC: '{{.SVC}}', ARGS: 'create -ext sql -dir internal/service/{{.SVC}}/migrations -seq {{.NAME}}', NO_DB: true }
+        vars:
+          {
+            SVC: "{{.SVC}}",
+            ARGS: "create -ext sql -dir internal/service/{{.SVC}}/migrations -seq {{.NAME}}",
+            NO_DB: true,
+          }
 
   migrate-up:
-    desc: 'Применить миграции: task migrate-up SVC=journal [N=1] [DSN=...]'
+    desc: "Применить миграции: task migrate-up SVC=journal [N=1] [DSN=...]"
     cmds:
       - task: _migrate
-        vars: { SVC: '{{.SVC}}', DSN: '{{.DSN}}', ARGS: 'up {{.N}}' }
+        vars: { SVC: "{{.SVC}}", DSN: "{{.DSN}}", ARGS: "up {{.N}}" }
 
   migrate-down:
-    desc: 'Откатить миграции (по умолчанию одну): task migrate-down SVC=journal [N=1] [DSN=...]'
+    desc: "Откатить миграции (по умолчанию одну): task migrate-down SVC=journal [N=1] [DSN=...]"
     cmds:
       - task: _migrate
-        vars: { SVC: '{{.SVC}}', DSN: '{{.DSN}}', ARGS: 'down {{.N | default 1}}' }
+        vars:
+          { SVC: "{{.SVC}}", DSN: "{{.DSN}}", ARGS: "down {{.N | default 1}}" }
 
   migrate-version:
-    desc: 'Текущая версия схемы: task migrate-version SVC=journal [DSN=...]'
+    desc: "Текущая версия схемы: task migrate-version SVC=journal [DSN=...]"
     cmds:
       - task: _migrate
-        vars: { SVC: '{{.SVC}}', DSN: '{{.DSN}}', ARGS: 'version' }
+        vars: { SVC: "{{.SVC}}", DSN: "{{.DSN}}", ARGS: "version" }
 
   migrate-force:
-    desc: 'Снять dirty-флаг, выставив версию: task migrate-force SVC=journal V=1 [DSN=...]'
+    desc: "Снять dirty-флаг, выставив версию: task migrate-force SVC=journal V=1 [DSN=...]"
     requires:
       vars: [V]
     cmds:
       - task: _migrate
-        vars: { SVC: '{{.SVC}}', DSN: '{{.DSN}}', ARGS: 'force {{.V}}' }
+        vars: { SVC: "{{.SVC}}", DSN: "{{.DSN}}", ARGS: "force {{.V}}" }
 
   _migrate:
     internal: true
@@ -175,9 +181,9 @@ tasks:
         - name: SVC
           enum: [journal]
     vars:
-      DIR: '{{.ROOT_DIR}}/internal/service/{{.SVC}}/migrations'
+      DIR: "{{.ROOT_DIR}}/internal/service/{{.SVC}}/migrations"
       # По умолчанию — Postgres из infra.yaml (локальный compose), проброшенный на хост
-      DSN: '{{.DSN | default (printf "postgres://rapidlog:rapidlog@localhost:5432/%s?sslmode=disable" .SVC)}}'
+      DSN: '{{.DSN | default (printf "postgres://postgres:postgres@localhost:5432/%s?sslmode=disable" .SVC)}}'
     cmds:
       - '{{.MIGRATE}} {{if not .NO_DB}}-path {{.DIR}} -database "{{.DSN}}" {{end}}{{.ARGS}}'
     silent: true

@@ -4,9 +4,9 @@ import (
 	"context"
 	"log/slog"
 
-	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/userctx"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/platform/server"
+	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
+	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/service/journal/internal/platform/server"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

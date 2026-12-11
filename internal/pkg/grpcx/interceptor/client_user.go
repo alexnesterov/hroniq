@@ -3,7 +3,7 @@ package interceptor
 import (
 	"context"
 
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
