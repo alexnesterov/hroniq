@@ -13,6 +13,7 @@ vars:
   PROTOC_GEN_GO: "{{.BIN_DIR}}/protoc-gen-go"
   PROTOC_GEN_GO_GRPC: "{{.BIN_DIR}}/protoc-gen-go-grpc"
   MIGRATE: "{{.BIN_DIR}}/migrate"
+  OBSERVABILITY_DIR: "{{.ROOT_DIR}}/deployments/observability"
 
   GREEN: echo "🟩 [GREEN] Отлично! Все тесты прошли."
   RED: echo "🟥 [RED] Тесты упали! Исправляй код." && exit 1
@@ -218,6 +219,35 @@ tasks:
     cmds:
       - echo "🛑 Остановка всех сервисов..."
       - docker compose down
+    silent: true
+
+  logs:
+    desc: Логи всех сервисов
+    cmds:
+      - docker compose logs -f
+    silent: true
+
+  obs-up:
+    desc: Запуск observability стека
+    dir: "{{.OBSERVABILITY_DIR}}"
+    cmds:
+      - echo "📊 Запуск observability стека..."
+      - docker compose up -d
+    silent: true
+
+  obs-down:
+    desc: Остановка observability стека
+    dir: "{{.OBSERVABILITY_DIR}}"
+    cmds:
+      - echo "🛑 Остановка observability стека..."
+      - docker compose down
+    silent: true
+
+  obs-logs:
+    desc: Логи observability стека
+    dir: "{{.OBSERVABILITY_DIR}}"
+    cmds:
+      - docker compose logs -f
     silent: true
 
   kratos-reindex-recovery:
