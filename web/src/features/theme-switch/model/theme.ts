@@ -12,7 +12,7 @@ export const THEMES = [
 
 export type Theme = (typeof THEMES)[number]["id"];
 
-const STORAGE_KEY = "rapidlog-theme";
+const STORAGE_KEY = "hroniq-theme";
 
 function isTheme(value: string | undefined): value is Theme {
   return THEMES.some((t) => t.id === value);
