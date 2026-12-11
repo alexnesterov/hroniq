@@ -3,8 +3,8 @@ package server
 import (
 	"fmt"
 
-	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/service/journal/internal/domain"
+	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
+	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 

@@ -906,7 +906,7 @@ const file_journal_v1_journal_proto_rawDesc = "" +
 	"\rMigrateBullet\x12 .journal.v1.MigrateBulletRequest\x1a!.journal.v1.MigrateBulletResponse\"\x00\x12S\n" +
 	"\fCancelBullet\x12\x1f.journal.v1.CancelBulletRequest\x1a .journal.v1.CancelBulletResponse\"\x00\x12S\n" +
 	"\fDeleteBullet\x12\x1f.journal.v1.DeleteBulletRequest\x1a .journal.v1.DeleteBulletResponse\"\x00\x12V\n" +
-	"\rRestoreBullet\x12 .journal.v1.RestoreBulletRequest\x1a!.journal.v1.RestoreBulletResponse\"\x00BCZAgithub.com/alexnesterov/rapidlog-api/api/gen/journal/v1;journalv1b\x06proto3"
+	"\rRestoreBullet\x12 .journal.v1.RestoreBulletRequest\x1a!.journal.v1.RestoreBulletResponse\"\x00B=Z;github.com/alexnesterov/hroniq/api/gen/journal/v1;journalv1b\x06proto3"
 
 var (
 	file_journal_v1_journal_proto_rawDescOnce sync.Once

@@ -98,8 +98,8 @@ courier:
   template_override_path: /etc/config/kratos/courier-templates
   smtp:
     connection_uri: smtp://localhost:1025/?disable_starttls=true
-    from_address: noreply@rapidlog.local
-    from_name: RapidLog
+    from_address: noreply@hroniq.local
+    from_name: Hroniq
 
 log:
   level: info

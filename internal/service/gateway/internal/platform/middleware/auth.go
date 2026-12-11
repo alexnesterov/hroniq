@@ -5,10 +5,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/logger"
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/userctx"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/platform/kratos"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
+	"github.com/alexnesterov/hroniq/internal/pkg/logger"
+	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/kratos"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
 	"github.com/google/uuid"
 )
 

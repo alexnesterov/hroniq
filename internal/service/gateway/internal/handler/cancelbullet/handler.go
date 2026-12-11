@@ -3,9 +3,9 @@ package cancelbullet
 import (
 	"net/http"
 
-	journalv1 "github.com/alexnesterov/rapidlog-api/api/gen/journal/v1"
-	"github.com/alexnesterov/rapidlog-api/internal/pkg/logger"
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/pkg/respond"
+	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
+	"github.com/alexnesterov/hroniq/internal/pkg/logger"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/encoding/protojson"
 )

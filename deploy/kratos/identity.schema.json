@@ -1,7 +1,7 @@
 {
-  "$id": "https://rapidlog.dev/schemas/identity/default.schema.json",
+  "$id": "https://hroniq.dev/schemas/identity/default.schema.json",
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "RapidLog user",
+  "title": "Hroniq user",
   "type": "object",
   "properties": {
     "traits": {
@@ -24,7 +24,9 @@
           }
         }
       },
-      "required": ["email"],
+      "required": [
+        "email"
+      ],
       "additionalProperties": false
     }
   }

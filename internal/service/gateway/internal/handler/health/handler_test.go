@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/alexnesterov/rapidlog-api/internal/service/gateway/internal/handler/health"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/health"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

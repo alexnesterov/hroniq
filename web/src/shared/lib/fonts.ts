@@ -12,7 +12,7 @@ const REQUIRED_FONTS = [
 // Google Fonts режет каждый шрифт на файлы по unicode-range (латиница, кириллица…).
 // Без текста load смотрит только на пробел — грузится латинский файл, а кириллица
 // догружается уже после показа страницы и подменяется на глазах. Пример текста — из обоих наборов.
-const SAMPLE_TEXT = "RapidLog Журнал";
+const SAMPLE_TEXT = "Hroniq Журнал";
 
 export function waitForFonts(): Promise<void> {
   if (!("fonts" in document)) return Promise.resolve();
