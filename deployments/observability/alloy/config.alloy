@@ -13,13 +13,7 @@ discovery.relabel "app_labels" {
 loki.source.docker "logs" {
   host          = "unix:///var/run/docker.sock"
   targets       = discovery.relabel.app_labels.output
-  forward_to    = [loki.process.parse_level.receiver]
-}
-
-loki.process "parse_level" {
-  stage.json { expressions = { level = "level" } }
-  stage.labels { values = { level = "" } }
-  forward_to = [loki.write.loki_endpoint.receiver]
+  forward_to    = [loki.write.loki_endpoint.receiver]
 }
 
 loki.write "loki_endpoint" {
