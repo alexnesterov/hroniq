@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: 'Default'
+    orgId: 1
+    folder: '' # Пустое значение поместит дашборд в папку General
+    type: file
+    disableDeletion: false
+    editable: true # Позволит редактировать дашборд через UI при необходимости
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
