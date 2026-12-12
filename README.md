@@ -12,7 +12,7 @@ Backend на Go + Postgres, фронтенд на React встраивается
   общается с `journal`.
 - **journal** — домен bullets, хранит и обрабатывает записи; владеет собственной БД.
 - **kratos** — регистрация и вход по email + паролю, сессии; своя БД `kratos`.
-  Конфигурация — `deploy/kratos/`.
+  Конфигурация — `deployments/kratos/`.
 
 ## Запуск
 
@@ -78,7 +78,7 @@ Mailpit (сервис в `infra.yaml`): все письма видны на <htt
 SMTP транзакционного провайдера (Resend, Postmark, Unisender Go и т.п.) с
 подтверждённым доменом (SPF/DKIM): `KRATOS_SMTP_URI=smtps://<user>:<pass>@<host>:465/`
 (логин и пароль URL-encoded), отправитель — `KRATOS_SMTP_FROM_ADDRESS`/`_NAME`.
-Шаблоны писем на русском — `deploy/kratos/courier-templates/`.
+Шаблоны писем на русском — `deployments/kratos/courier-templates/`.
 
 Адреса для восстановления Kratos вычисляет при сохранении identity, поэтому после
 правки `identity.schema.json` старые аккаунты нужно пересохранить:
@@ -90,26 +90,26 @@ SMTP транзакционного провайдера (Resend, Postmark, Unis
 Сервисы на Go — только переменные окружения, файлов конфигурации нет. Дефолты
 рассчитаны на запуск на хосте против портов, проброшенных из compose
 (`localhost:5432`, `localhost:50052`, `localhost:4433`); в compose их переопределяет
-`.env` (см. `.env.example`). Kratos читает `deploy/kratos/kratos.yml`, а URL, DSN и
+`.env` (см. `.env.example`). Kratos читает `deployments/kratos/kratos.yml`, а URL, DSN и
 секреты в `compose.yaml` переопределяются переменными `KRATOS_*`.
 
-| Сервис   | Переменная                       | Дефолт                                              |
-| -------- | -------------------------------- | --------------------------------------------------- |
-| gateway  | `GATEWAY_PORT`                   | `8080`                                              |
-|          | `GATEWAY_JOURNAL`                | `localhost:50052`                                   |
-|          | `GATEWAY_KRATOS_PUBLIC_URL`      | `http://localhost:4433`                             |
-|          | `GATEWAY_HTTP_READ_TIMEOUT`      | `5s`                                                |
-|          | `GATEWAY_HTTP_WRITE_TIMEOUT`     | `10s`                                               |
-|          | `GATEWAY_HTTP_IDLE_TIMEOUT`      | `15s`                                               |
-| journal  | `JOURNAL_DSN`                    | `postgres://postgres:postgres@localhost:5432/journal`  |
-|          | `JOURNAL_PORT`                   | `50052`                                             |
-| kratos   | `KRATOS_DSN`                     | `postgres://postgres:postgres@postgres:5432/kratos?sslmode=disable` (compose) |
-|          | `KRATOS_SECRETS_COOKIE`          | dev-значение из `kratos.yml`, ≥ 16 символов         |
-|          | `KRATOS_SECRETS_CIPHER`          | dev-значение из `kratos.yml`, ровно 32 символа      |
-|          | `KRATOS_APP_URL`                 | `http://localhost:8080`                             |
-|          | `KRATOS_SMTP_URI`                | `smtp://mailpit:1025/?disable_starttls=true` (compose); в проде обязателен |
-|          | `KRATOS_SMTP_FROM_ADDRESS`       | `noreply@hroniq.local`                            |
-|          | `KRATOS_SMTP_FROM_NAME`          | `Hroniq`                                          |
+| Сервис  | Переменная                   | Дефолт                                                                        |
+| ------- | ---------------------------- | ----------------------------------------------------------------------------- |
+| gateway | `GATEWAY_PORT`               | `8080`                                                                        |
+|         | `GATEWAY_JOURNAL`            | `localhost:50052`                                                             |
+|         | `GATEWAY_KRATOS_PUBLIC_URL`  | `http://localhost:4433`                                                       |
+|         | `GATEWAY_HTTP_READ_TIMEOUT`  | `5s`                                                                          |
+|         | `GATEWAY_HTTP_WRITE_TIMEOUT` | `10s`                                                                         |
+|         | `GATEWAY_HTTP_IDLE_TIMEOUT`  | `15s`                                                                         |
+| journal | `JOURNAL_DSN`                | `postgres://postgres:postgres@localhost:5432/journal`                         |
+|         | `JOURNAL_PORT`               | `50052`                                                                       |
+| kratos  | `KRATOS_DSN`                 | `postgres://postgres:postgres@postgres:5432/kratos?sslmode=disable` (compose) |
+|         | `KRATOS_SECRETS_COOKIE`      | dev-значение из `kratos.yml`, ≥ 16 символов                                   |
+|         | `KRATOS_SECRETS_CIPHER`      | dev-значение из `kratos.yml`, ровно 32 символа                                |
+|         | `KRATOS_APP_URL`             | `http://localhost:8080`                                                       |
+|         | `KRATOS_SMTP_URI`            | `smtp://mailpit:1025/?disable_starttls=true` (compose); в проде обязателен    |
+|         | `KRATOS_SMTP_FROM_ADDRESS`   | `noreply@hroniq.local`                                                        |
+|         | `KRATOS_SMTP_FROM_NAME`      | `Hroniq`                                                                      |
 
 ## Разработка
 
@@ -195,7 +195,7 @@ internal/service/journal/internal            — gRPC-хендлеры, доме
 internal/service/journal/migrations          — SQL-миграции journal
 api/proto, api/gen                           — gRPC-контракт journal и сгенерированный код
 api/bruno                                    — Bruno-коллекция для ручных запросов
-deploy/kratos                                — конфиг Ory Kratos и схема identity
+deployments/kratos                                — конфиг Ory Kratos и схема identity
 docs/api-design.md                           — контракты API, форматы запросов/ответов
 web                                          — React-интерфейс (Vite + TypeScript)
 compose.yaml                                 — продакшн (без Postgres)

@@ -55,7 +55,7 @@ services:
       SELFSERVICE_FLOWS_SETTINGS_UI_URL: ${KRATOS_APP_URL}/settings
       SELFSERVICE_FLOWS_LOGOUT_AFTER_DEFAULT_BROWSER_RETURN_URL: ${KRATOS_APP_URL}/login
     volumes:
-      - ./deploy/kratos:/etc/config/kratos:ro
+      - ./deployments/kratos:/etc/config/kratos:ro
     depends_on:
       kratos-migrate:
         condition: service_completed_successfully
