@@ -65,27 +65,29 @@ func (s Signifier) Valid() bool {
 }
 
 type Bullet struct {
-	ID        uuid.UUID
-	UserID    uuid.UUID
-	Kind      Kind
-	Signifier Signifier
-	Content   string
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	DeletedAt *time.Time
+	ID            uuid.UUID
+	UserID        uuid.UUID
+	Kind          Kind
+	Signifier     Signifier
+	Content       string
+	ScheduledDate *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	DeletedAt     *time.Time
 }
 
 func NewBullet(userID uuid.UUID, kind Kind, content string) (*Bullet, error) {
 	now := time.Now()
 
 	bullet := &Bullet{
-		ID:        uuid.New(),
-		Kind:      kind,
-		Signifier: SignifierOpen,
-		Content:   content,
-		UserID:    userID,
-		CreatedAt: now,
-		UpdatedAt: now,
+		ID:            uuid.New(),
+		Kind:          kind,
+		Signifier:     SignifierOpen,
+		Content:       content,
+		UserID:        userID,
+		ScheduledDate: &now,
+		CreatedAt:     now,
+		UpdatedAt:     now,
 	}
 
 	if err := bullet.Validate(); err != nil {
