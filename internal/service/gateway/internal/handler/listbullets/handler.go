@@ -35,7 +35,11 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, err := protojson.Marshal(resp)
+	marshaler := protojson.MarshalOptions{
+		EmitUnpopulated: true,
+	}
+
+	data, err := marshaler.Marshal(resp)
 	if err != nil {
 		log.Error("failed to marshal response", "error", err)
 		respond.Error(w, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))

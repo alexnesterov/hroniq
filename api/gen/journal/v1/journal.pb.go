@@ -133,9 +133,10 @@ type Bullet struct {
 	Kind          Kind                   `protobuf:"varint,3,opt,name=kind,proto3,enum=journal.v1.Kind" json:"kind,omitempty"`
 	Signifier     Signifier              `protobuf:"varint,4,opt,name=signifier,proto3,enum=journal.v1.Signifier" json:"signifier,omitempty"`
 	Content       string                 `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	DeletedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
+	ScheduledDate *string                `protobuf:"bytes,6,opt,name=scheduled_date,json=scheduledDate,proto3,oneof" json:"scheduled_date,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	DeletedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -201,6 +202,13 @@ func (x *Bullet) GetSignifier() Signifier {
 func (x *Bullet) GetContent() string {
 	if x != nil {
 		return x.Content
+	}
+	return ""
+}
+
+func (x *Bullet) GetScheduledDate() string {
+	if x != nil && x.ScheduledDate != nil {
+		return *x.ScheduledDate
 	}
 	return ""
 }
@@ -847,19 +855,21 @@ var File_journal_v1_journal_proto protoreflect.FileDescriptor
 const file_journal_v1_journal_proto_rawDesc = "" +
 	"\n" +
 	"\x18journal/v1/journal.proto\x12\n" +
-	"journal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd7\x02\n" +
+	"journal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x96\x03\n" +
 	"\x06Bullet\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12$\n" +
 	"\x04kind\x18\x03 \x01(\x0e2\x10.journal.v1.KindR\x04kind\x123\n" +
 	"\tsignifier\x18\x04 \x01(\x0e2\x15.journal.v1.SignifierR\tsignifier\x12\x18\n" +
-	"\acontent\x18\x05 \x01(\tR\acontent\x129\n" +
+	"\acontent\x18\x05 \x01(\tR\acontent\x12*\n" +
+	"\x0escheduled_date\x18\x06 \x01(\tH\x00R\rscheduledDate\x88\x01\x01\x129\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x129\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x129\n" +
 	"\n" +
-	"deleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAt\"U\n" +
+	"deleted_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAtB\x11\n" +
+	"\x0f_scheduled_date\"U\n" +
 	"\x13CreateBulletRequest\x12$\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x10.journal.v1.KindR\x04kind\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\">\n" +
@@ -982,6 +992,7 @@ func file_journal_v1_journal_proto_init() {
 	if File_journal_v1_journal_proto != nil {
 		return
 	}
+	file_journal_v1_journal_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

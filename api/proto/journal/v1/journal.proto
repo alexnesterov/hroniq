@@ -21,14 +21,15 @@ enum Signifier {
 }
 
 message Bullet {
-  string                    id         = 1;
-  string                    user_id    = 2;
-  Kind                      kind       = 3;
-  Signifier                 signifier  = 4;
-  string                    content    = 5;
-  google.protobuf.Timestamp created_at = 6;
-  google.protobuf.Timestamp updated_at = 7;
-  google.protobuf.Timestamp deleted_at = 8;
+  string                    id             = 1;
+  string                    user_id        = 2;
+  Kind                      kind           = 3;
+  Signifier                 signifier      = 4;
+  string                    content        = 5;
+  optional string           scheduled_date = 6;
+  google.protobuf.Timestamp created_at     = 7;
+  google.protobuf.Timestamp updated_at     = 8;
+  google.protobuf.Timestamp deleted_at     = 9;
 }
 
 message CreateBulletRequest {
