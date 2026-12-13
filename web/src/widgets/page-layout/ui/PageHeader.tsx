@@ -1,5 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useLogout, useSession } from "@/entities/session";
+import { LegendMenu } from "@/features/bullet-legend";
 import { ThemeMenu } from "@/features/theme-switch";
 import { Logo } from "@/shared/ui/logo";
 import { AccountMenu } from "./AccountMenu";
@@ -8,11 +9,12 @@ import "./PageLayout.css";
 interface PageHeaderProps {
   // название страницы для скринридеров (видимого заголовка нет — логотип и есть h1)
   title: string;
+  showLegend?: boolean;
 }
 
 // Колонтитул тетради — один на все страницы: тихий бренд слева, тема и аккаунт справа.
 // Меню аккаунта — когда есть сессия (журнал, смена пароля, повторный вход, ошибка).
-export function PageHeader({ title }: PageHeaderProps) {
+export function PageHeader({ title, showLegend = false }: PageHeaderProps) {
   const { data: session } = useSession();
   const router = useRouter();
   const logoutMutation = useLogout(() => router.navigate({ to: "/login", search: {} }));
@@ -27,6 +29,7 @@ export function PageHeader({ title }: PageHeaderProps) {
         <span className="visually-hidden">: {title}</span>
       </h1>
       <div className="page__actions">
+        {showLegend && <LegendMenu />}
         <ThemeMenu />
         {session && (
           <AccountMenu email={session.email} onLogout={() => logoutMutation.mutate()} pending={logoutMutation.isPending} />

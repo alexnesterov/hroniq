@@ -99,7 +99,7 @@ export function JournalPage() {
   }
 
   return (
-    <PageLayout title="журнал">
+    <PageLayout title="журнал" showLegend>
       {isFetching && <div className="sync-indicator" aria-hidden="true" />}
 
       {displayError && <p className="log-state log-state--error">{displayError}</p>}
