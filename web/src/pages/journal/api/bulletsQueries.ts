@@ -114,7 +114,13 @@ export function useMigrateBulletMutation() {
       const previous = queryClient.getQueryData<BulletDayGroup[]>(bulletsQueryKey);
       const now = new Date().toISOString();
       queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
-        prev ? moveToToday(prev, { ...vars.bullet, createdAt: now, updatedAt: now }) : prev,
+        prev
+          ? moveToToday(prev, {
+              ...vars.bullet,
+              scheduledDate: todayIsoDate(),
+              updatedAt: now,
+            })
+          : prev,
       );
       return { previous };
     },
