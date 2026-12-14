@@ -61,7 +61,7 @@
   border: 1px solid var(--paper-line);
   border-radius: 8px;
   box-shadow: 0 4px 16px color-mix(in srgb, var(--shadow) 60%, transparent);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
