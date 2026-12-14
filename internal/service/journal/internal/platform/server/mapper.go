@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"time"
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
@@ -44,20 +45,27 @@ func ToProtoBullet(bullet *domain.Bullet) (*journalv1.Bullet, error) {
 		return nil, err
 	}
 
+	var scheduledDate *string
+	if bullet.ScheduledDate != nil {
+		s := bullet.ScheduledDate.Format(time.DateOnly)
+		scheduledDate = &s
+	}
+
 	var deletedAt *timestamppb.Timestamp
 	if bullet.DeletedAt != nil {
 		deletedAt = timestamppb.New(*bullet.DeletedAt)
 	}
 
 	return &journalv1.Bullet{
-		Id:        bullet.ID.String(),
-		UserId:    bullet.UserID.String(),
-		Content:   bullet.Content,
-		Kind:      kindProto,
-		Signifier: signifierProto,
-		CreatedAt: timestamppb.New(bullet.CreatedAt),
-		UpdatedAt: timestamppb.New(bullet.UpdatedAt),
-		DeletedAt: deletedAt,
+		Id:            bullet.ID.String(),
+		UserId:        bullet.UserID.String(),
+		Content:       bullet.Content,
+		Kind:          kindProto,
+		Signifier:     signifierProto,
+		ScheduledDate: scheduledDate,
+		CreatedAt:     timestamppb.New(bullet.CreatedAt),
+		UpdatedAt:     timestamppb.New(bullet.UpdatedAt),
+		DeletedAt:     deletedAt,
 	}, nil
 }
 

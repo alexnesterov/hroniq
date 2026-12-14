@@ -170,7 +170,7 @@ func (b *Bullet) Migrate() error {
 
 	now := time.Now()
 
-	b.CreatedAt = now
+	b.ScheduledDate = &now
 	b.UpdatedAt = now
 
 	return nil

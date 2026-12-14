@@ -375,7 +375,9 @@ func TestBullet_Migrate(t *testing.T) {
 			require.NoError(t, gotErr)
 			assert.Equal(t, initial.ID, bullet.ID)
 			assert.Equal(t, domain.SignifierOpen, bullet.Signifier)
-			assert.True(t, bullet.CreatedAt.After(initial.CreatedAt))
+			assert.Equal(t, initial.CreatedAt, bullet.CreatedAt)
+			require.NotNil(t, bullet.ScheduledDate)
+			assert.True(t, bullet.ScheduledDate.After(initial.CreatedAt))
 			assert.True(t, bullet.UpdatedAt.After(initial.UpdatedAt))
 		})
 	}

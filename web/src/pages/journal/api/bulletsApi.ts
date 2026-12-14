@@ -4,18 +4,12 @@ import type { Bullet, BulletDayGroup, CreateBulletRequest } from "../model/bulle
 export async function listBullets(): Promise<BulletDayGroup[]> {
   const bullets = await request<Bullet[]>("/bullets");
 
-  // Group bullets by day
+  // Group bullets by the date the entry is scheduled for. This is a date-only
+  // value from the API, so it must not be reconstructed from createdAt/timezone.
   const dayGroups = new Map<string, Bullet[]>();
   for (const bullet of bullets) {
-    const date = new Date(bullet.createdAt);
-    if (isNaN(date.getTime())) {
-      continue; // Skip invalid dates
-    }
-    // Extract YYYY-MM-DD in local timezone
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const dayKey = `${year}-${month}-${day}`;
+    const dayKey = bullet.scheduledDate;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) continue;
 
     if (!dayGroups.has(dayKey)) {
       dayGroups.set(dayKey, []);
@@ -26,11 +20,11 @@ export async function listBullets(): Promise<BulletDayGroup[]> {
   // Sort days descending (newest first)
   const sortedDays = Array.from(dayGroups.keys()).sort((a, b) => b.localeCompare(a));
 
-  // Sort bullets within each day by createdAt ascending
+  // Sort bullets within each scheduled day by last update time ascending.
   return sortedDays.map((day) => ({
     day,
     bullets: dayGroups.get(day)!.sort((a, b) =>
-      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
     ),
   }));
 }
