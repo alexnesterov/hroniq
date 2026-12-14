@@ -20,11 +20,11 @@ export async function listBullets(): Promise<BulletDayGroup[]> {
   // Sort days descending (newest first)
   const sortedDays = Array.from(dayGroups.keys()).sort((a, b) => b.localeCompare(a));
 
-  // Sort bullets within each scheduled day by last update time ascending.
+  // Sort bullets within each scheduled day by scheduled time ascending.
   return sortedDays.map((day) => ({
     day,
     bullets: dayGroups.get(day)!.sort((a, b) =>
-      new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
+      new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
     ),
   }));
 }

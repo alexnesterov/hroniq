@@ -71,6 +71,7 @@ type Bullet struct {
 	Signifier     Signifier
 	Content       string
 	ScheduledDate *time.Time
+	ScheduledAt   time.Time
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 	DeletedAt     *time.Time
@@ -86,6 +87,7 @@ func NewBullet(userID uuid.UUID, kind Kind, content string) (*Bullet, error) {
 		Content:       content,
 		UserID:        userID,
 		ScheduledDate: &now,
+		ScheduledAt:   now,
 		CreatedAt:     now,
 		UpdatedAt:     now,
 	}
@@ -171,6 +173,7 @@ func (b *Bullet) Migrate() error {
 	now := time.Now()
 
 	b.ScheduledDate = &now
+	b.ScheduledAt = now
 	b.UpdatedAt = now
 
 	return nil

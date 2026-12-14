@@ -19,6 +19,7 @@ export interface Bullet {
   signifier: Signifier;
   content: string;
   scheduledDate: string;
+  scheduledAt: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -36,7 +37,7 @@ export interface CreateBulletRequest {
 
 // GET /api/bullets отдаёт плоский список; группировку по дню делает listBullets
 // в api/bulletsApi.ts — по scheduledDate, новый день первым, bullets внутри дня
-// по возрастанию updatedAt.
+// по возрастанию scheduledAt.
 export interface BulletDayGroup {
   day: string; // YYYY-MM-DD
   bullets: Bullet[];
