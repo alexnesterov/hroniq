@@ -20,7 +20,7 @@ func NewRepository(pool *pgxpool.Pool) *Repository {
 
 func (r *Repository) List(ctx context.Context, userID uuid.UUID) ([]*domain.Bullet, error) {
 	query := `
-		SELECT id, kind, signifier, content, user_id, scheduled_date, created_at, updated_at
+		SELECT id, kind, signifier, content, user_id, scheduled_date, scheduled_at, created_at, updated_at
 		FROM bullets
 		WHERE user_id = $1 AND deleted_at IS NULL
 	`
@@ -41,6 +41,7 @@ func (r *Repository) List(ctx context.Context, userID uuid.UUID) ([]*domain.Bull
 				&bullet.Content,
 				&bullet.UserID,
 				&bullet.ScheduledDate,
+				&bullet.ScheduledAt,
 				&bullet.CreatedAt,
 				&bullet.UpdatedAt,
 			)

@@ -63,6 +63,7 @@ func ToProtoBullet(bullet *domain.Bullet) (*journalv1.Bullet, error) {
 		Kind:          kindProto,
 		Signifier:     signifierProto,
 		ScheduledDate: scheduledDate,
+		ScheduledAt:   timestamppb.New(bullet.ScheduledAt),
 		CreatedAt:     timestamppb.New(bullet.CreatedAt),
 		UpdatedAt:     timestamppb.New(bullet.UpdatedAt),
 		DeletedAt:     deletedAt,

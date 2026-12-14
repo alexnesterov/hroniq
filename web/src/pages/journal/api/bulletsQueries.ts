@@ -118,6 +118,7 @@ export function useMigrateBulletMutation() {
           ? moveToToday(prev, {
               ...vars.bullet,
               scheduledDate: todayIsoDate(),
+              scheduledAt: now,
               updatedAt: now,
             })
           : prev,

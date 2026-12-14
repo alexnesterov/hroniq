@@ -22,7 +22,7 @@ func NewBulletRepository(pool *pgxpool.Pool) *BulletRepository {
 
 func (r *BulletRepository) Get(ctx context.Context, id, userID uuid.UUID) (*domain.Bullet, error) {
 	query := `
-		SELECT id, kind, signifier, content, user_id, scheduled_date, created_at, updated_at, deleted_at
+		SELECT id, kind, signifier, content, user_id, scheduled_date, scheduled_at, created_at, updated_at, deleted_at
 		FROM bullets
 		WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
 	`
@@ -37,6 +37,7 @@ func (r *BulletRepository) Get(ctx context.Context, id, userID uuid.UUID) (*doma
 		&bullet.Content,
 		&bullet.UserID,
 		&bullet.ScheduledDate,
+		&bullet.ScheduledAt,
 		&bullet.CreatedAt,
 		&bullet.UpdatedAt,
 		&bullet.DeletedAt,
@@ -54,7 +55,7 @@ func (r *BulletRepository) Get(ctx context.Context, id, userID uuid.UUID) (*doma
 
 func (r *BulletRepository) GetDeleted(ctx context.Context, id, userID uuid.UUID) (*domain.Bullet, error) {
 	query := `
-		SELECT id, kind, signifier, content, user_id, scheduled_date, created_at, updated_at, deleted_at
+		SELECT id, kind, signifier, content, user_id, scheduled_date, scheduled_at, created_at, updated_at, deleted_at
 		FROM bullets
 		WHERE id = $1 AND user_id = $2 AND deleted_at IS NOT NULL
 	`
@@ -69,6 +70,7 @@ func (r *BulletRepository) GetDeleted(ctx context.Context, id, userID uuid.UUID)
 		&bullet.Content,
 		&bullet.UserID,
 		&bullet.ScheduledDate,
+		&bullet.ScheduledAt,
 		&bullet.CreatedAt,
 		&bullet.UpdatedAt,
 		&bullet.DeletedAt,
@@ -86,13 +88,14 @@ func (r *BulletRepository) GetDeleted(ctx context.Context, id, userID uuid.UUID)
 
 func (r *BulletRepository) Save(ctx context.Context, bullet *domain.Bullet) error {
 	query := `
-		INSERT INTO bullets (id, kind, signifier, content, user_id, scheduled_date, created_at, updated_at, deleted_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		INSERT INTO bullets (id, kind, signifier, content, user_id, scheduled_date, scheduled_at, created_at, updated_at, deleted_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		ON CONFLICT (id) DO UPDATE
 		SET kind = EXCLUDED.kind,
 			signifier = EXCLUDED.signifier,
 			content = EXCLUDED.content,
 			scheduled_date = EXCLUDED.scheduled_date,
+			scheduled_at = EXCLUDED.scheduled_at,
 			created_at = EXCLUDED.created_at,
 			updated_at = EXCLUDED.updated_at,
 			deleted_at = EXCLUDED.deleted_at
@@ -106,6 +109,7 @@ func (r *BulletRepository) Save(ctx context.Context, bullet *domain.Bullet) erro
 		bullet.Content,
 		bullet.UserID,
 		bullet.ScheduledDate,
+		bullet.ScheduledAt,
 		bullet.CreatedAt,
 		bullet.UpdatedAt,
 		bullet.DeletedAt,
