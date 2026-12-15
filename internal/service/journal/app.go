@@ -40,7 +40,10 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	}
 
 	grpcServer := grpc.NewServer(
-		grpc.UnaryInterceptor(interceptor.ServerUserID),
+		grpc.ChainUnaryInterceptor(
+			interceptor.ServerRequestID,
+			interceptor.ServerUserID,
+		),
 	)
 	server.Register(grpcServer, server.Handlers{
 		CreateBullet:   createbullet.Setup(pool),

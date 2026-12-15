@@ -3,7 +3,7 @@ package interceptor
 import (
 	"context"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/pkg/userid"
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -21,7 +21,7 @@ func ServerUserID(ctx context.Context,
 		return nil, status.Error(codes.Unauthenticated, "missing metadata")
 	}
 
-	values := md.Get(HeaderUserID)
+	values := md.Get(userid.HeaderUserID)
 	if len(values) != 1 {
 		return nil, status.Error(codes.Unauthenticated, "user id not found")
 	}
@@ -34,6 +34,6 @@ func ServerUserID(ctx context.Context,
 		return nil, status.Error(codes.Unauthenticated, "empty user id")
 	}
 
-	ctx = userctx.WithUserID(ctx, userID)
+	ctx = userid.WithContext(ctx, userID)
 	return handler(ctx, req)
 }

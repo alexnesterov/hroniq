@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/pkg/userid"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/kratos"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -62,7 +62,7 @@ func TestAuth(t *testing.T) {
 			nextCalled := false
 			next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				nextCalled = true
-				id, ok := userctx.UserIDFromContext(r.Context())
+				id, ok := userid.FromContext(r.Context())
 				assert.True(t, ok)
 				assert.Equal(t, userID, id)
 				w.WriteHeader(http.StatusOK)

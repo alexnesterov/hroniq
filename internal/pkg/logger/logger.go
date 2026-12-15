@@ -3,11 +3,8 @@ package logger
 import (
 	"context"
 	"log/slog"
-	"net/http"
 	"os"
-	"time"
 
-	"github.com/google/uuid"
 	"github.com/phsym/console-slog"
 )
 
@@ -74,23 +71,4 @@ func Setup(cfg Config) *slog.Logger {
 	}
 
 	return logger
-}
-
-func Middleware(base *slog.Logger) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			start := time.Now()
-
-			log := base.With(
-				slog.String("request_id", uuid.NewString()),
-				slog.String("method", r.Method),
-				slog.String("path", r.URL.Path),
-			)
-
-			ctx := WithContext(r.Context(), log)
-			next.ServeHTTP(w, r.WithContext(ctx))
-
-			log.Info("request", slog.Duration("took", time.Since(start)))
-		})
-	}
 }
