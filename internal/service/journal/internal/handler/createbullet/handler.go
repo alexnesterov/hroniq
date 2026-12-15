@@ -3,13 +3,13 @@ package createbullet
 import (
 	"context"
 	"errors"
-	"log/slog"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
+	"github.com/alexnesterov/hroniq/internal/pkg/logger"
 	"github.com/alexnesterov/hroniq/internal/pkg/protoenum"
 	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
@@ -17,25 +17,24 @@ import (
 )
 
 type Handler struct {
-	uc     *Usecase
-	logger *slog.Logger
+	uc *Usecase
 }
 
-func NewHandler(uc *Usecase, logger *slog.Logger) *Handler {
+func NewHandler(uc *Usecase) *Handler {
 	return &Handler{
-		uc:     uc,
-		logger: logger,
+		uc: uc,
 	}
 }
 
 func (h *Handler) Handle(ctx context.Context,
 	req *journalv1.CreateBulletRequest,
 ) (*journalv1.CreateBulletResponse, error) {
+	log := logger.FromContext(ctx)
 	userID := userctx.MustUserIDFromContext(ctx)
 
 	kind, err := domain.ParseKind(protoenum.ToCleanString(req.GetKind()))
 	if err != nil {
-		h.logger.Warn("invalid kind", "kind", req.GetKind(), "error", err)
+		log.Warn("invalid kind", "kind", req.GetKind(), "error", err)
 		return nil, status.Error(codes.InvalidArgument, "invalid kind")
 	}
 
@@ -49,17 +48,17 @@ func (h *Handler) Handle(ctx context.Context,
 	if err != nil {
 		var validationErr *domain.ValidationError
 		if errors.As(err, &validationErr) {
-			h.logger.Warn("invalid create bullet request", "error", err)
+			log.Warn("invalid create bullet request", "error", err)
 			return nil, status.Error(codes.InvalidArgument, validationErr.Error())
 		}
 
-		h.logger.Error("failed to create bullet", "error", err)
+		log.Error("failed to create bullet", "error", err)
 		return nil, status.Error(codes.Internal, "internal error")
 	}
 
 	data, err := server.ToProtoBullet(bullet)
 	if err != nil {
-		h.logger.Error("failed to convert bullet to proto",
+		log.Error("failed to convert bullet to proto",
 			"bullet_id", bullet.ID,
 			"user_id", bullet.UserID,
 			"error", err,
@@ -72,8 +71,8 @@ func (h *Handler) Handle(ctx context.Context,
 	}, nil
 }
 
-func Setup(pool *pgxpool.Pool, logger *slog.Logger) *Handler {
+func Setup(pool *pgxpool.Pool) *Handler {
 	repo := NewRepository(pool)
 	uc := NewUsecase(repo)
-	return NewHandler(uc, logger)
+	return NewHandler(uc)
 }

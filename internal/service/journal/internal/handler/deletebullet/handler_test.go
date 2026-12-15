@@ -1,7 +1,6 @@
 package deletebullet_test
 
 import (
-	"log/slog"
 	"testing"
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
@@ -22,7 +21,7 @@ func TestHandle_DeleteBullet(t *testing.T) {
 
 	ctx := t.Context()
 	repo := deletebullet.NewRepository(pool)
-	h := deletebullet.Setup(pool, slog.New(slog.DiscardHandler))
+	h := deletebullet.Setup(pool)
 
 	t.Run("success", func(t *testing.T) {
 		b, err := domain.NewBullet(uuid.New(), domain.KindTask, "удалить меня")

@@ -43,12 +43,12 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 		grpc.UnaryInterceptor(interceptor.ServerUserID),
 	)
 	server.Register(grpcServer, server.Handlers{
-		CreateBullet:   createbullet.Setup(pool, log),
-		CancelBullet:   cancelbullet.Setup(pool, log),
-		CompleteBullet: completebullet.Setup(pool, log),
-		ListBullets:    listbullets.Setup(pool, log),
-		MigrateBullet:  migratebullet.Setup(pool, log),
-		DeleteBullet:   deletebullet.Setup(pool, log),
+		CreateBullet:   createbullet.Setup(pool),
+		CancelBullet:   cancelbullet.Setup(pool),
+		CompleteBullet: completebullet.Setup(pool),
+		ListBullets:    listbullets.Setup(pool),
+		MigrateBullet:  migratebullet.Setup(pool),
+		DeleteBullet:   deletebullet.Setup(pool),
 	})
 
 	ln, err := net.Listen("tcp", ":"+cfg.Port)
