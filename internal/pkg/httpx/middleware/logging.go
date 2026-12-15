@@ -7,7 +7,6 @@ import (
 
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
 	"github.com/alexnesterov/hroniq/internal/pkg/reqid"
-	"github.com/alexnesterov/hroniq/internal/pkg/userid"
 )
 
 func Logging(base *slog.Logger) func(http.Handler) http.Handler {
@@ -19,9 +18,6 @@ func Logging(base *slog.Logger) func(http.Handler) http.Handler {
 			log := base
 			if requestID, ok := reqid.FromContext(ctx); ok {
 				log = log.With(slog.String("request_id", requestID))
-			}
-			if userID, ok := userid.FromContext(ctx); ok {
-				log = log.With(slog.String("user_id", userID.String()))
 			}
 
 			log = log.With(
