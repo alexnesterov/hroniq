@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/alexnesterov/hroniq/internal/pkg/grpcx/interceptor"
-	"github.com/alexnesterov/hroniq/internal/pkg/logger"
+	httpmw "github.com/alexnesterov/hroniq/internal/pkg/httpx/middleware"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/config"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/cancelbullet"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/completebullet"
@@ -43,7 +43,10 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	}
 
 	journalClient, err := journalgrpc.NewClient(cfg.Journal,
-		grpc.WithUnaryInterceptor(interceptor.ClientUserID),
+		grpc.WithChainUnaryInterceptor(
+			interceptor.ClientRequestID,
+			interceptor.ClientUserID,
+		),
 	)
 	if err != nil {
 		return fmt.Errorf("journal new client: %w", err)
@@ -64,7 +67,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	logged.Handle("/api/", apiHandler)
 	logged.Handle("/auth/", http.StripPrefix("/auth", kratosProxy))
 
-	loggedHandler := logger.Middleware(log)(logged)
+	loggedHandler := httpmw.Logging(log)(logged)
 
 	router := http.NewServeMux()
 	health.Setup(router)

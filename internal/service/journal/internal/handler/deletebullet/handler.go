@@ -6,7 +6,7 @@ import (
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
-	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/pkg/userid"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/platform/server"
 	"github.com/google/uuid"
@@ -29,7 +29,7 @@ func (h *Handler) Handle(ctx context.Context,
 	req *journalv1.DeleteBulletRequest,
 ) (*journalv1.DeleteBulletResponse, error) {
 	log := logger.FromContext(ctx)
-	userID := userctx.MustUserIDFromContext(ctx)
+	userID := userid.MustFromContext(ctx)
 
 	bulletID, err := uuid.Parse(req.GetId())
 	if err != nil {

@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
-	"github.com/alexnesterov/hroniq/internal/pkg/userctx"
+	"github.com/alexnesterov/hroniq/internal/pkg/userid"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/kratos"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
 	"github.com/google/uuid"
@@ -36,7 +36,7 @@ func Auth(resolver SessionResolver) func(http.Handler) http.Handler {
 				return
 			}
 
-			ctx := userctx.WithUserID(r.Context(), userID)
+			ctx := userid.WithContext(r.Context(), userID)
 			ctx = logger.WithContext(ctx, log.With("user_id", userID))
 
 			next.ServeHTTP(w, r.WithContext(ctx))
