@@ -20,8 +20,12 @@ func NewID() string {
 	return uuid.NewString()
 }
 
-func New(ctx context.Context, requestID string) context.Context {
+func NewWithID(ctx context.Context, requestID string) context.Context {
 	return context.WithValue(ctx, ctxKey{}, &Meta{requestID: requestID})
+}
+
+func New(ctx context.Context) context.Context {
+	return NewWithID(ctx, NewID())
 }
 
 func RequestID(ctx context.Context) string {

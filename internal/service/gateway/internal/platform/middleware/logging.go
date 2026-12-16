@@ -20,7 +20,7 @@ func Logging(base *slog.Logger) func(http.Handler) http.Handler {
 
 			requestID := reqmeta.RequestID(ctx)
 			if requestID != "" {
-				log = log.With(slog.String("requestId", requestID))
+				log = log.With(slog.String("request_id", requestID))
 			}
 
 			log = log.With(
@@ -33,7 +33,7 @@ func Logging(base *slog.Logger) func(http.Handler) http.Handler {
 
 			userID := reqmeta.UserID(r.Context())
 			if userID != uuid.Nil {
-				log = log.With(slog.String("userId", userID.String()))
+				log = log.With(slog.String("user_id", userID.String()))
 			}
 
 			log.Info("request", slog.Duration("took", time.Since(start)))

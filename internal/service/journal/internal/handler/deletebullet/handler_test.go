@@ -20,7 +20,7 @@ func TestHandle_DeleteBullet(t *testing.T) {
 	testutil.TruncateTables(t, "bullets")
 
 	ctx := t.Context()
-	ctx = reqmeta.New(ctx, reqmeta.NewID())
+	ctx = reqmeta.New(ctx)
 
 	repo := deletebullet.NewRepository(pool)
 	h := deletebullet.Setup(pool)

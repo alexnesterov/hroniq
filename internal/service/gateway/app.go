@@ -13,7 +13,7 @@ import (
 
 	"github.com/alexnesterov/hroniq/internal/pkg/grpcx/interceptor"
 	"github.com/alexnesterov/hroniq/internal/pkg/httpx"
-	httpmw "github.com/alexnesterov/hroniq/internal/pkg/httpx/middleware"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/config"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/cancelbullet"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/completebullet"
@@ -67,15 +67,15 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	deletebullet.Setup(apiMux, journalClient)
 
 	rootMux.Handle("/api/", httpx.Chain(apiMux,
-		httpmw.Logging(log),
+		middleware.Logging(log),
 		middleware.Auth(kratosClient),
 	))
 	rootMux.Handle("/auth/", httpx.Chain(http.StripPrefix("/auth", kratosProxy),
-		httpmw.Logging(log),
+		middleware.Logging(log),
 	))
 
 	handler := middleware.Recovery(log)(rootMux)
-	handler = httpmw.RequestID(handler)
+	handler = reqmeta.Middleware(handler)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,

@@ -39,7 +39,7 @@ func Auth(resolver SessionResolver) func(http.Handler) http.Handler {
 
 			ctx := r.Context()
 			reqmeta.SetUserID(ctx, userID)
-			ctx = logger.WithContext(ctx, log.With(slog.String("userId", userID.String())))
+			ctx = logger.WithContext(ctx, log.With(slog.String("user_id", userID.String())))
 
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
