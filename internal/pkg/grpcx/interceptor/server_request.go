@@ -25,6 +25,6 @@ func ServerRequestID(ctx context.Context,
 		requestID = reqmeta.NewID()
 	}
 
-	ctx = reqmeta.New(ctx, requestID)
+	ctx = reqmeta.NewWithID(ctx, requestID)
 	return handler(ctx, req)
 }

@@ -7,7 +7,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/httpx/middleware"
 	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/kratos"
 	"github.com/google/uuid"
@@ -73,7 +72,7 @@ func TestAuth(t *testing.T) {
 			req.Header.Set("X-Session-Token", "tok")
 			res := httptest.NewRecorder()
 
-			middleware.RequestID(Auth(resolver)(next)).ServeHTTP(res, req)
+			reqmeta.Middleware(Auth(resolver)(next)).ServeHTTP(res, req)
 
 			require.Equal(t, tc.wantStatus, res.Code)
 			assert.Equal(t, tc.wantNext, nextCalled)
