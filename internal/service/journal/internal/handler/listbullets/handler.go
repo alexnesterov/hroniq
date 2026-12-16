@@ -5,7 +5,7 @@ import (
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
-	"github.com/alexnesterov/hroniq/internal/pkg/userid"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/platform/server"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
@@ -26,7 +26,7 @@ func (h *Handler) Handle(ctx context.Context,
 	req *journalv1.ListBulletsRequest,
 ) (*journalv1.ListBulletsResponse, error) {
 	log := logger.FromContext(ctx)
-	userID := userid.MustFromContext(ctx)
+	userID := reqmeta.UserID(ctx)
 
 	bullets, err := h.uc.Execute(ctx, Input{UserID: userID})
 	if err != nil {

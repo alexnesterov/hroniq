@@ -7,7 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/userid"
+	"github.com/alexnesterov/hroniq/internal/pkg/httpx/middleware"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/kratos"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -62,8 +63,7 @@ func TestAuth(t *testing.T) {
 			nextCalled := false
 			next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				nextCalled = true
-				id, ok := userid.FromContext(r.Context())
-				assert.True(t, ok)
+				id := reqmeta.UserID(r.Context())
 				assert.Equal(t, userID, id)
 				w.WriteHeader(http.StatusOK)
 			})
@@ -73,7 +73,7 @@ func TestAuth(t *testing.T) {
 			req.Header.Set("X-Session-Token", "tok")
 			res := httptest.NewRecorder()
 
-			Auth(resolver)(next).ServeHTTP(res, req)
+			middleware.RequestID(Auth(resolver)(next)).ServeHTTP(res, req)
 
 			require.Equal(t, tc.wantStatus, res.Code)
 			assert.Equal(t, tc.wantNext, nextCalled)
