@@ -19,6 +19,7 @@ import (
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/handler/listbullets"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/handler/migratebullet"
+	"github.com/alexnesterov/hroniq/internal/service/journal/internal/platform/interceptor"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/platform/server"
 	"google.golang.org/grpc"
 )
@@ -42,6 +43,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	grpcServer := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
 			reqmeta.ServerInterceptor,
+			interceptor.Logging(log),
 		),
 	)
 	server.Register(grpcServer, server.Handlers{
