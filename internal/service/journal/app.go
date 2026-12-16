@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/grpcx/interceptor"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/journal/config"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/adapter/postgres"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/handler/cancelbullet"
@@ -41,8 +41,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 
 	grpcServer := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
-			interceptor.ServerRequestID,
-			interceptor.ServerUserID,
+			reqmeta.ServerInterceptor,
 		),
 	)
 	server.Register(grpcServer, server.Handlers{
