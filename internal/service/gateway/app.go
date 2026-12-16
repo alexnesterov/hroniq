@@ -11,7 +11,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/grpcx/interceptor"
 	"github.com/alexnesterov/hroniq/internal/pkg/httpx"
 	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/config"
@@ -45,8 +44,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 
 	journalClient, err := journalgrpc.NewClient(cfg.Journal,
 		grpc.WithChainUnaryInterceptor(
-			interceptor.ClientRequestID,
-			interceptor.ClientUserID,
+			reqmeta.ClientInterceptor,
 		),
 	)
 	if err != nil {
