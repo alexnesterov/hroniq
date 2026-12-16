@@ -75,7 +75,8 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	router.Handle("/auth/", loggedHandler)
 	router.Handle("/", web.Handler())
 
-	handler := middleware.Recovery(log)(router)
+	handler := httpmw.RequestID(router)
+	handler = middleware.Recovery(log)(handler)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,

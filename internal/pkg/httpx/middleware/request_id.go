@@ -2,24 +2,21 @@ package middleware
 
 import (
 	"net/http"
-	"strings"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/reqid"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/google/uuid"
 )
 
 func RequestID(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimSpace(r.Header.Get(reqid.HeaderRequestID))
+		id := r.Header.Get(reqmeta.RequestIDKey)
 		if parsed, err := uuid.Parse(id); err != nil {
-			id = reqid.New()
+			id = reqmeta.NewID()
 		} else {
 			id = parsed.String()
 		}
 
-		w.Header().Set(reqid.HeaderRequestID, id)
-		ctx := reqid.WithContext(r.Context(), id)
-
-		next.ServeHTTP(w, r.WithContext(ctx))
+		w.Header().Set(reqmeta.RequestIDKey, id)
+		next.ServeHTTP(w, r.WithContext(reqmeta.New(r.Context(), id)))
 	})
 }
