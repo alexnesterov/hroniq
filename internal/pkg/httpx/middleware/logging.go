@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
-	"github.com/alexnesterov/hroniq/internal/pkg/reqid"
 )
 
 func Logging(base *slog.Logger) func(http.Handler) http.Handler {
@@ -16,19 +15,16 @@ func Logging(base *slog.Logger) func(http.Handler) http.Handler {
 			ctx := r.Context()
 
 			log := base
-			if requestID, ok := reqid.FromContext(ctx); ok {
-				log = log.With(slog.String("request_id", requestID))
-			}
-
 			log = log.With(
 				slog.String("method", r.Method),
 				slog.String("path", r.URL.Path),
 			)
 
-			ctx = logger.WithContext(r.Context(), log)
-			next.ServeHTTP(w, r.WithContext(ctx))
+			ctx = logger.WithContext(ctx, log)
 
-			log.Info("http request", slog.Duration("took", time.Since(start)))
+			log.Info("http request started")
+			next.ServeHTTP(w, r.WithContext(ctx))
+			log.Info("http request completed", slog.Duration("took", time.Since(start)))
 		})
 	}
 }
