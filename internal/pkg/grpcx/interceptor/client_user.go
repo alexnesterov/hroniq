@@ -3,7 +3,8 @@ package interceptor
 import (
 	"context"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/userid"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
+	"github.com/google/uuid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
@@ -16,8 +17,8 @@ func ClientUserID(ctx context.Context,
 	invoker grpc.UnaryInvoker,
 	opts ...grpc.CallOption,
 ) error {
-	if userID, ok := userid.FromContext(ctx); ok {
-		ctx = metadata.AppendToOutgoingContext(ctx, userid.HeaderUserID, userID.String())
+	if id := reqmeta.UserID(ctx); id != uuid.Nil {
+		ctx = metadata.AppendToOutgoingContext(ctx, reqmeta.HeaderUserID, id.String())
 	}
 	return invoker(ctx, method, req, reply, cc, opts...)
 }

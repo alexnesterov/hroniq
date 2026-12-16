@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/alexnesterov/hroniq/internal/pkg/grpcx/interceptor"
+	"github.com/alexnesterov/hroniq/internal/pkg/httpx"
 	httpmw "github.com/alexnesterov/hroniq/internal/pkg/httpx/middleware"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/config"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/cancelbullet"
@@ -53,30 +54,28 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	}
 	defer func() { _ = journalClient.Close() }()
 
-	api := http.NewServeMux()
-	listbullets.Setup(api, journalClient)
-	createbullet.Setup(api, journalClient)
-	completebullet.Setup(api, journalClient)
-	cancelbullet.Setup(api, journalClient)
-	migratebullet.Setup(api, journalClient)
-	deletebullet.Setup(api, journalClient)
+	rootMux := http.NewServeMux()
+	rootMux.Handle("/", web.Handler())
+	health.Setup(rootMux)
 
-	apiHandler := middleware.Auth(kratosClient)(api)
+	apiMux := http.NewServeMux()
+	listbullets.Setup(apiMux, journalClient)
+	createbullet.Setup(apiMux, journalClient)
+	completebullet.Setup(apiMux, journalClient)
+	cancelbullet.Setup(apiMux, journalClient)
+	migratebullet.Setup(apiMux, journalClient)
+	deletebullet.Setup(apiMux, journalClient)
 
-	logged := http.NewServeMux()
-	logged.Handle("/api/", apiHandler)
-	logged.Handle("/auth/", http.StripPrefix("/auth", kratosProxy))
+	rootMux.Handle("/api/", httpx.Chain(apiMux,
+		httpmw.Logging(log),
+		middleware.Auth(kratosClient),
+	))
+	rootMux.Handle("/auth/", httpx.Chain(http.StripPrefix("/auth", kratosProxy),
+		httpmw.Logging(log),
+	))
 
-	loggedHandler := httpmw.Logging(log)(logged)
-
-	router := http.NewServeMux()
-	health.Setup(router)
-	router.Handle("/api/", loggedHandler)
-	router.Handle("/auth/", loggedHandler)
-	router.Handle("/", web.Handler())
-
-	handler := httpmw.RequestID(router)
-	handler = middleware.Recovery(log)(handler)
+	handler := middleware.Recovery(log)(rootMux)
+	handler = httpmw.RequestID(handler)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,

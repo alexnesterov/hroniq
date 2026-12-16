@@ -3,7 +3,7 @@ package interceptor
 import (
 	"context"
 
-	"github.com/alexnesterov/hroniq/internal/pkg/reqid"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
@@ -16,15 +16,15 @@ func ServerRequestID(ctx context.Context,
 	var requestID string
 
 	if md, ok := metadata.FromIncomingContext(ctx); ok {
-		if values := md.Get(reqid.HeaderRequestID); len(values) > 0 && values[0] != "" {
+		if values := md.Get(reqmeta.HeaderRequestID); len(values) > 0 && values[0] != "" {
 			requestID = values[0]
 		}
 	}
 
 	if requestID == "" {
-		requestID = reqid.New()
+		requestID = reqmeta.NewID()
 	}
 
-	ctx = reqid.WithContext(ctx, requestID)
+	ctx = reqmeta.New(ctx, requestID)
 	return handler(ctx, req)
 }

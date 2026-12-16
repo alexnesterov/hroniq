@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
-	"github.com/alexnesterov/hroniq/internal/pkg/userid"
+	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/handler/deletebullet"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/platform/testutil"
@@ -20,6 +20,8 @@ func TestHandle_DeleteBullet(t *testing.T) {
 	testutil.TruncateTables(t, "bullets")
 
 	ctx := t.Context()
+	ctx = reqmeta.New(ctx, reqmeta.NewID())
+
 	repo := deletebullet.NewRepository(pool)
 	h := deletebullet.Setup(pool)
 
@@ -28,7 +30,7 @@ func TestHandle_DeleteBullet(t *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, repo.Save(ctx, b))
 
-		ctx = userid.WithContext(ctx, b.UserID)
+		reqmeta.SetUserID(ctx, b.UserID)
 
 		got, gotErr := h.Handle(ctx, &journalv1.DeleteBulletRequest{
 			Id: b.ID.String(),
@@ -48,7 +50,7 @@ func TestHandle_DeleteBullet(t *testing.T) {
 	})
 
 	t.Run("invalid bullet id", func(t *testing.T) {
-		ctx = userid.WithContext(ctx, uuid.New())
+		reqmeta.SetUserID(ctx, uuid.New())
 
 		got, gotErr := h.Handle(ctx, &journalv1.DeleteBulletRequest{
 			Id: "invalid-bullet-id",
@@ -64,7 +66,7 @@ func TestHandle_DeleteBullet(t *testing.T) {
 	})
 
 	t.Run("not found", func(t *testing.T) {
-		ctx = userid.WithContext(ctx, uuid.New())
+		reqmeta.SetUserID(ctx, uuid.New())
 
 		got, gotErr := h.Handle(ctx, &journalv1.DeleteBulletRequest{
 			Id: uuid.New().String(),
