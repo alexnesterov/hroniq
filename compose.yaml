@@ -1,11 +1,33 @@
+x-logging: &prod-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
 services:
+  caddy:
+    image: caddy:2-alpine
+    logging: *pord-logging
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./deployments/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - gateway
+
   gateway:
     build:
       context: .
       target: gateway
     restart: unless-stopped
-    ports:
-      - "${GATEWAY_PORT}:8080"
+    expose:
+      - "${GATEWAY_PORT:-8080}"
     environment:
       - GATEWAY_ENV=${ENVIRONMENT}
       - GATEWAY_JOURNAL=${GATEWAY_JOURNAL}
@@ -55,3 +77,7 @@ services:
     depends_on:
       kratos-migrate:
         condition: service_completed_successfully
+
+volumes:
+  caddy_data:
+  caddy_config:

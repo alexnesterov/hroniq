@@ -1,0 +1,17 @@
+{
+	email {$CADDY_EMAIL}
+}
+
+{$SITE_ADDRESS:localhost} {
+  header {
+    -Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+    Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  }
+
+  encode zstd gzip
+
+  reverse_proxy gateway:8080
+}
