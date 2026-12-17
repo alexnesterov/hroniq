@@ -147,6 +147,18 @@ npm run lint      # oxlint
 (`docker compose up -d --build` / `down`), `task prod-up`/`task prod-down`,
 `task obs-up`/`task obs-down`.
 
+`task backup` снимает `pg_dump` (custom-формат) БД `journal` и `kratos` через
+Postgres из `compose.yaml` в `backups/<YYYY-MM-DD_HHMMSS>/` (каталог в `.gitignore`)
+и проверяет дампы `pg_restore --list`. `task restore` (или
+`task restore TIMESTAMP=<YYYY-MM-DD_HHMMSS>`) пересоздаёт обе БД из последнего
+бэкапа: останавливает запущенные `gateway`/`journal`/`kratos`, делает `dropdb` +
+`createdb`, заливает дампы через `pg_restore --no-owner` и поднимает сервисы обратно.
+После успешного `task backup` каталоги старше `RETENTION_DAYS` дней (по умолчанию
+14; переопределяется `task backup RETENTION_DAYS=30`) удаляются. `task
+install-backup-cron` добавляет в crontab текущего пользователя ежедневный запуск
+`task backup` в 03:30 (`SCHEDULE="0 4 * * *"` для другого расписания), лог пишется в
+`backups/cron.log`; удалить запись — `task uninstall-backup-cron`.
+
 Моки генерируются [mockery](https://vektra.github.io/mockery/) v3 по `.mockery.yml`
 в соседний каталог `mocks/`; сейчас мок есть только у `internal/pkg/transactor`
 (`internal/pkg/transactor/mocks/mock_transactor.go`). После изменения интерфейса

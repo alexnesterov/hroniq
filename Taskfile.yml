@@ -247,6 +247,100 @@ tasks:
       - docker compose -f compose.yaml logs -f
     silent: true
 
+  backup:
+    desc: 'Бэкап БД journal и kratos в backups/<timestamp> (старые старше RETENTION_DAYS, по умолчанию 14, удаляются)'
+    vars:
+      RETENTION_DAYS: '{{.RETENTION_DAYS | default 14}}'
+    cmds:
+      - |
+        set -euo pipefail
+        ts=$(date +%Y-%m-%d_%H%M%S)
+        dir="backups/$ts"
+        mkdir -p "$dir"
+        chmod 700 "$dir"
+        docker compose -f compose.yaml exec -T postgres \
+          sh -c 'pg_dump -U "$POSTGRES_USER" -Fc -d journal' > "$dir/journal.dump"
+        docker compose -f compose.yaml exec -T postgres \
+          sh -c 'pg_dump -U "$POSTGRES_USER" -Fc -d kratos' > "$dir/kratos.dump"
+        docker compose -f compose.yaml exec -T postgres \
+          pg_restore --list < "$dir/journal.dump" > /dev/null
+        docker compose -f compose.yaml exec -T postgres \
+          pg_restore --list < "$dir/kratos.dump" > /dev/null
+        chmod 600 "$dir/journal.dump" "$dir/kratos.dump"
+        find backups -mindepth 1 -maxdepth 1 -type d -name '20*' \
+          -mtime +"{{.RETENTION_DAYS}}" -exec rm -rf {} +
+        echo "✅ Бэкап сохранён: $dir"
+    silent: true
+
+  restore:
+    desc: 'Восстановить БД journal и kratos из backups/<timestamp> (по умолчанию последний)'
+    cmds:
+      - |
+        set -euo pipefail
+        ts="{{.TIMESTAMP | default ""}}"
+        if [ -z "$ts" ]; then
+          ts=$(ls -1d backups/*/ 2>/dev/null | sort | tail -n 1 || true)
+          ts=${ts%/}
+          ts=${ts#backups/}
+        fi
+        dir="backups/$ts"
+        if [ -z "$ts" ] || [ ! -f "$dir/journal.dump" ] || [ ! -f "$dir/kratos.dump" ]; then
+          echo "❌ Бэкап не найден: backups/${ts:-<timestamp>}"
+          exit 1
+        fi
+        echo "⏪ Восстановление из $dir..."
+        services=$(docker compose -f compose.yaml ps --status running --services | grep -E '^(gateway|journal|kratos)$' || true)
+        if [ -n "$services" ]; then
+          docker compose -f compose.yaml stop $services
+        fi
+        for db in journal kratos; do
+          docker compose -f compose.yaml exec -T postgres \
+            sh -c 'dropdb -U "$POSTGRES_USER" --if-exists --force "$1" && createdb -U "$POSTGRES_USER" "$1"' _ "$db"
+          docker compose -f compose.yaml exec -T postgres \
+            sh -c 'pg_restore -U "$POSTGRES_USER" -d "$1" --no-owner' _ "$db" < "$dir/$db.dump"
+          echo "  ✅ $db восстановлена"
+        done
+        if [ -n "$services" ]; then
+          docker compose -f compose.yaml start $services
+        fi
+        echo "✅ Восстановление завершено"
+    silent: true
+
+  install-backup-cron:
+    desc: 'Установить ежедневный cron-бэкап (SCHEDULE, по умолчанию "30 3 * * *")'
+    vars:
+      SCHEDULE: '{{.SCHEDULE | default "30 3 * * *"}}'
+    cmds:
+      - |
+        set -euo pipefail
+        root="{{.ROOT_DIR}}"
+        task_bin=$(command -v task)
+        docker_dir=$(dirname "$(command -v docker)")
+        cron_path="$docker_dir:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        mkdir -p "$root/backups"
+        line="{{.SCHEDULE}} cd '$root' && PATH='$cron_path' '$task_bin' backup >> '$root/backups/cron.log' 2>&1 # hroniq-backup"
+        existing=$(crontab -l 2>/dev/null | grep -v '# hroniq-backup' || true)
+        {
+          if [ -n "$existing" ]; then printf '%s\n' "$existing"; fi
+          printf '%s\n' "$line"
+        } | crontab -
+        echo "✅ Cron установлен: $line"
+    silent: true
+
+  uninstall-backup-cron:
+    desc: Удалить cron-бэкап hroniq
+    cmds:
+      - |
+        set -euo pipefail
+        existing=$(crontab -l 2>/dev/null | grep -v '# hroniq-backup' || true)
+        if [ -n "$existing" ]; then
+          printf '%s\n' "$existing" | crontab -
+        else
+          crontab -r 2>/dev/null || true
+        fi
+        echo "✅ Cron удалён"
+    silent: true
+
   obs-up:
     desc: Запуск observability стека
     dir: '{{.OBSERVABILITY_DIR}}'
