@@ -51,6 +51,30 @@ services:
     environment:
       - JOURNAL_ENV=${ENVIRONMENT}
       - JOURNAL_DSN=${JOURNAL_DSN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18
+    logging: *prod-logging
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    configs:
+      - source: init-journal-db
+        target: /docker-entrypoint-initdb.d/init-journal-db.sql
+      - source: init-kratos-db
+        target: /docker-entrypoint-initdb.d/init-kratos-db.sql
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
 
   kratos-migrate:
     image: oryd/kratos:v26.2.0
@@ -58,6 +82,9 @@ services:
     command: migrate sql -e --yes
     environment:
       DSN: ${KRATOS_DSN}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   kratos:
     image: oryd/kratos:v26.2.0
@@ -88,3 +115,12 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+  postgres_data:
+
+configs:
+  init-journal-db:
+    content: |
+      CREATE DATABASE journal;
+  init-kratos-db:
+    content: |
+      CREATE DATABASE kratos;

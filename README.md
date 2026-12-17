@@ -24,8 +24,8 @@ docker compose up
 ```
 
 `docker compose` сам подхватывает `compose.override.yaml` поверх `compose.yaml`:
-он подключает Postgres из `infra.yaml`, пробрасывает порты `journal` и Kratos на
-хост и запускает Kratos с `--dev` (cookie без Secure по `http://localhost`).
+он пробрасывает порты Postgres, `journal` и Kratos на хост, включает локальное
+логирование и запускает Kratos с `--dev` (cookie без Secure по `http://localhost`).
 
 Приложение доступно на `http://localhost:8080`,
 gRPC `journal` — на `:50052`, публичный API Kratos — на `:4433`, Postgres — на `:5432`.
@@ -63,9 +63,17 @@ go run ./cmd/gateway      # HTTP на :8080
 
 ### Продакшн
 
-Продакшн — это `compose.yaml` без override: только `gateway`, `journal`,
-`kratos-migrate` и `kratos`, без Postgres. Значения переменных подставляются из
-окружения хоста или серверного `.env` (`${VAR}`), DSN указывают на внешний Postgres.
+Продакшн — это `compose.yaml` без override: `caddy`, `gateway`, `journal`, `postgres`,
+`kratos-migrate` и `kratos`. Postgres поднимается в этом же стеке, данные лежат в
+volume `postgres_data`, порт `5432` на хост не пробрасывается. Значения переменных
+подставляются из окружения хоста или серверного `.env` (`${VAR}`).
+
+`POSTGRES_USER` и `POSTGRES_PASSWORD` обязательны и должны совпадать с
+пользователем и паролем в `JOURNAL_DSN` и `KRATOS_DSN` (спецсимволы в пароле нужно
+URL-encode). Пароль и роль применяются только при первом старте на пустом volume —
+их смена в `.env` не меняет уже созданную роль. БД `journal` и `kratos` создаются
+init-скриптами только при первом старте на пустом volume.
+`docker compose -f compose.yaml down -v` удаляет данные.
 
 Kratos в продакшене запускается без `--dev`, поэтому публичный URL приложения
 (`KRATOS_APP_URL`) должен быть на HTTPS — иначе браузер не сохранит Secure-cookie
@@ -103,6 +111,8 @@ SMTP транзакционного провайдера (Resend, Postmark, Unis
 |         | `GATEWAY_HTTP_IDLE_TIMEOUT`  | `15s`                                                                         |
 | journal | `JOURNAL_DSN`                | `postgres://postgres:postgres@localhost:5432/journal`                         |
 |         | `JOURNAL_PORT`               | `50052`                                                                       |
+| postgres | `POSTGRES_USER`             | обязательна (в `.env.example` — `postgres`); должен совпадать с пользователем в DSN |
+|         | `POSTGRES_PASSWORD`          | обязательна (в `.env.example` — `postgres`); должен совпадать с паролем в DSN |
 | kratos  | `KRATOS_DSN`                 | `postgres://postgres:postgres@postgres:5432/kratos?sslmode=disable` (compose) |
 |         | `KRATOS_SECRETS_COOKIE`      | dev-значение из `kratos.yml`, ≥ 16 символов                                   |
 |         | `KRATOS_SECRETS_CIPHER`      | dev-значение из `kratos.yml`, ровно 32 символа                                |
@@ -198,8 +208,8 @@ api/bruno                                    — Bruno-коллекция для
 deployments/kratos                                — конфиг Ory Kratos и схема identity
 docs/api-design.md                           — контракты API, форматы запросов/ответов
 web                                          — React-интерфейс (Vite + TypeScript)
-compose.yaml                                 — продакшн (без Postgres)
-compose.override.yaml, infra.yaml            — локальная надстройка и Postgres для неё
+compose.yaml                                 — продакшн-стек (включая Postgres)
+compose.override.yaml, infra.yaml            — локальная надстройка и Mailpit для неё
 ```
 
 Реализация каждого сервиса лежит в `internal/service/<name>/internal/...`,
