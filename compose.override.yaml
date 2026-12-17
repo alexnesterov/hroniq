@@ -21,15 +21,14 @@ services:
     logging: *local-logging
     ports:
       - '50052:50052'
-    depends_on:
-      postgres:
-        condition: service_healthy
+
+  postgres:
+    logging: *local-logging
+    ports:
+      - "5432:5432"
 
   kratos-migrate:
     logging: *local-logging
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   kratos:
     logging: *local-logging
