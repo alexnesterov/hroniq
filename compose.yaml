@@ -1,13 +1,39 @@
+x-logging: &prod-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
 services:
+  caddy:
+    image: caddy:2-alpine
+    logging: *prod-logging
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CADDY_EMAIL: ${CADDY_EMAIL}
+      SITE_ADDRESS: ${SITE_ADDRESS}
+      GATEWAY_PORT: ${GATEWAY_PORT:-8080}
+    volumes:
+      - ./deployments/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - gateway
+
   gateway:
     build:
       context: .
       target: gateway
+    logging: *prod-logging
     restart: unless-stopped
-    ports:
-      - "${GATEWAY_PORT}:8080"
+    expose:
+      - "${GATEWAY_PORT:-8080}"
     environment:
       - GATEWAY_ENV=${ENVIRONMENT}
+      - GATEWAY_PORT=${GATEWAY_PORT:-8080}
       - GATEWAY_JOURNAL=${GATEWAY_JOURNAL}
       - GATEWAY_KRATOS_PUBLIC_URL=${GATEWAY_KRATOS_PUBLIC_URL}
     depends_on:
@@ -20,6 +46,7 @@ services:
     build:
       context: .
       target: journal
+    logging: *prod-logging
     restart: unless-stopped
     environment:
       - JOURNAL_ENV=${ENVIRONMENT}
@@ -27,12 +54,14 @@ services:
 
   kratos-migrate:
     image: oryd/kratos:v26.2.0
+    logging: *prod-logging
     command: migrate sql -e --yes
     environment:
       DSN: ${KRATOS_DSN}
 
   kratos:
     image: oryd/kratos:v26.2.0
+    logging: *prod-logging
     restart: unless-stopped
     command: serve -c /etc/config/kratos/kratos.yml --watch-courier
     environment:
@@ -55,3 +84,7 @@ services:
     depends_on:
       kratos-migrate:
         condition: service_completed_successfully
+
+volumes:
+  caddy_data:
+  caddy_config:

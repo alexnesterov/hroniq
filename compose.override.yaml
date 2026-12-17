@@ -1,8 +1,24 @@
 include:
   - path: ./infra.yaml
 
+x-logging: &local-logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "2"
+
 services:
+  caddy:
+    profiles:
+      - disabled
+
+  gateway:
+    logging: *local-logging
+    ports:
+      - "${GATEWAY_PORT:-8080}:${GATEWAY_PORT:-8080}"
+
   journal:
+    logging: *local-logging
     ports:
       - '50052:50052'
     depends_on:
@@ -10,11 +26,13 @@ services:
         condition: service_healthy
 
   kratos-migrate:
+    logging: *local-logging
     depends_on:
       postgres:
         condition: service_healthy
 
   kratos:
+    logging: *local-logging
     command: serve -c /etc/config/kratos/kratos.yml --dev --watch-courier
     ports:
       - '4433:4433'
