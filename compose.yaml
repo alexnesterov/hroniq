@@ -7,13 +7,15 @@ x-logging: &prod-logging
 services:
   caddy:
     image: caddy:2-alpine
-    logging: *pord-logging
+    logging: *prod-logging
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     environment:
+      CADDY_EMAIL: ${CADDY_EMAIL}
       SITE_ADDRESS: ${SITE_ADDRESS}
+      GATEWAY_PORT: ${GATEWAY_PORT:-8080}
     volumes:
       - ./deployments/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -25,11 +27,13 @@ services:
     build:
       context: .
       target: gateway
+    logging: *prod-logging
     restart: unless-stopped
     expose:
       - "${GATEWAY_PORT:-8080}"
     environment:
       - GATEWAY_ENV=${ENVIRONMENT}
+      - GATEWAY_PORT=${GATEWAY_PORT:-8080}
       - GATEWAY_JOURNAL=${GATEWAY_JOURNAL}
       - GATEWAY_KRATOS_PUBLIC_URL=${GATEWAY_KRATOS_PUBLIC_URL}
     depends_on:
@@ -42,6 +46,7 @@ services:
     build:
       context: .
       target: journal
+    logging: *prod-logging
     restart: unless-stopped
     environment:
       - JOURNAL_ENV=${ENVIRONMENT}
@@ -49,12 +54,14 @@ services:
 
   kratos-migrate:
     image: oryd/kratos:v26.2.0
+    logging: *prod-logging
     command: migrate sql -e --yes
     environment:
       DSN: ${KRATOS_DSN}
 
   kratos:
     image: oryd/kratos:v26.2.0
+    logging: *prod-logging
     restart: unless-stopped
     command: serve -c /etc/config/kratos/kratos.yml --watch-courier
     environment:
