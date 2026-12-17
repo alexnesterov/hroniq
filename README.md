@@ -103,21 +103,23 @@ SMTP транзакционного провайдера (Resend, Postmark, Unis
 
 | Сервис  | Переменная                   | Дефолт                                                                        |
 | ------- | ---------------------------- | ----------------------------------------------------------------------------- |
-| gateway | `GATEWAY_PORT`               | `8080`                                                                        |
+| gateway | `GATEWAY_ENV`                | `local` (в compose — `${ENVIRONMENT}`)                                        |
+|         | `GATEWAY_PORT`               | `8080`                                                                        |
 |         | `GATEWAY_JOURNAL`            | `localhost:50052`                                                             |
 |         | `GATEWAY_KRATOS_PUBLIC_URL`  | `http://localhost:4433`                                                       |
 |         | `GATEWAY_HTTP_READ_TIMEOUT`  | `5s`                                                                          |
 |         | `GATEWAY_HTTP_WRITE_TIMEOUT` | `10s`                                                                         |
 |         | `GATEWAY_HTTP_IDLE_TIMEOUT`  | `15s`                                                                         |
-| journal | `JOURNAL_DSN`                | `postgres://postgres:postgres@localhost:5432/journal`                         |
+| journal | `JOURNAL_ENV`                | `local` (в compose — `${ENVIRONMENT}`)                                        |
+|         | `JOURNAL_DSN`                | `postgres://postgres:postgres@localhost:5432/journal?sslmode=disable`         |
 |         | `JOURNAL_PORT`               | `50052`                                                                       |
 | postgres | `POSTGRES_USER`             | обязательна (в `.env.example` — `postgres`); должен совпадать с пользователем в DSN |
 |         | `POSTGRES_PASSWORD`          | обязательна (в `.env.example` — `postgres`); должен совпадать с паролем в DSN |
-| kratos  | `KRATOS_DSN`                 | `postgres://postgres:postgres@postgres:5432/kratos?sslmode=disable` (compose) |
-|         | `KRATOS_SECRETS_COOKIE`      | dev-значение из `kratos.yml`, ≥ 16 символов                                   |
-|         | `KRATOS_SECRETS_CIPHER`      | dev-значение из `kratos.yml`, ровно 32 символа                                |
-|         | `KRATOS_APP_URL`             | `http://localhost:8080`                                                       |
-|         | `KRATOS_SMTP_URI`            | `smtp://mailpit:1025/?disable_starttls=true` (compose); в проде обязателен    |
+| kratos  | `KRATOS_DSN`                 | обязательна в compose (в `.env.example` — `postgres://postgres:postgres@postgres:5432/kratos?sslmode=disable`) |
+|         | `KRATOS_SECRETS_COOKIE`      | обязательна в compose (в `.env.example` — dev-значение, ≥ 16 символов)        |
+|         | `KRATOS_SECRETS_CIPHER`      | обязательна в compose (в `.env.example` — dev-значение, ровно 32 символа)     |
+|         | `KRATOS_APP_URL`             | `http://localhost:8080` (в `.env.example`)                                    |
+|         | `KRATOS_SMTP_URI`            | обязательна в compose (в `.env.example` — `smtp://mailpit:1025/?disable_starttls=true`); в проде — SMTP-провайдер |
 |         | `KRATOS_SMTP_FROM_ADDRESS`   | `noreply@hroniq.local`                                                        |
 |         | `KRATOS_SMTP_FROM_NAME`      | `Hroniq`                                                                      |
 
@@ -125,7 +127,7 @@ SMTP транзакционного провайдера (Resend, Postmark, Unis
 
 ```sh
 go build -v ./...                      # сборка
-go test -v ./...                       # тесты
+go test -v ./...                       # тесты (deletebullet handler test поднимает Postgres через testcontainers — нужен Docker)
 go test -race -v ./...                 # тесты с race detector (гоняются в CI)
 go test -run TestName ./internal/...   # один тест
 golangci-lint run                      # линтер (в CI не запускается)
@@ -140,29 +142,33 @@ npm run lint      # oxlint
 ```
 
 Те же операции обёрнуты в [Taskfile](https://taskfile.dev/) (`Taskfile.yml`, список —
-`task --list`): `task build`, `task test`, `task test-cov` (сквозное покрытие),
-`task test-tdd DIR=./internal/...`, `task mock`, `task buf`, `task web`,
-`task up`/`task down` (`docker compose up -d --build` / `down`).
+`task --list`): `task build`, `task test`, `task test-fast`, `task test-cov` (сквозное
+покрытие), `task mock`, `task buf`, `task web`, `task web-lint`, `task up`/`task down`
+(`docker compose up -d --build` / `down`), `task prod-up`/`task prod-down`,
+`task obs-up`/`task obs-down`.
 
 Моки генерируются [mockery](https://vektra.github.io/mockery/) v3 по `.mockery.yml`
-(`internal/pkg/...`, `usecase` и `controller/grpcapi` в `journal`, `httpapi` в `gateway`;
-моки лежат в соседнем `mocks/`): после изменения интерфейса перегенерировать
-командой `task mock` (ставит mockery нужной версии в `bin/` и запускает его). Устаревшие `mock_*.go` после переименования интерфейса
-mockery не удаляет — их нужно удалить вручную.
+в соседний каталог `mocks/`; сейчас мок есть только у `internal/pkg/transactor`
+(`internal/pkg/transactor/mocks/mock_transactor.go`). После изменения интерфейса
+перегенерировать командой `task mock` (ставит mockery нужной версии в `bin/` и запускает
+его). Устаревшие `mock_*.go` после переименования интерфейса mockery не удаляет — их нужно
+удалить вручную. В `.mockery.yml` остались пути к несуществующим пакетам
+`internal/service/journal/internal/usecase` и `.../port`.
 
 gRPC-контракт `api/proto/journal/v1/journal.proto` описан через [buf](https://buf.build/);
 после правки `.proto` — `task buf` (ставит buf и плагины `protoc-gen-go`/`protoc-gen-go-grpc`
 в `bin/` и запускает `buf generate`; сгенерированный код в `api/gen/`
 коммитится, в CI `buf` не запускается).
 
-Юнит-тестами покрыты usecase и gRPC-хендлеры `journal`, а в `gateway` — middleware
-проверки сессии и клиент Kratos (на `httptest`). Postgres-репозитории, загрузка
-конфигурации, gRPC-клиенты и SPA-fallback проверяются вручную через `docker compose` +
-`curl`/`grpcurl`. REST-хендлеры `gateway` пока без тестов.
+Тестами покрыты доменная модель `journal` (`domain`), gRPC-хендлер `deletebullet`
+(поднимает Postgres в testcontainers — нужен Docker), health-хендлер `gateway`,
+middleware проверки сессии и клиент Kratos (на `httptest`). Остальные хендлеры `journal` и
+`gateway`, загрузка конфигурации, gRPC-клиенты и SPA-fallback проверяются вручную через
+`docker compose` + `curl`/`grpcurl`.
 
 Для ручных запросов есть [Bruno](https://www.usebruno.com/)-коллекция в
 `api/bruno/`: `auth/` — регистрация и вход через Kratos (сохраняют токен сессии в
-`sessionToken`), `bullets/` — REST через `gateway` с заголовком `X-Session-Token`,
+`sessionToken`), `gateway/` — REST через `gateway` с заголовком `X-Session-Token`,
 `journal/` — gRPC напрямую к `journal`; окружения `Local` и `Docker` (учётные
 данные — переменные `email`/`password`).
 
@@ -170,8 +176,9 @@ gRPC-контракт `api/proto/journal/v1/journal.proto` описан чере
 
 Формат ответа единый: `{"data": ...}` при успехе, `{"data": null, "error":
 {"code", "message"}}` при ошибке. Тела запросов и ответов — protojson-сообщения
-`journal` как есть (camelCase, enum'ы вида `SIGNIFIER_OPEN`); ошибки `journal`
-пока не маппятся в HTTP-коды и возвращаются как 500. Подробные контракты — в
+`journal` как есть (camelCase, enum'ы вида `SIGNIFIER_OPEN`). Ошибки `journal`
+маппятся в HTTP-статусы пока только в `DELETE /api/bullets/{id}`; остальные `/api/*`
+хендлеры на любую ошибку `journal` отвечают `500`. Подробные контракты — в
 [`docs/api-design.md`](docs/api-design.md).
 
 Все `/api/*` требуют сессию Kratos — cookie браузера или заголовок
@@ -186,26 +193,32 @@ GET    /api/bullets
 POST   /api/bullets/{id}/complete
 POST   /api/bullets/{id}/migrate
 POST   /api/bullets/{id}/cancel
+DELETE /api/bullets/{id}
 ```
+
+Удаление — soft-delete (`deletedAt`). `RestoreBullet` объявлен в proto и вызывается
+фронтендом для Undo, но на бэкенде пока не реализован.
 
 ## Структура
 
 ```text
 cmd/gateway                                  — точка входа gateway
 cmd/journal                                  — точка входа journal
-internal/pkg                                 — общий код: transactor (pgx-транзакции), protoenum
+internal/pkg                                 — общий код: logger, reqmeta (request/user ID), transactor (pgx-транзакции), httpx (middleware), protoenum
 internal/service/gateway                     — фасад gateway: Run(ctx, logger)
 internal/service/gateway/config              — конфигурация gateway
 internal/service/gateway/pkg/respond         — конверт ответа {"data", "error"}
-internal/service/gateway/internal            — HTTP-хендлеры, middleware, адаптер Kratos
+internal/service/gateway/internal            — HTTP-хендлеры, middleware, клиент и прокси Kratos
 internal/service/journal                     — фасад journal: Run(ctx, logger)
 internal/service/journal/config              — конфигурация journal
 internal/service/journal/pkg/journalgrpc     — gRPC-клиент journal (используется gateway)
-internal/service/journal/internal            — gRPC-хендлеры, домен bullets, репозиторий
+internal/service/journal/internal            — gRPC-хендлеры, домен bullets, postgres-репозитории
 internal/service/journal/migrations          — SQL-миграции journal
 api/proto, api/gen                           — gRPC-контракт journal и сгенерированный код
 api/bruno                                    — Bruno-коллекция для ручных запросов
-deployments/kratos                                — конфиг Ory Kratos и схема identity
+deployments/kratos                           — конфиг Ory Kratos и схема identity
+deployments/caddy                            — Caddyfile прод-прокси
+deployments/observability                    — Loki, Alloy, Grafana (отдельный compose)
 docs/api-design.md                           — контракты API, форматы запросов/ответов
 web                                          — React-интерфейс (Vite + TypeScript)
 compose.yaml                                 — продакшн-стек (включая Postgres)

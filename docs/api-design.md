@@ -5,6 +5,10 @@
 > раздел «Аутентификация»), операции с bullet'ами проксирует gRPC-вызовами к `journal`. Тела ответов — это gRPC-ответы `journal`,
 > сериализованные `protojson` (`api/proto/journal/v1/journal.proto`), поэтому поля в
 > camelCase, а значения enum'ов — полные имена из proto (`KIND_TASK`, `SIGNIFIER_OPEN`).
+>
+> **Обработка ошибок сейчас:** gRPC-статусы `journal` в HTTP-статусы маппит только
+> `DELETE /api/bullets/{id}` (`server.GRPCCodeToHTTPStatus`). Остальные `/api/*`-хендлеры
+> на любую ошибку `journal` (включая доменную валидацию и `NotFound`) отвечают `500`.
 
 ## 1. Сущности
 
@@ -16,20 +20,30 @@
 | userId        | UUID      | владелец — ID identity в Ory Kratos                               |
 | kind          | string    | `KIND_TASK` \| `KIND_EVENT` \| `KIND_NOTE`, обязательное |
 | signifier     | string    | `SIGNIFIER_OPEN` \| `SIGNIFIER_COMPLETED` \| `SIGNIFIER_CANCELLED` |
-| content       | string    | обязательное, ≤200 символов                                       |
+| content       | string    | обязательное, ≤200 рун                                            |
+| scheduledDate | string    | дата дня записи `YYYY-MM-DD`; по ней фронтенд группирует список   |
+| scheduledAt   | timestamp | время внутри дня (RFC 3339, UTC); порядок сортировки в дне; при создании и переносе равно моменту операции |
 | createdAt     | timestamp | RFC 3339, UTC                                                     |
 | updatedAt     | timestamp | RFC 3339, UTC                                                     |
+| deletedAt     | timestamp \| null | заполняется при soft-delete; в `GET /api/bullets` у активных записей приходит `null` |
 
 По аналогии с нотацией Bullet Journal: `kind` описывает разновидность
 записи (задача, событие, заметка), `signifier` — её состояние (открыта,
-выполнена, отменена). Реализованы пока переходы
+выполнена, отменена). Реализованы переходы
 `open` → `completed` и `open` → `cancelled` (см. `POST
-/api/bullets/{id}/complete` и `POST /api/bullets/{id}/cancel`).
-Перенос (`POST /api/bullets/{id}/migrate`) статус не меняет: открытая
-задача переезжает в текущий день. Ниже в тексте
-значения сокращены (`open`, `task`), в JSON они всегда полные.
+/api/bullets/{id}/complete` и `POST /api/bullets/{id}/cancel`); повторный
+вызов для уже `completed`/`cancelled` записи идемпотентен. Перенос
+(`POST /api/bullets/{id}/migrate`) статус не меняет: открытая запись
+переезжает в текущий день (меняются `scheduledDate`, `scheduledAt`
+и `updatedAt`, `createdAt` сохраняется). Удаление — soft-delete:
+выставляется `deletedAt`, запись пропадает из `GET /api/bullets` и больше
+не находится операциями. Ниже в тексте значения сокращены (`open`, `task`),
+в JSON они всегда полные.
 
-**Операции:** Create, List, Complete, Migrate, Cancel.
+**Операции:** Create, List, Complete, Migrate, Cancel, Delete.
+`RestoreBullet` объявлен в proto и вызывается фронтендом для Undo после
+удаления (`POST /api/bullets/{id}/restore`), но на бэкенде пока не
+реализован.
 
 ### Collection
 
@@ -79,32 +93,42 @@
   "data": null,
   "error": {
     "code": 400,
-    "message": "bullet content is required"
+    "message": "invalid request body"
   }
 }
 ```
 
 `error.code` — числовой HTTP-статус (дублирует статус-код ответа),
-отдельного строкового кода ошибки нет.
+отдельного строкового кода ошибки нет. `message` — текст ошибки: для
+gateway-ошибок это `http.StatusText` или своё сообщение (`invalid request body`),
+для маппленных ошибок `journal` — сообщение gRPC-статуса (кроме 5xx, где
+подставляется `http.StatusText`).
 
 | Код | Когда                                                 |
 | --- | ----------------------------------------------------- |
-| 200 | успешный GET/PUT/POST без создания ресурса            |
+| 200 | успешный GET/POST/DELETE                              |
 | 201 | ресурс создан                                         |
-| 204 | успешное удаление, тело пустое                        |
-| 400 | некорректный запрос (невалидный JSON)                 |
-| 401 | нет действующей сессии Kratos (`"unauthorized"`)      |
-| 404 | ресурс не найден                                      |
-| 500 | внутренняя ошибка                                     |
+| 400 | некорректный запрос (невалидный JSON, невалидный `id` в пути) |
+| 401 | нет действующей сессии Kratos (`"Unauthorized"`)      |
+| 404 | ресурс не найден (сейчас маппится только в `DELETE /api/bullets/{id}`) |
+| 500 | внутренняя ошибка, недоступный Kratos или немаппленная ошибка `journal` |
 
-> **Пока не реализовано:** `gateway` ещё не маппит gRPC-статусы `journal` в HTTP. Сейчас
-> любая ошибка `journal` (в том числе доменная: невалидный переход, bullet не найден)
-> возвращается как `500` с `"message": "Internal Server Error"`. Если недоступен Kratos,
-> middleware аутентификации отвечает `500` с `"message": "internal server error"` (в нижнем
-> регистре).
-> Коды `400`/`404` и сообщения в примерах ниже — целевое поведение. Уже сейчас работают `400`
-> на невалидный `id` в пути (`"Bad Request"`) и на тело запроса, которое не разбирается
-> `protojson` (`"invalid request body"`).
+### Обработка ошибок сейчас
+
+- **Gateway без вызова `journal`:** `POST /api/bullets` на тело, которое не
+  разбирается `protojson` (включая неизвестное имя enum'а, например `"task"`),
+  отвечает `400` с `"message": "invalid request body"`; `POST
+  /api/bullets/{id}/{complete,migrate,cancel}` на невалидный `id` в пути —
+  `400` с `"message": "Bad Request"`; middleware аутентификации при
+  отсутствии/неактивности сессии отвечает `401` `"Unauthorized"`, а при
+  недоступном Kratos — `500` `"Internal Server Error"`.
+- **Ошибки `journal`:** только `DELETE /api/bullets/{id}` маппит gRPC-коды
+  через `server.GRPCCodeToHTTPStatus` (`InvalidArgument` → `400`, `NotFound`
+  → `404` — с сообщением из `journal`; `Internal` → `500` `"Internal Server Error"`).
+  Остальные `/api/*`-хендлеры возвращают `500` `"Internal Server Error"` на
+  любую ошибку `journal`, в том числе доменную валидацию и `NotFound`.
+  Поэтому в разделах ниже ошибки `journal` указаны с gRPC-статусом и
+  сообщением; по HTTP сейчас они приходят как `500`, кроме `DELETE`.
 
 ---
 
@@ -130,12 +154,12 @@
   "data": null,
   "error": {
     "code": 401,
-    "message": "unauthorized"
+    "message": "Unauthorized"
   }
 }
 ```
 
-SPA на `401` от `/api` сбрасывает сессию и уводит на `/login`.
+SPA на `401` от `/api` сбрасывает сессию (`ApiError` с кодом `401`) и уводит на `/login`.
 
 ---
 
@@ -156,12 +180,15 @@ Kratos и `journal` не проверяется, сессия на этом пу
 - **Актор**: пользователь
 - **Предусловие**: нет (bullet создаётся с нуля)
 - **Основной поток**: `content` и `kind` не пустые → создаётся bullet
-  со `signifier = open`
-- **Ошибка**: тело не разбирается как `CreateBulletRequest` (в том числе
-  неизвестное значение `kind`, например `"task"`) → `400`
-  (`"invalid request body"`); `content` пустой или длиннее 200 символов,
-  либо `kind` не указан → `400` (`"bullet content is required"`,
-  `"bullet content is too long"`, `"bullet kind must be task, event or note"`)
+  со `signifier = open`, `scheduledDate`/`scheduledAt` равны моменту создания
+- **Ошибка**:
+  - тело не разбирается как `CreateBulletRequest` (невалидный JSON или
+    неизвестное значение `kind`, например `"task"`) → `400`
+    (`"invalid request body"`);
+  - ошибки `journal` (по HTTP сейчас `500 "Internal Server Error"`):
+    `kind` не указан/`KIND_UNSPECIFIED` → `InvalidArgument` (`"invalid kind"`);
+    `content` пустой → `InvalidArgument` (`"bullet content is required"`);
+    `content` длиннее 200 рун → `InvalidArgument` (`"bullet content is too long"`)
 
 ```json
 // request
@@ -176,10 +203,12 @@ Kratos и `journal` не проверяется, сессия на этом пу
 {
   "data": {
     "id": "uuid",
+    "userId": "uuid",
     "kind": "KIND_TASK",
     "signifier": "SIGNIFIER_OPEN",
     "content": "Оплатить хостинг",
-    "userId": "uuid",
+    "scheduledDate": "2026-09-07",
+    "scheduledAt": "2026-09-07T08:20:51.871177Z",
     "createdAt": "2026-09-07T08:20:51.871177Z",
     "updatedAt": "2026-09-07T08:20:51.871177Z"
   }
@@ -192,7 +221,7 @@ Kratos и `journal` не проверяется, сессия на этом пу
   "data": null,
   "error": {
     "code": 400,
-    "message": "bullet content is required"
+    "message": "invalid request body"
   }
 }
 ```
@@ -204,22 +233,35 @@ Kratos и `journal` не проверяется, сессия на этом пу
 
 - **Актор**: пользователь
 - **Предусловие**: нет
-- **Основной поток**: возвращается плоский список всех bullets
-  пользователя
+- **Основной поток**: возвращается плоский список всех неудалённых
+  bullets пользователя (`deletedAt IS NULL`)
 - **Альтернативный поток**: у пользователя ещё нет ни одного bullet →
   возвращается пустой список
 
 Группировки по дням в ответе нет: её делает фронтенд
-(`web/src/pages/journal/api/bulletsApi.ts`, по локальной дате `createdAt`).
+(`web/src/pages/journal/api/bulletsApi.ts`) — по `scheduledDate` (дни по
+убыванию), внутри дня — по `scheduledAt` по возрастанию.
 
-Если список пуст, `protojson` опускает пустое repeated-поле, и
-ответ приходит как `{}`, без ключа `data`.
+Если список пуст, ответ приходит как `{"data": []}`. Хендлер списка
+маршалит ответ с `EmitUnpopulated: true`, поэтому у активных записей в
+ответе есть `"deletedAt": null`.
 
 ```json
 // response 200
 {
   "data": [
-    /* Bullet[] */
+    {
+      "id": "uuid",
+      "userId": "uuid",
+      "kind": "KIND_TASK",
+      "signifier": "SIGNIFIER_OPEN",
+      "content": "Оплатить хостинг",
+      "scheduledDate": "2026-09-07",
+      "scheduledAt": "2026-09-07T08:20:51.871177Z",
+      "createdAt": "2026-09-07T08:20:51.871177Z",
+      "updatedAt": "2026-09-07T08:20:51.871177Z",
+      "deletedAt": null
+    }
   ]
 }
 ```
@@ -233,36 +275,31 @@ Kratos и `journal` не проверяется, сессия на этом пу
 - **Предусловие**: bullet с данным `id` существует, имеет `kind = task`
   и `signifier = open`
 - **Основной поток**: bullet переводится в `signifier = completed`
-- **Ошибка**: bullet с данным `id` не найден → `404`; bullet уже
-  `completed` → `400` (`"bullet already completed"`); bullet в другом
-  закрытом состоянии → `400` (`"bullet is not open"`); bullet не задача →
-  `400` (`"bullet is not a task"`)
+- **Ошибка**:
+  - `{id}` в пути не UUID → `400` (`"Bad Request"`, gateway);
+  - ошибки `journal` (по HTTP сейчас `500 "Internal Server Error"`):
+    bullet не найден → `NotFound`; bullet в статусе `cancelled` →
+    `InvalidArgument` (`"bullet is not open"`); bullet не задача
+    (`event`/`note`) → `InvalidArgument` (`"bullet is not a task"`).
+    Уже `completed` — не ошибка (см. ниже)
 
-Тело запроса отсутствует. Запись не удаляется, меняется только
-`signifier`. Операция не идемпотентна: повторный вызов возвращает `400`.
+Тело запроса отсутствует. Запись не удаляется, меняются `signifier`
+и `updatedAt`. Операция идемпотентна: повторный вызов для уже
+`completed` задачи возвращает `200` с текущим bullet без изменений.
 
 ```json
 // response 200
 {
   "data": {
     "id": "uuid",
+    "userId": "uuid",
     "kind": "KIND_TASK",
     "signifier": "SIGNIFIER_COMPLETED",
     "content": "Оплатить хостинг",
-    "userId": "uuid",
+    "scheduledDate": "2026-09-07",
+    "scheduledAt": "2026-09-07T08:20:51.871177Z",
     "createdAt": "2026-09-07T08:20:51.871177Z",
     "updatedAt": "2026-09-07T08:23:20.751189209Z"
-  }
-}
-```
-
-```json
-// response 404
-{
-  "data": null,
-  "error": {
-    "code": 404,
-    "message": "bullet not found"
   }
 }
 ```
@@ -274,53 +311,38 @@ Kratos и `journal` не проверяется, сессия на этом пу
 неё ничего не остаётся.
 
 - **Актор**: пользователь
-- **Предусловие**: bullet существует, имеет `kind = task`,
-  `signifier = open` и создан не сегодня
+- **Предусловие**: bullet существует, имеет `signifier = open`
+  (подходит любой `kind`: `task`, `event`, `note`) и создан не сегодня
+  (сравнение по локальной дате)
 - **Основной поток**: тот же bullet (тот же `id`, `content`,
-  `signifier = open`) получает `createdAt` и `updatedAt`, равные
-  моменту переноса, и попадает в текущий день
-- **Ошибка**: bullet не найден → `404`; bullet не является открытой
-  задачей (`kind != task` или `signifier != open`) → `400`
-  (`"bullet is not an open task"`); bullet создан сегодня → `400`
-  (`"bullet was created today"`)
+  `signifier = open`) получает `scheduledDate` и `scheduledAt`, равные
+  моменту переноса, и `updatedAt`, равный моменту переноса; `createdAt`
+  не меняется, и запись попадает в текущий день
+- **Ошибка**:
+  - `{id}` в пути не UUID → `400` (`"Bad Request"`, gateway);
+  - ошибки `journal` (по HTTP сейчас `500 "Internal Server Error"`):
+    bullet не найден → `NotFound`; bullet не открыт → `InvalidArgument`
+    (`"bullet is not open"`); bullet создан сегодня → `InvalidArgument`
+    (`"bullet was created today"`)
 
 Тело запроса отсутствует. Перенос всегда выполняется на текущий день.
-Новая запись не создаётся, поэтому исходная дата задачи теряется. В
-ответе возвращается перенесённый bullet.
+Новая запись не создаётся: меняются `scheduledDate`, `scheduledAt` и
+`updatedAt`, а `createdAt` сохраняется. В ответе возвращается
+перенесённый bullet.
 
 ```json
 // response 200
 {
   "data": {
     "id": "uuid",
+    "userId": "uuid",
     "kind": "KIND_TASK",
     "signifier": "SIGNIFIER_OPEN",
     "content": "Оплатить хостинг",
-    "userId": "uuid",
-    "createdAt": "2026-09-08T09:00:00.000000Z",
-    "updatedAt": "2026-09-08T09:00:00.000000Z"
-  }
-}
-```
-
-```json
-// response 400 — bullet не открытая задача
-{
-  "data": null,
-  "error": {
-    "code": 400,
-    "message": "bullet is not an open task"
-  }
-}
-```
-
-```json
-// response 400 — bullet создан сегодня
-{
-  "data": null,
-  "error": {
-    "code": 400,
-    "message": "bullet was created today"
+    "scheduledDate": "2026-09-08",
+    "scheduledAt": "2026-09-08T09:00:00Z",
+    "createdAt": "2026-09-07T08:20:51.871177Z",
+    "updatedAt": "2026-09-08T09:00:00Z"
   }
 }
 ```
@@ -334,46 +356,68 @@ Kratos и `journal` не проверяется, сессия на этом пу
 - **Предусловие**: bullet с данным `id` существует, имеет
   `signifier = open` (любой `kind`, не только `task`)
 - **Основной поток**: bullet переводится в `signifier = cancelled`
-- **Ошибка**: bullet с данным `id` не найден → `404`; bullet уже
-  `cancelled` → `400` (`"bullet already cancelled"`); bullet в другом
-  закрытом состоянии → `400` (`"bullet is not open"`)
+- **Ошибка**:
+  - `{id}` в пути не UUID → `400` (`"Bad Request"`, gateway);
+  - ошибки `journal` (по HTTP сейчас `500 "Internal Server Error"`):
+    bullet не найден → `NotFound`; bullet в другом закрытом состоянии
+    (например, `completed`) → `InvalidArgument` (`"bullet is not open"`).
+    Уже `cancelled` — не ошибка (см. ниже)
 
-Тело запроса отсутствует. Операция не идемпотентна: повторный вызов
-возвращает `400`.
+Тело запроса отсутствует. Запись не удаляется, меняются `signifier`
+и `updatedAt`. Операция идемпотентна: повторный вызов для уже
+`cancelled` записи возвращает `200` с текущим bullet без изменений.
 
 ```json
 // response 200
 {
   "data": {
     "id": "bac1e168-356d-41f5-ab1b-c5c1046a6158",
+    "userId": "2f168d69-2bd3-4691-ad7f-72addb4270e0",
     "kind": "KIND_TASK",
     "signifier": "SIGNIFIER_CANCELLED",
     "content": "Оплатить хостинг",
-    "userId": "2f168d69-2bd3-4691-ad7f-72addb4270e0",
+    "scheduledDate": "2026-09-07",
+    "scheduledAt": "2026-09-07T08:20:51.871177Z",
     "createdAt": "2026-09-07T08:20:51.871177Z",
     "updatedAt": "2026-09-07T08:23:20.751189209Z"
   }
 }
 ```
 
-```json
-// response 404
-{
-  "data": null,
-  "error": {
-    "code": 404,
-    "message": "bullet not found"
-  }
-}
-```
+#### DELETE /api/bullets/{id}
+
+**Юзкейс**: пользователь удаляет запись, которую не хочет видеть
+в журнале.
+
+- **Актор**: пользователь
+- **Предусловие**: bullet с данным `id` существует и не удалён
+- **Основной поток**: soft-delete — выставляются `deletedAt` и `updatedAt`,
+  в ответе возвращается удалённый bullet с `deletedAt`
+- **Ошибка** (этот эндпоинт маппит gRPC-статусы `journal` в HTTP):
+  - `id` не UUID → `400` (`"invalid bullet id"`);
+  - bullet не найден (в том числе уже удалён) → `404` (`"bullet not found"`);
+  - внутренняя ошибка → `500` (`"Internal Server Error"`)
+
+Тело запроса отсутствует. Запись остаётся в БД, но `Get`/`List` и все
+операции её больше не видят (`WHERE deleted_at IS NULL`). Повторное
+удаление возвращает `404`. Восстановления через API пока нет:
+`RestoreBullet` есть в proto и вызывается фронтендом (`POST
+/api/bullets/{id}/restore` в Undo-тосте), но на бэкенде не реализован.
 
 ```json
-// response 400
+// response 200
 {
-  "data": null,
-  "error": {
-    "code": 400,
-    "message": "bullet is not open"
+  "data": {
+    "id": "bac1e168-356d-41f5-ab1b-c5c1046a6158",
+    "userId": "2f168d69-2bd3-4691-ad7f-72addb4270e0",
+    "kind": "KIND_TASK",
+    "signifier": "SIGNIFIER_OPEN",
+    "content": "Оплатить хостинг",
+    "scheduledDate": "2026-09-07",
+    "scheduledAt": "2026-09-07T08:20:51.871177Z",
+    "createdAt": "2026-09-07T08:20:51.871177Z",
+    "updatedAt": "2026-09-08T09:00:00Z",
+    "deletedAt": "2026-09-08T09:00:00Z"
   }
 }
 ```
