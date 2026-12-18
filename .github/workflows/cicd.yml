@@ -50,6 +50,10 @@ jobs:
     needs: [test, test-race]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags')
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [gateway, journal]
     steps:
       - uses: actions/checkout@v6
 
@@ -66,12 +70,13 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKER_USERNAME }}/${{ github.event.repository.name }}
+          images: ${{ secrets.DOCKER_USERNAME }}/hroniq-${{ matrix.target }}
 
       - name: Build and push
         uses: docker/build-push-action@v5
         with:
           context: .
+          target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
