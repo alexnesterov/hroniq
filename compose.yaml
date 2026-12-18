@@ -24,9 +24,7 @@ services:
       - gateway
 
   gateway:
-    build:
-      context: .
-      target: gateway
+    image: alexnesterov/hroniq-gateway:latest
     logging: *prod-logging
     restart: unless-stopped
     expose:
@@ -43,9 +41,7 @@ services:
         condition: service_started
 
   journal:
-    build:
-      context: .
-      target: journal
+    image: alexnesterov/hroniq-journal:latest
     logging: *prod-logging
     restart: unless-stopped
     environment:

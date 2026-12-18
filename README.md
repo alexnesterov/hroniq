@@ -63,7 +63,12 @@ Kratos любой запрос к `/api/*` отвечает 500 (сессию п
 ### Продакшн
 
 Продакшн — `compose.yaml` без override: `caddy`, `gateway`, `journal`, `postgres`,
-`kratos-migrate` и `kratos`. Postgres входит в этот же стек и хранит данные в
+`kratos-migrate` и `kratos`. `gateway` и `journal` берутся готовыми образами из
+Docker Hub — `alexnesterov/hroniq-gateway:latest` и `alexnesterov/hroniq-journal:latest`
+(их публикует CI при push git-тега, см. `.github/workflows/cicd.yml`); локальная
+надстройка `compose.override.yaml` при этом собирает их из `Dockerfile`. `task prod-up`
+забирает свежие `gateway`/`journal` через `docker compose pull` и поднимает стек.
+Postgres входит в этот же стек и хранит данные в
 volume `postgres_data`; порт `5432` наружу не публикуется. Compose берёт значения
 переменных из окружения хоста или серверного `.env` (`${VAR}`).
 
