@@ -228,10 +228,11 @@ tasks:
     silent: true
 
   prod-up:
-    desc: docker compose -f compose.yaml up -d --build
+    desc: docker compose -f compose.yaml pull gateway journal + up -d
     cmds:
       - echo "🚀 Запуск продакшн-стека..."
-      - docker compose -f compose.yaml up -d --build
+      - docker compose -f compose.yaml pull gateway journal
+      - docker compose -f compose.yaml up -d
     silent: true
 
   prod-down:

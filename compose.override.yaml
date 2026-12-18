@@ -13,11 +13,19 @@ services:
       - disabled
 
   gateway:
+    build:
+      context: .
+      target: gateway
+    pull_policy: never
     logging: *local-logging
     ports:
       - "${GATEWAY_PORT:-8080}:${GATEWAY_PORT:-8080}"
 
   journal:
+    build:
+      context: .
+      target: journal
+    pull_policy: never
     logging: *local-logging
     ports:
       - '50052:50052'
