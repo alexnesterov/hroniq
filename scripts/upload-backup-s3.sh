@@ -1,10 +1,10 @@
 #!/bin/sh
-# Загружает дампы БД из backups/<timestamp> в S3-совместимое хранилище (Beget S3)
-# и удаляет из S3 бэкапы старше RETENTION_DAYS дней.
-# Настройки берутся из окружения (Taskfile подгружает .env):
+# Загружает дампы journal и kratos из backups/<timestamp> в S3 и удаляет
+# из S3 бэкапы старше RETENTION_DAYS дней.
+# Скрипт читает настройки из окружения (Taskfile подгружает .env):
 #   S3_BUCKET, S3_PREFIX, S3_ENDPOINT, S3_REGION, RETENTION_DAYS,
-#   S3_ACCESS_KEY_ID + S3_SECRET_ACCESS_KEY (если не заданы — стандартные
-#   credentials AWS CLI).
+#   S3_ACCESS_KEY_ID и S3_SECRET_ACCESS_KEY; без ключей используется
+#   стандартная цепочка учётных данных AWS CLI.
 set -eu
 
 dir="${1:?usage: $0 backups/<timestamp>}"
@@ -17,12 +17,12 @@ if [ ! -f "$dir/journal.dump" ] || [ ! -f "$dir/kratos.dump" ]; then
 fi
 
 if [ -z "${S3_BUCKET:-}" ]; then
-  echo "ℹ️  S3_BUCKET не задан — загрузка в S3 пропущена (см. .env.example)"
+  echo "ℹ️  S3_BUCKET не задан — пропускаю загрузку в S3 (см. .env.example)"
   exit 0
 fi
 
 if ! command -v aws >/dev/null 2>&1; then
-  echo "❌ aws CLI не найден — установите AWS CLI для загрузки в S3" >&2
+  echo "❌ aws CLI не найден — установите его для загрузки в S3" >&2
   exit 1
 fi
 
@@ -54,7 +54,7 @@ done
 
 echo "☁️  Бэкап загружен: s3://$S3_BUCKET/$key_prefix/"
 
-# Очистка старых бэкапов в S3 (кроме только что загруженного).
+# Удаляем из S3 старые бэкапы, кроме только что загруженного.
 : "${RETENTION_DAYS:?RETENTION_DAYS не задан}"
 retention_days="$RETENTION_DAYS"
 case "$retention_days" in
@@ -76,7 +76,7 @@ if [ -n "$prefix" ]; then
 fi
 
 if ! listing=$(aws_s3 s3 ls "$list_path"); then
-  echo "❌ Не удалось получить список бэкапов в S3: $list_path" >&2
+  echo "❌ Не удалось получить список бэкапов: $list_path" >&2
   exit 1
 fi
 
@@ -94,8 +94,8 @@ if [ -n "$old_ts" ]; then
       old_path="s3://$S3_BUCKET/$old"
     fi
     aws_s3 s3 rm "$old_path/" --recursive --only-show-errors
-    echo "🗑️  Удалён старый бэкап из S3: $old_path/"
+    echo "🗑️  Удалён старый бэкап: $old_path/"
   done
 else
-  echo "ℹ️  Старых бэкапов в S3 нет (старше $retention_days дн.)"
+  echo "ℹ️  В S3 нет бэкапов старше $retention_days дн."
 fi
