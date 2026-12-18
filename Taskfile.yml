@@ -28,31 +28,31 @@ tasks:
     silent: true
 
   build:
-    desc: Проверка сборки всех пакетов
+    desc: Сборка всех пакетов
     cmds:
-      - echo "🏗️  Проверка сборки всех пакетов (go build ./...)..."
+      - echo "🏗️  Сборка всех пакетов..."
       - go build ./...
-      - echo "✅ Сборка успешно проверена!"
+      - echo "✅ Сборка прошла!"
     silent: true
 
   test:
-    desc: Все тесты проекта
+    desc: Все тесты
     cmds:
-      - echo "🧪 Запуск всех тестов проекта..."
+      - echo "🧪 Запуск тестов..."
       - go test ./... && {{.GREEN}} || ({{.RED}})
     silent: true
 
   test-fast:
     desc: Тесты без кэша
     cmds:
-      - echo "⚡ Быстрый перезапуск тестов без кэша..."
+      - echo "⚡ Перезапуск тестов без кэша..."
       - go test -count=1 ./... && {{.GREEN}} || ({{.RED}})
     silent: true
 
   test-cov:
-    desc: Тесты со сквозным покрытием
+    desc: Тесты с покрытием всех пакетов
     cmds:
-      - echo "🧪 Запуск тестов со сквозным покрытием пакетов..."
+      - echo "🧪 Запуск тестов с покрытием всех пакетов..."
       - go test -coverprofile=coverage.out -coverpkg=./... ./...
       - |
         echo "📊 Общее покрытие: $(go tool cover -func=coverage.out | awk '/^total:/ {print $3}')"
@@ -62,7 +62,7 @@ tasks:
     desc: Отчёт о покрытии в браузере
     deps: [test-cov]
     cmds:
-      - echo "🌐 Открытие отчета в браузере..."
+      - echo "🌐 Открытие отчёта в браузере..."
       - go tool cover -html=coverage.out
     silent: true
 
@@ -71,18 +71,18 @@ tasks:
     cmds:
       - echo "📦 Установка mockery {{.MOCKERY_VERSION}}..."
       - GOBIN={{.BIN_DIR}} go install github.com/vektra/mockery/v3@{{.MOCKERY_VERSION}}
-      - echo "✅ mockery установлена в {{.MOCKERY}}"
+      - echo "✅ mockery установлен в {{.MOCKERY}}"
     status:
       - '{{.MOCKERY}} version 2>/dev/null | grep -qx {{.MOCKERY_VERSION}}'
     silent: true
 
   mock:
-    desc: Генерация моков (mockery)
+    desc: Генерация моков
     deps: [install-mockery]
     cmds:
-      - echo "🔄 Генерация mock файлов..."
+      - echo "🔄 Генерация моков..."
       - '{{.MOCKERY}}'
-      - echo "✅ Mock файлы сгенерированы!"
+      - echo "✅ Моки сгенерированы!"
     silent: true
 
   install-buf:
@@ -90,7 +90,7 @@ tasks:
     cmds:
       - echo "📦 Установка buf {{.BUF_VERSION}}..."
       - GOBIN={{.BIN_DIR}} go install github.com/bufbuild/buf/cmd/buf@{{.BUF_VERSION}}
-      - echo "✅ buf установлена в {{.BUF}}"
+      - echo "✅ buf установлен в {{.BUF}}"
     status:
       - '{{.BUF}} --version 2>/dev/null | grep -qx {{trimPrefix "v" .BUF_VERSION}}'
     silent: true
@@ -116,12 +116,12 @@ tasks:
     silent: true
 
   buf:
-    desc: Генерация кода из proto (buf)
+    desc: Генерация кода из proto
     deps: [install-buf, install-protoc-gen-go, install-protoc-gen-go-grpc]
     cmds:
-      - echo "🔄 Генерация buf файлов..."
+      - echo "🔄 Генерация кода из proto..."
       - '{{.BUF}} generate'
-      - echo "✅ Buf файлы сгенерированы!"
+      - echo "✅ Код сгенерирован!"
     silent: true
 
   install-migrate:
@@ -148,13 +148,13 @@ tasks:
           }
 
   migrate-up:
-    desc: 'Применить миграции: task migrate-up SVC=journal [N=1] [DSN=...]'
+    desc: 'Применение миграций: task migrate-up SVC=journal [N=1] [DSN=...]'
     cmds:
       - task: _migrate
         vars: { SVC: '{{.SVC}}', DSN: '{{.DSN}}', ARGS: 'up {{.N}}' }
 
   migrate-down:
-    desc: 'Откатить миграции (по умолчанию одну): task migrate-down SVC=journal [N=1] [DSN=...]'
+    desc: 'Откат миграций: task migrate-down SVC=journal [N=1] [DSN=...]'
     cmds:
       - task: _migrate
         vars:
@@ -167,7 +167,7 @@ tasks:
         vars: { SVC: '{{.SVC}}', DSN: '{{.DSN}}', ARGS: 'version' }
 
   migrate-force:
-    desc: 'Снять dirty-флаг, выставив версию: task migrate-force SVC=journal V=1 [DSN=...]'
+    desc: 'Сброс dirty-флага с установкой версии: task migrate-force SVC=journal V=1 [DSN=...]'
     requires:
       vars: [V]
     cmds:
@@ -248,7 +248,7 @@ tasks:
     silent: true
 
   backup:
-    desc: 'Бэкап БД journal и kratos в backups/<timestamp> (старые старше RETENTION_DAYS, по умолчанию 14, удаляются; при S3_BUCKET дампы загружаются в S3 и там тоже чистятся)'
+    desc: 'Бэкап journal и kratos в backups/<timestamp>. Удаляет локальные и S3-копии старше RETENTION_DAYS (по умолчанию 14); при S3_BUCKET загружает дампы в S3'
     dotenv: ['.env']
     vars:
       RETENTION_DAYS: '{{.RETENTION_DAYS | default 14}}'
@@ -273,14 +273,14 @@ tasks:
           RETENTION_DAYS="{{.RETENTION_DAYS}}" \
             sh "{{.ROOT_DIR}}/scripts/upload-backup-s3.sh" "$dir" "$ts"
         else
-          echo "ℹ️  S3_BUCKET не задан — бэкап сохранён только локально (см. .env.example)"
+          echo "ℹ️  S3_BUCKET не задан — бэкап остался локально (см. .env.example)"
         fi
         find backups -mindepth 1 -maxdepth 1 -type d -name '20*' \
           -mtime +"{{.RETENTION_DAYS}}" -exec rm -rf {} +
     silent: true
 
   backup-upload:
-    desc: 'Загрузить локальный бэкап backups/<timestamp> в S3 и удалить из S3 старые (по умолчанию последний; S3_* из .env)'
+    desc: 'Загрузка бэкапа из backups/<timestamp> в S3 и удаление там копий старше RETENTION_DAYS (по умолчанию 14 дн.); без TIMESTAMP берёт последний, S3_* читает из .env'
     dotenv: ['.env']
     vars:
       RETENTION_DAYS: '{{.RETENTION_DAYS | default 14}}'
@@ -304,7 +304,7 @@ tasks:
     silent: true
 
   restore:
-    desc: 'Восстановить БД journal и kratos из backups/<timestamp> (по умолчанию последний)'
+    desc: 'Восстановление БД journal и kratos из backups/<timestamp> (по умолчанию последний)'
     cmds:
       - |
         set -euo pipefail
@@ -338,7 +338,7 @@ tasks:
     silent: true
 
   install-backup-cron:
-    desc: 'Установить ежедневный cron-бэкап (SCHEDULE, по умолчанию "30 3 * * *")'
+    desc: 'Установка cron-задачи для ежедневного бэкапа (SCHEDULE, по умолчанию "30 3 * * *")'
     vars:
       SCHEDULE: '{{.SCHEDULE | default "30 3 * * *"}}'
     cmds:
@@ -359,7 +359,7 @@ tasks:
     silent: true
 
   uninstall-backup-cron:
-    desc: Удалить cron-бэкап hroniq
+    desc: Удаление cron-задачи бэкапа hroniq
     cmds:
       - |
         set -euo pipefail
@@ -373,30 +373,30 @@ tasks:
     silent: true
 
   obs-up:
-    desc: Запуск observability стека
+    desc: Запуск observability-стека
     dir: '{{.OBSERVABILITY_DIR}}'
     cmds:
-      - echo "📊 Запуск observability стека..."
+      - echo "📊 Запуск observability-стека..."
       - docker compose up -d
     silent: true
 
   obs-down:
-    desc: Остановка observability стека
+    desc: Остановка observability-стека
     dir: '{{.OBSERVABILITY_DIR}}'
     cmds:
-      - echo "🛑 Остановка observability стека..."
+      - echo "🛑 Остановка observability-стека..."
       - docker compose down
     silent: true
 
   obs-logs:
-    desc: Логи observability стека
+    desc: Логи observability-стека
     dir: '{{.OBSERVABILITY_DIR}}'
     cmds:
       - docker compose logs -f
     silent: true
 
   kratos-reindex-recovery:
-    desc: Пересохранить identity Kratos, чтобы появились recovery-адреса (без пагинации, до 500 identity)
+    desc: Пересохранение identity Kratos, чтобы появились recovery-адреса (без пагинации, до 500 identity)
     vars:
       KRATOS_ADMIN: '{{.KRATOS_ADMIN | default "http://localhost:4434"}}'
     cmds:
