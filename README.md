@@ -79,6 +79,29 @@ Kratos в продакшене запускается без `--dev`, поэто
 (`KRATOS_APP_URL`) должен быть на HTTPS — иначе браузер не сохранит Secure-cookie
 сессии.
 
+### Observability
+
+Логи собирает отдельный стек в `deployments/observability` (Loki, Alloy, Grafana)
+со своим `.env` (в git не попадает). На сервере перед первым запуском создайте его
+из `.env.example` и задайте надёжный `GF_SECURITY_ADMIN_PASSWORD` — без него
+compose не стартует; пароль применяется только при пустом volume `grafana_data`.
+Стек поднимается отдельно от основного: `task obs-up`, логи — `task obs-logs`,
+остановка — `task obs-down`.
+
+Loki собирается из `deployments/observability/loki/Dockerfile` — поверх
+официального distroless-образа добавляется busybox для healthcheck `/ready`
+(Alloy и Grafana стартуют только после `service_healthy`).
+
+Alloy читает `/var/run/docker.sock` и отправляет логи всех контейнеров хоста в Loki
+с меткой `service_name` из compose; позиции чтения хранятся в volume `alloy_data`.
+Лимиты (Loki 1.0 CPU / 512M, Alloy 0.5 CPU / 256M, Grafana 1.0 CPU / 768M)
+рассчитаны на сервер от 2 GiB RAM: в простое стек занимает ~450 MiB, а Grafana на
+старте может кратковременно подниматься до ~440 MiB.
+
+Retention Loki — 7 дней. Grafana слушает только `127.0.0.1:3000` и наружу не
+публикуется — доступ через SSH-туннель:
+`ssh -L 3000:127.0.0.1:3000 <user>@<host>`, затем <http://localhost:3000>.
+
 ### Письма
 
 Kratos отправляет письма с кодом восстановления пароля по SMTP. Локально их ловит
