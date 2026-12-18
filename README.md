@@ -182,6 +182,25 @@ Postgres из `compose.yaml` в `backups/<YYYY-MM-DD_HHMMSS>/` (каталог �
 запуск `task backup` в 03:30 (`SCHEDULE="0 4 * * *"` для другого расписания) и
 пишет лог в `backups/cron.log`; удалить запись — `task uninstall-backup-cron`.
 
+При заданном `S3_BUCKET` `task backup` после проверки дампов загружает их через
+`aws` CLI в S3-совместимое хранилище по адресу `S3_ENDPOINT` (регион —
+`S3_REGION`) по пути
+`s3://<S3_BUCKET>/<S3_PREFIX>/<timestamp>/{journal,kratos}.dump`. `S3_PREFIX`
+задаётся в `.env`; пустое значение — корень бакета, локально можно задать
+отдельный префикс, например `S3_PREFIX=hroniq-local`. Скрипт берёт ключи бакета
+из `S3_ACCESS_KEY_ID` и `S3_SECRET_ACCESS_KEY`; без них AWS CLI идёт по
+стандартной цепочке credentials (профиль `default` из `~/.aws/credentials`). Бакет
+должен существовать заранее: многие S3-провайдеры не дают создавать его через
+CLI/SDK. Если `S3_BUCKET` пуст, бэкап остаётся только локальным.
+`task backup-upload [TIMESTAMP=<...>]` загружает в S3 уже существующий локальный
+бэкап. После загрузки скрипт удаляет из S3 каталоги бэкапов старше
+`RETENTION_DAYS` дней (по умолчанию 14; для `backup-upload` можно задать
+`task backup-upload RETENTION_DAYS=30`). Cron подхватывает `.env`, поэтому
+загрузка работает и при запуске по расписанию. Чтобы скачать бэкап из S3 для
+восстановления, выполните:
+`aws --endpoint-url <S3_ENDPOINT> --region <S3_REGION> s3 cp "s3://<bucket>/<prefix>/<timestamp>/" backups/<timestamp>/ --recursive`,
+затем `task restore TIMESTAMP=<timestamp>`.
+
 [Mockery](https://vektra.github.io/mockery/) v3 генерирует моки по `.mockery.yml` в
 соседний каталог `mocks/`; сейчас мок есть только у `internal/pkg/transactor`
 (`internal/pkg/transactor/mocks/mock_transactor.go`). После изменения интерфейса

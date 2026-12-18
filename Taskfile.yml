@@ -248,7 +248,8 @@ tasks:
     silent: true
 
   backup:
-    desc: 'Бэкап БД journal и kratos в backups/<timestamp> (старые старше RETENTION_DAYS, по умолчанию 14, удаляются)'
+    desc: 'Бэкап БД journal и kratos в backups/<timestamp> (старые старше RETENTION_DAYS, по умолчанию 14, удаляются; при S3_BUCKET дампы загружаются в S3 и там тоже чистятся)'
+    dotenv: ['.env']
     vars:
       RETENTION_DAYS: '{{.RETENTION_DAYS | default 14}}'
     cmds:
@@ -267,9 +268,39 @@ tasks:
         docker compose -f compose.yaml exec -T postgres \
           pg_restore --list < "$dir/kratos.dump" > /dev/null
         chmod 600 "$dir/journal.dump" "$dir/kratos.dump"
+        echo "✅ Бэкап сохранён: $dir"
+        if [ -n "${S3_BUCKET:-}" ]; then
+          RETENTION_DAYS="{{.RETENTION_DAYS}}" \
+            sh "{{.ROOT_DIR}}/scripts/upload-backup-s3.sh" "$dir" "$ts"
+        else
+          echo "ℹ️  S3_BUCKET не задан — бэкап сохранён только локально (см. .env.example)"
+        fi
         find backups -mindepth 1 -maxdepth 1 -type d -name '20*' \
           -mtime +"{{.RETENTION_DAYS}}" -exec rm -rf {} +
-        echo "✅ Бэкап сохранён: $dir"
+    silent: true
+
+  backup-upload:
+    desc: 'Загрузить локальный бэкап backups/<timestamp> в S3 и удалить из S3 старые (по умолчанию последний; S3_* из .env)'
+    dotenv: ['.env']
+    vars:
+      RETENTION_DAYS: '{{.RETENTION_DAYS | default 14}}'
+    cmds:
+      - |
+        set -euo pipefail
+        : "${S3_BUCKET:?S3_BUCKET не задан — добавьте S3_* в .env (см. .env.example)}"
+        ts="{{.TIMESTAMP | default ""}}"
+        if [ -z "$ts" ]; then
+          ts=$(ls -1d backups/*/ 2>/dev/null | sort | tail -n 1 || true)
+          ts=${ts%/}
+          ts=${ts#backups/}
+        fi
+        dir="backups/$ts"
+        if [ -z "$ts" ] || [ ! -f "$dir/journal.dump" ] || [ ! -f "$dir/kratos.dump" ]; then
+          echo "❌ Бэкап не найден: backups/${ts:-<timestamp>}"
+          exit 1
+        fi
+        RETENTION_DAYS="{{.RETENTION_DAYS}}" \
+          sh "{{.ROOT_DIR}}/scripts/upload-backup-s3.sh" "$dir" "$ts"
     silent: true
 
   restore:
