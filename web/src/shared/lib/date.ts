@@ -5,6 +5,13 @@ export function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// завтрашняя дата в той же UTC-шкале, что и todayIsoDate
+export function tomorrowIsoDate(): string {
+  return new Date(Date.now() + MS_PER_DAY).toISOString().slice(0, 10);
+}
+
 function parseIsoDate(iso: string): Date {
   const date = new Date(iso + "T00:00:00");
   if (isNaN(date.getTime())) {

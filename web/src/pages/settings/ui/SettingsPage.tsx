@@ -16,7 +16,7 @@ export function SettingsPage() {
         flowId={flowId}
         submitLabel="Сохранить"
         aside={
-          <Link to="/" className="flow-form__aside">
+          <Link to="/today" className="flow-form__aside">
             отмена
           </Link>
         }
@@ -38,7 +38,7 @@ function PasswordChanged() {
         пароль изменён
       </p>
       <p className="password-changed__hint">Теперь входите с новым паролем.</p>
-      <Link to="/" className="flow-form__submit password-changed__action">
+      <Link to="/today" className="flow-form__submit password-changed__action">
         В журнал
       </Link>
     </div>

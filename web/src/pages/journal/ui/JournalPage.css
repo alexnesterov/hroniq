@@ -30,6 +30,49 @@
   }
 }
 
+/* journal tabs: сегодня | завтра — компактный переключатель на мягкой подложке,
+   в стиле карточек и меню приложения: активная вкладка — как вырезанная из бумаги
+   плашка с лёгкой тенью, печатный Golos (это интерфейс, а не рукопись) */
+
+.journal-tabs {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  margin-bottom: 24px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--tab-track);
+}
+
+.journal-tab {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.journal-tab:hover {
+  color: var(--ink);
+}
+
+.journal-tab.is-active {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--tab-active-bg);
+  box-shadow: 0 1px 3px var(--shadow);
+}
+
+.journal-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* the feed — today's open page on top, filled pages below, like flipping a notebook */
 
 .days {
@@ -96,6 +139,20 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-hand);
+}
+
+/* «предстоящее» — не ещё один день, а коллекция без даты: заголовок тише даты,
+   а перед зоной больше воздуха — как перед новой страницей */
+
+.day--future {
+  margin-top: 10px;
+}
+
+/* цветом — только рукописный заголовок, как будто его написали другим пером;
+   кнопки и «+» остаются интерфейсными, в общем акценте */
+.day--future .day__head-day {
+  font-size: 28px;
+  color: var(--ink-sapphire);
 }
 
 /* collapsed capture line — a plain "+" prompt until clicked */
@@ -378,6 +435,15 @@
   font-size: 14px;
   color: var(--ink-soft);
   padding: 20px 2px;
+}
+
+/* пустая зона списка — ровно в высоту одной строки записи (24px рукописной
+   строки + 2px паддинга), чтобы карточка создания под списком не прыгала,
+   когда на месте подсказки появляется первая запись */
+.log-state--empty {
+  margin: 0;
+  padding: 2px 2px;
+  line-height: 24px;
 }
 
 .log-state--error {

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import type { Bullet, BulletEdit, MigrateTarget } from "../model/bullet";
 import { BulletEditor } from "./BulletEditor";
-import { MIGRATE_TARGETS, SIGNIFIER_MARKS, KIND_MARKS } from "./bulletMarks";
+import { MIGRATE_TARGET_LABELS, SIGNIFIER_MARKS, KIND_MARKS } from "./bulletMarks";
 import { StrikeLine } from "./bulletIcons";
 import { features } from "@/shared/config";
 import { linkifyText } from "@/shared/lib";
@@ -127,7 +127,8 @@ function CancelledEntry({ content, KindMark }: { content: string; KindMark: () =
 
 interface BulletListProps {
   bullets: Bullet[];
-  canMigrate: boolean;
+  migrateTargets: MigrateTarget[];
+  emptyText?: string;
   onComplete: (bullet: Bullet) => void;
   onMigrate: (bullet: Bullet, target: MigrateTarget) => void;
   onCancel: (bullet: Bullet) => void;
@@ -140,7 +141,8 @@ interface BulletListProps {
 
 export function BulletList({
   bullets,
-  canMigrate,
+  migrateTargets,
+  emptyText = "новый день — с чего начнёшь?",
   onComplete,
   onMigrate,
   onCancel,
@@ -174,7 +176,7 @@ export function BulletList({
   }, [openId]);
 
   if (bullets.length === 0) {
-    return <p className="log-state">новый день — с чего начнёшь?</p>;
+    return <p className="log-state log-state--empty">{emptyText}</p>;
   }
 
   return (
@@ -183,9 +185,10 @@ export function BulletList({
         // only cancelled rows are dimmed (under their strike); completed ones
         // stay full ink — the cross mark alone says they're done
         const cancelled = bullet.signifier === "SIGNIFIER_CANCELLED";
-        const canComplete = bullet.kind === "KIND_TASK" && bullet.signifier === "SIGNIFIER_OPEN";
-        const showMigrate = canMigrate && bullet.signifier === 'SIGNIFIER_OPEN';
-        const canCancel = bullet.signifier === "SIGNIFIER_OPEN";
+        const isOpen = bullet.signifier === "SIGNIFIER_OPEN";
+        const canComplete = bullet.kind === "KIND_TASK" && isOpen;
+        const showMigrate = isOpen && migrateTargets.length > 0;
+        const canCancel = isOpen;
         const pickerOpen = openId === bullet.id;
         const ClosedMark = SIGNIFIER_MARKS[bullet.signifier];
         const KindMark = KIND_MARKS[bullet.kind];
@@ -198,11 +201,11 @@ export function BulletList({
           actions.push({ key: "edit", label: "Изменить", onSelect: () => onEditingChange(bullet.id) });
         }
         if (showMigrate) {
-          for (const target of MIGRATE_TARGETS) {
+          for (const target of migrateTargets) {
             actions.push({
-              key: `migrate-${target.id}`,
-              label: target.label,
-              onSelect: () => onMigrate(bullet, target.id),
+              key: `migrate-${target}`,
+              label: MIGRATE_TARGET_LABELS[target],
+              onSelect: () => onMigrate(bullet, target),
             });
           }
         }

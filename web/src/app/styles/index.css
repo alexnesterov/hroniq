@@ -8,6 +8,12 @@
   --accent: #b3432f;
   --accent-strong: #8f3322;
   --done: #7a8a6f;
+  /* «ручка» sapphire: ею написан заголовок «предстоящее» — в Catppuccin это цвет
+     из палитры, в Paper — приглушённый аналог */
+  --ink-sapphire: #2e718c;
+  /* вкладки журнала: плашка-переключатель на мягкой подложке */
+  --tab-track: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --tab-active-bg: var(--paper);
   --shadow: rgb(0 0 0 / 12%);
   --line-strength: 14%;
   color-scheme: light;
@@ -38,6 +44,8 @@
     --accent: #e07a5f;
     --accent-strong: #ec9a83;
     --done: #8fae7d;
+    --ink-sapphire: #7fb9d4;
+    --tab-active-bg: color-mix(in srgb, var(--ink) 10%, var(--paper));
     --line-strength: 8%;
     color-scheme: dark;
   }
@@ -54,6 +62,9 @@
      тексту, и смесь с текстом (как в Latte ниже) hover не видно */
   --accent-strong: color-mix(in srgb, var(--accent) 75%, var(--paper));
   --done: var(--ctp-green);
+  --ink-sapphire: var(--ctp-sapphire);
+  --tab-track: var(--ctp-surface0);
+  --tab-active-bg: var(--ctp-surface1);
   --shadow: var(--ctp-crust);
   --line-strength: 10%;
 }
@@ -64,6 +75,7 @@
   --shadow: color-mix(in srgb, var(--ctp-text) 16%, transparent);
   --line-strength: 14%;
   --accent-strong: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  --tab-active-bg: var(--ctp-base);
 }
 
 @media not all and (prefers-color-scheme: dark) {
@@ -71,6 +83,7 @@
     --shadow: color-mix(in srgb, var(--ctp-text) 16%, transparent);
     --line-strength: 14%;
     --accent-strong: color-mix(in srgb, var(--accent) 80%, var(--ink));
+    --tab-active-bg: var(--ctp-base);
   }
 }
 

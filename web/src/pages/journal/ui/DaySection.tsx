@@ -2,12 +2,17 @@ import type { Bullet, BulletEdit, MigrateTarget } from "../model/bullet";
 import { dayMonth, weekday } from "@/shared/lib";
 import { BulletForm } from "./BulletForm";
 import { BulletList } from "./BulletList";
-import { NEW_BULLET, type OpenEditor } from "./openEditor";
+import { isNewBullet, newBulletId, type OpenEditor } from "./openEditor";
+
+type FormDestination = "today" | "tomorrow";
 
 interface DaySectionProps {
   date: string;
   bullets: Bullet[];
-  isToday: boolean;
+  migrateTargets: MigrateTarget[];
+  // если задано — под списком форма создания записи в эту зону
+  formDestination?: FormDestination;
+  emptyText?: string;
   onComplete: (bullet: Bullet) => void;
   onMigrate: (bullet: Bullet, target: MigrateTarget) => void;
   onCancel: (bullet: Bullet) => void;
@@ -21,7 +26,9 @@ interface DaySectionProps {
 export function DaySection({
   date,
   bullets,
-  isToday,
+  migrateTargets,
+  formDestination,
+  emptyText,
   onComplete,
   onMigrate,
   onCancel,
@@ -31,6 +38,8 @@ export function DaySection({
   onOpenEditorChange,
   animationDelay,
 }: DaySectionProps) {
+  const formId = formDestination ? newBulletId(formDestination) : null;
+
   return (
     <section className="day" style={{ animationDelay: `${animationDelay}ms` }}>
       <header className="day__head">
@@ -39,19 +48,21 @@ export function DaySection({
       </header>
       <BulletList
         bullets={bullets}
-        canMigrate={!isToday}
+        migrateTargets={migrateTargets}
+        emptyText={emptyText}
         onComplete={onComplete}
         onMigrate={onMigrate}
         onCancel={onCancel}
         onEdit={onEdit}
         onDelete={onDelete}
-        editingId={openEditor !== null && openEditor !== NEW_BULLET ? openEditor : null}
+        editingId={isNewBullet(openEditor) ? null : openEditor}
         onEditingChange={onOpenEditorChange}
       />
-      {isToday && (
+      {formDestination && formId && (
         <BulletForm
-          expanded={openEditor === NEW_BULLET}
-          onExpandedChange={(expanded) => onOpenEditorChange(expanded ? NEW_BULLET : null)}
+          destination={formDestination}
+          expanded={openEditor === formId}
+          onExpandedChange={(expanded) => onOpenEditorChange(expanded ? formId : null)}
         />
       )}
     </section>

@@ -36,6 +36,9 @@ export function BulletEditor({
   const [kind, setKind] = useState<Kind>(initialKind);
   const [typeOpen, setTypeOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // растёт после каждой успешной отправки: локальная мутация резолвится в микротасках,
+  // submitting не успевает отрендериться, и эффект фокуса сам по себе не перезапустится
+  const [submittedTick, setSubmittedTick] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const typeRef = useRef<HTMLDivElement>(null);
 
@@ -64,7 +67,7 @@ export function BulletEditor({
   useEffect(() => {
     if (submitting) return;
     inputRef.current?.focus();
-  }, [submitting]);
+  }, [submitting, submittedTick]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -81,6 +84,7 @@ export function BulletEditor({
       if (resetOnSubmit) {
         setTitle(initialContent);
         setKind(initialKind);
+        setSubmittedTick((n) => n + 1);
       }
     } catch (err) {
       setError(errorMessage(err));
