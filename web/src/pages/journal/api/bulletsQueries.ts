@@ -9,37 +9,154 @@ import {
   migrateBullet,
   restoreBullet as restoreBulletRequest,
 } from "./bulletsApi";
-import type { Bullet, BulletDayGroup, BulletEdit, CreateBulletRequest, MigrateTarget } from "../model/bullet";
-import { todayIsoDate } from "@/shared/lib";
+import type {
+  Bullet,
+  BulletEdit,
+  BulletLog,
+  CreateBulletRequest,
+  Kind,
+  LocalDestination,
+  MigrateTarget,
+} from "../model/bullet";
+import { todayIsoDate, tomorrowIsoDate } from "@/shared/lib";
 
 export const bulletsQueryKey = ["bullets"] as const;
 
-function withToday(days: BulletDayGroup[]): BulletDayGroup[] {
-  const today = todayIsoDate();
-  if (days.some((day) => day.day === today)) return days;
-  return [{ day: today, bullets: [] }, ...days];
+const EMPTY_LOG: BulletLog = { days: [], backlog: [] };
+
+const byScheduledAt = (a: Bullet, b: Bullet) =>
+  new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+
+function ensureDay(days: BulletLog["days"], day: string): BulletLog["days"] {
+  if (days.some((group) => group.day === day)) return days;
+  // дни идут от нового к старому
+  const at = days.findIndex((group) => group.day < day);
+  const group = { day, bullets: [] };
+  return at === -1 ? [...days, group] : [...days.slice(0, at), group, ...days.slice(at)];
 }
 
-function replaceBullet(days: BulletDayGroup[], updated: Bullet): BulletDayGroup[] {
-  return days.map((day) => ({
-    ...day,
-    bullets: day.bullets.map((b) => (b.id === updated.id ? updated : b)),
-  }));
+function withToday(log: BulletLog): BulletLog {
+  const today = todayIsoDate();
+  const days = ensureDay(log.days, today);
+  return days === log.days ? log : { ...log, days };
 }
 
-function appendToToday(days: BulletDayGroup[], bullet: Bullet): BulletDayGroup[] {
-  const today = todayIsoDate();
-  return withToday(days).map((day) => (day.day === today ? { ...day, bullets: [...day.bullets, bullet] } : day));
+function replaceBullet(log: BulletLog, updated: Bullet): BulletLog {
+  return {
+    days: log.days.map((day) => ({
+      ...day,
+      bullets: day.bullets.map((b) => (b.id === updated.id ? updated : b)),
+    })),
+    backlog: log.backlog.map((b) => (b.id === updated.id ? updated : b)),
+  };
 }
 
-// Перенос не создаёт новую запись: тот же bullet уезжает в сегодняшний день.
-// Опустевший прошлый день убираем — сервер пустых групп не отдаёт.
-function moveToToday(days: BulletDayGroup[], bullet: Bullet): BulletDayGroup[] {
+function appendToDay(days: BulletLog["days"], day: string, bullet: Bullet): BulletLog["days"] {
+  return ensureDay(days, day).map((group) =>
+    group.day === day ? { ...group, bullets: [...group.bullets, bullet].sort(byScheduledAt) } : group,
+  );
+}
+
+// Кладёт булет в его место по scheduledDate: null — бэклог, дата — группа дня.
+function appendBullet(log: BulletLog, bullet: Bullet): BulletLog {
+  if (bullet.scheduledDate === null) {
+    return { ...log, backlog: [...log.backlog, bullet].sort(byScheduledAt) };
+  }
+  return { ...log, days: appendToDay(log.days, bullet.scheduledDate, bullet) };
+}
+
+// Где стоял удалённый булет — чтобы «Вернуть» поставил его на то же место.
+type BulletLocation =
+  | { kind: "day"; day: string; index: number }
+  | { kind: "backlog"; index: number };
+
+interface RemovedBullet {
+  bullet: Bullet;
+  location: BulletLocation;
+}
+
+function removeFromLog(log: BulletLog, id: string): { log: BulletLog; removed?: RemovedBullet } {
   const today = todayIsoDate();
-  const without = days
-    .map((day) => ({ ...day, bullets: day.bullets.filter((b) => b.id !== bullet.id) }))
-    .filter((day) => day.day === today || day.bullets.length > 0);
-  return appendToToday(without, bullet);
+  let removed: RemovedBullet | undefined;
+  const days = log.days
+    .map((group) => {
+      const index = group.bullets.findIndex((b) => b.id === id);
+      if (index === -1) return group;
+      removed = { bullet: group.bullets[index], location: { kind: "day", day: group.day, index } };
+      return { ...group, bullets: group.bullets.filter((b) => b.id !== id) };
+    })
+    // опустевший не-сегодняшний день убираем — сервер пустых групп не отдаёт
+    .filter((group) => group.day === today || group.bullets.length > 0);
+
+  if (removed) {
+    return { log: { ...log, days }, removed };
+  }
+
+  const index = log.backlog.findIndex((b) => b.id === id);
+  if (index !== -1) {
+    return {
+      log: { ...log, days, backlog: log.backlog.filter((b) => b.id !== id) },
+      removed: { bullet: log.backlog[index], location: { kind: "backlog", index } },
+    };
+  }
+
+  return { log, removed: undefined };
+}
+
+function restoreToLog(log: BulletLog, { bullet, location }: RemovedBullet): BulletLog {
+  if (location.kind === "backlog") {
+    const backlog = [...log.backlog];
+    backlog.splice(Math.min(location.index, backlog.length), 0, bullet);
+    return { ...log, backlog };
+  }
+
+  const { day, index } = location;
+  if (!log.days.some((group) => group.day === day)) {
+    return {
+      ...log,
+      days: ensureDay(log.days, day).map((group) => (group.day === day ? { ...group, bullets: [bullet] } : group)),
+    };
+  }
+  return {
+    ...log,
+    days: log.days.map((group) => {
+      if (group.day !== day) return group;
+      const bullets = [...group.bullets];
+      bullets.splice(Math.min(index, bullets.length), 0, bullet);
+      return { ...group, bullets };
+    }),
+  };
+}
+
+function scheduledDateFor(target: MigrateTarget): string | null {
+  switch (target) {
+    case "today":
+      return todayIsoDate();
+    case "tomorrow":
+      return tomorrowIsoDate();
+    case "backlog":
+      return null;
+  }
+}
+
+function movedBullet(bullet: Bullet, target: MigrateTarget, now: string): Bullet {
+  return {
+    ...bullet,
+    scheduledDate: scheduledDateFor(target),
+    scheduledAt: now,
+    updatedAt: now,
+  };
+}
+
+// Ставит булет на новое место (по id) — используется и для оптимистичного переноса.
+function placeBullet(log: BulletLog, bullet: Bullet, target: MigrateTarget): BulletLog {
+  const { log: without } = removeFromLog(log, bullet.id);
+  return appendBullet(without, movedBullet(bullet, target, new Date().toISOString()));
+}
+
+function putBullet(log: BulletLog, bullet: Bullet): BulletLog {
+  const { log: without } = removeFromLog(log, bullet.id);
+  return appendBullet(without, bullet);
 }
 
 export const bulletsQuery = queryOptions({
@@ -56,21 +173,52 @@ export function useCreateBulletMutation() {
   return useMutation({
     mutationFn: (req: CreateBulletRequest) => createBullet(req),
     onSuccess: (created) => {
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) => appendToToday(prev ?? [], created));
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
+        appendBullet(withToday(prev ?? EMPTY_LOG), created),
+      );
     },
   });
 }
 
-type BulletsSnapshot = { previous: BulletDayGroup[] | undefined };
+// TODO(backend): булеты «Завтра» и бэклога пока создаются только в кэше прототипа.
+export function useCreateLocalBulletMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<Bullet, unknown, { content: string; kind: Kind; destination: LocalDestination }>({
+    mutationFn: async ({ content, kind, destination }) => {
+      const now = new Date().toISOString();
+      return {
+        id: crypto.randomUUID(),
+        kind,
+        signifier: "SIGNIFIER_OPEN",
+        content,
+        scheduledDate: destination === "tomorrow" ? tomorrowIsoDate() : null,
+        scheduledAt: now,
+        createdAt: now,
+        updatedAt: now,
+        local: true,
+      };
+    },
+    onSuccess: (created) => {
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
+        appendBullet(withToday(prev ?? EMPTY_LOG), created),
+      );
+    },
+  });
+}
+
+type BulletsSnapshot = { previous: BulletLog | undefined };
 
 export function useCompleteBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, Bullet, BulletsSnapshot>({
-    mutationFn: (bullet: Bullet) => markBulletDone(bullet.id),
+    mutationFn: (bullet) =>
+      bullet.local
+        ? Promise.resolve<Bullet>({ ...bullet, signifier: "SIGNIFIER_COMPLETED", updatedAt: new Date().toISOString() })
+        : markBulletDone(bullet.id),
     onMutate: async (bullet) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
-      const previous = queryClient.getQueryData<BulletDayGroup[]>(bulletsQueryKey);
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
+      const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
         prev ? replaceBullet(prev, { ...bullet, signifier: "SIGNIFIER_COMPLETED" }) : prev,
       );
       return { previous };
@@ -79,7 +227,7 @@ export function useCompleteBulletMutation() {
       if (context) queryClient.setQueryData(bulletsQueryKey, context.previous);
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) => (prev ? replaceBullet(prev, updated) : prev));
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? replaceBullet(prev, updated) : prev));
     },
   });
 }
@@ -87,11 +235,14 @@ export function useCompleteBulletMutation() {
 export function useCancelBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, Bullet, BulletsSnapshot>({
-    mutationFn: (bullet: Bullet) => cancelBullet(bullet.id),
+    mutationFn: (bullet) =>
+      bullet.local
+        ? Promise.resolve<Bullet>({ ...bullet, signifier: "SIGNIFIER_CANCELLED", updatedAt: new Date().toISOString() })
+        : cancelBullet(bullet.id),
     onMutate: async (bullet) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
-      const previous = queryClient.getQueryData<BulletDayGroup[]>(bulletsQueryKey);
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
+      const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
         prev ? replaceBullet(prev, { ...bullet, signifier: "SIGNIFIER_CANCELLED" }) : prev,
       );
       return { previous };
@@ -100,7 +251,7 @@ export function useCancelBulletMutation() {
       if (context) queryClient.setQueryData(bulletsQueryKey, context.previous);
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) => (prev ? replaceBullet(prev, updated) : prev));
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? replaceBullet(prev, updated) : prev));
     },
   });
 }
@@ -111,17 +262,9 @@ export function useMigrateBulletMutation() {
     mutationFn: (vars: { bullet: Bullet; target: MigrateTarget }) => migrateBullet(vars.bullet.id),
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
-      const previous = queryClient.getQueryData<BulletDayGroup[]>(bulletsQueryKey);
-      const now = new Date().toISOString();
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
-        prev
-          ? moveToToday(prev, {
-              ...vars.bullet,
-              scheduledDate: todayIsoDate(),
-              scheduledAt: now,
-              updatedAt: now,
-            })
-          : prev,
+      const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
+        prev ? placeBullet(prev, vars.bullet, vars.target) : prev,
       );
       return { previous };
     },
@@ -129,7 +272,18 @@ export function useMigrateBulletMutation() {
       if (context) queryClient.setQueryData(bulletsQueryKey, context.previous);
     },
     onSuccess: (migrated) => {
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) => (prev ? moveToToday(prev, migrated) : prev));
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? putBullet(prev, migrated) : prev));
+    },
+  });
+}
+
+// TODO(backend): переносы в «Завтра»/предстоящее и обратно пока живут только в кэше прототипа.
+export function useLocalMoveBulletMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<Bullet, unknown, { bullet: Bullet; target: MigrateTarget }>({
+    mutationFn: async ({ bullet, target }) => movedBullet(bullet, target, new Date().toISOString()),
+    onSuccess: (moved) => {
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? putBullet(prev, moved) : prev));
     },
   });
 }
@@ -142,8 +296,8 @@ export function useUpdateBulletMutation() {
     mutationFn: async ({ bullet, edit }) => ({ ...bullet, ...edit, updatedAt: new Date().toISOString() }),
     onMutate: async ({ bullet, edit }) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
-      const previous = queryClient.getQueryData<BulletDayGroup[]>(bulletsQueryKey);
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
+      const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
         prev ? replaceBullet(prev, { ...bullet, ...edit }) : prev,
       );
       return { previous };
@@ -152,16 +306,9 @@ export function useUpdateBulletMutation() {
       if (context) queryClient.setQueryData(bulletsQueryKey, context.previous);
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) => (prev ? replaceBullet(prev, updated) : prev));
+      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? replaceBullet(prev, updated) : prev));
     },
   });
-}
-
-// Где стояла удалённая запись — чтобы «Вернуть» поставил её на то же место.
-interface RemovedBullet {
-  bullet: Bullet;
-  day: string;
-  index: number;
 }
 
 interface PendingRemoval extends RemovedBullet {
@@ -170,38 +317,9 @@ interface PendingRemoval extends RemovedBullet {
 
 const UNDO_DELAY_MS = 5000;
 
-function removeBullet(days: BulletDayGroup[], id: string): { days: BulletDayGroup[]; removed?: RemovedBullet } {
-  const today = todayIsoDate();
-  let removed: RemovedBullet | undefined;
-  const next = days
-    .map((day) => {
-      const index = day.bullets.findIndex((b) => b.id === id);
-      if (index === -1) return day;
-      removed = { bullet: day.bullets[index], day: day.day, index };
-      return { ...day, bullets: day.bullets.filter((b) => b.id !== id) };
-    })
-    // опустевший прошлый день убираем, как при переносе — сервер пустых групп не отдаёт
-    .filter((day) => day.day === today || day.bullets.length > 0);
-  return { days: next, removed };
-}
-
-function restoreBullet(days: BulletDayGroup[], removed: RemovedBullet): BulletDayGroup[] {
-  if (!days.some((day) => day.day === removed.day)) {
-    // дни идут от нового к старому
-    const at = days.findIndex((day) => day.day < removed.day);
-    const group = { day: removed.day, bullets: [removed.bullet] };
-    return at === -1 ? [...days, group] : [...days.slice(0, at), group, ...days.slice(at)];
-  }
-  return days.map((day) => {
-    if (day.day !== removed.day) return day;
-    const bullets = [...day.bullets];
-    bullets.splice(Math.min(removed.index, bullets.length), 0, removed.bullet);
-    return { ...day, bullets };
-  });
-}
-
 // Удаление сразу уходит на сервер; несколько секунд Undo может отправить отдельный запрос
 // восстановления. При новом удалении окно Undo для предыдущей записи закрывается.
+// Локальные булеты прототипа удаляются и возвращаются только в кэше.
 export function useDeleteBulletWithUndo() {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRemoval | null>(null);
@@ -224,25 +342,27 @@ export function useDeleteBulletWithUndo() {
       setError(null);
 
       void queryClient.cancelQueries({ queryKey: bulletsQueryKey });
-      const days = queryClient.getQueryData<BulletDayGroup[]>(bulletsQueryKey);
-      if (!days) return;
-      const { days: next, removed } = removeBullet(days, bullet.id);
+      const log = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
+      if (!log) return;
+      const { log: next, removed } = removeFromLog(log, bullet.id);
       if (!removed) return;
       queryClient.setQueryData(bulletsQueryKey, next);
 
       const pendingRemoval: PendingRemoval = { ...removed, deletePromise: Promise.resolve(false) };
       pendingRef.current = pendingRemoval;
       setPending(pendingRemoval);
-      pendingRemoval.deletePromise = deleteBulletRequest(bullet.id)
-        .then(() => true)
-        .catch(() => {
-          queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
-            prev ? restoreBullet(prev, pendingRemoval) : prev,
-          );
-          setError("delete");
-          if (pendingRef.current === pendingRemoval) settle();
-          return false;
-        });
+      pendingRemoval.deletePromise = removed.bullet.local
+        ? Promise.resolve(true)
+        : deleteBulletRequest(bullet.id)
+            .then(() => true)
+            .catch(() => {
+              queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
+                prev ? restoreToLog(prev, pendingRemoval) : prev,
+              );
+              setError("delete");
+              if (pendingRef.current === pendingRemoval) settle();
+              return false;
+            });
       timerRef.current = setTimeout(settle, UNDO_DELAY_MS);
     },
     [queryClient, settle],
@@ -259,9 +379,11 @@ export function useDeleteBulletWithUndo() {
     void (async () => {
       try {
         if (!(await removed.deletePromise)) return;
-        await restoreBulletRequest(removed.bullet.id);
-        queryClient.setQueryData<BulletDayGroup[]>(bulletsQueryKey, (prev) =>
-          prev ? restoreBullet(prev, removed) : prev,
+        if (!removed.bullet.local) {
+          await restoreBulletRequest(removed.bullet.id);
+        }
+        queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
+          prev ? restoreToLog(prev, removed) : prev,
         );
         settle();
       } catch {

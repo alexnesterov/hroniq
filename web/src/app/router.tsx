@@ -3,7 +3,7 @@ import { Navigate, Outlet, createRootRouteWithContext, createRoute, createRouter
 import { sessionQuery } from "@/entities/session";
 import { authFlowQuery, ensureSettingsFlow } from "@/features/auth-flow";
 import { AuthErrorPage, AuthFlowFailed } from "@/pages/auth-error";
-import { JournalPage, bulletsQuery } from "@/pages/journal";
+import { JournalPage, TomorrowPage, bulletsQuery } from "@/pages/journal";
 import { LoginPage } from "@/pages/login";
 import { RecoveryPage } from "@/pages/recovery";
 import { SettingsPage } from "@/pages/settings";
@@ -43,16 +43,17 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   // шрифтов document.fonts.load разрешается сразу, так что на переходах это бесплатно.
   loader: () => waitForFonts(),
   component: Outlet,
-  notFoundComponent: () => <Navigate to="/" />,
+  notFoundComponent: () => <Navigate to="/today" />,
 });
 
-const journalRoute = createRoute({
+// «сегодня» живёт на /today, как «завтра» — на /tomorrow; корень ведёт туда же
+const todayRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/",
-  beforeLoad: async ({ context, location }) => {
+  path: "/today",
+  beforeLoad: async ({ context }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery);
     if (!session) {
-      throw redirect({ to: "/login", search: { return_to: location.href === "/" ? undefined : location.href } });
+      throw redirect({ to: "/login", search: {} });
     }
   },
   // prefetch, а не ensure: ошибку загрузки записей показывает сама страница
@@ -60,10 +61,32 @@ const journalRoute = createRoute({
   component: JournalPage,
 });
 
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  beforeLoad: () => {
+    throw redirect({ to: "/today", replace: true });
+  },
+});
+
+const tomorrowRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/tomorrow",
+  beforeLoad: async ({ context, location }) => {
+    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    if (!session) {
+      throw redirect({ to: "/login", search: { return_to: location.href } });
+    }
+  },
+  // prefetch, а не ensure: ошибку загрузки записей показывает сама страница
+  loader: ({ context }) => context.queryClient.prefetchQuery(bulletsQuery),
+  component: TomorrowPage,
+});
+
 // Залогиненному на страницах входа/регистрации делать нечего.
 const guestOnly = async ({ context }: { context: RouterContext }) => {
   const session = await context.queryClient.ensureQueryData(sessionQuery);
-  if (session) throw redirect({ to: "/" });
+  if (session) throw redirect({ to: "/today" });
 };
 
 const loginRoute = createRoute({
@@ -121,7 +144,7 @@ const errorRoute = createRoute({
   component: AuthErrorPage,
 });
 
-const routeTree = rootRoute.addChildren([journalRoute, loginRoute, registrationRoute, recoveryRoute, settingsRoute, errorRoute]);
+const routeTree = rootRoute.addChildren([indexRoute, todayRoute, tomorrowRoute, loginRoute, registrationRoute, recoveryRoute, settingsRoute, errorRoute]);
 
 export function createAppRouter(queryClient: QueryClient) {
   return createRouter({

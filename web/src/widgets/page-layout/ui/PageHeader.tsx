@@ -23,7 +23,7 @@ export function PageHeader({ title, showLegend = false }: PageHeaderProps) {
     <header className="page__header">
       <h1 className="page__brand">
         {/* логотип ведёт в журнал (гостя оттуда guard отправит на вход) */}
-        <Link to="/" className="page__home" aria-label="hroniq — в журнал">
+        <Link to="/today" className="page__home" aria-label="hroniq — в журнал">
           <Logo size="compact" />
         </Link>
         <span className="visually-hidden">: {title}</span>

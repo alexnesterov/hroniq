@@ -1,14 +1,23 @@
 import { request } from "@/shared/api";
-import type { Bullet, BulletDayGroup, CreateBulletRequest } from "../model/bullet";
+import type { Bullet, BulletDayGroup, BulletLog, CreateBulletRequest } from "../model/bullet";
 
-export async function listBullets(): Promise<BulletDayGroup[]> {
+const byScheduledAt = (a: Bullet, b: Bullet) =>
+  new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+
+export async function listBullets(): Promise<BulletLog> {
   const bullets = await request<Bullet[]>("/bullets");
 
   // Group bullets by the date the entry is scheduled for. This is a date-only
   // value from the API, so it must not be reconstructed from createdAt/timezone.
+  // Bullets without a date belong to the backlog (future log).
   const dayGroups = new Map<string, Bullet[]>();
+  const backlog: Bullet[] = [];
   for (const bullet of bullets) {
     const dayKey = bullet.scheduledDate;
+    if (dayKey == null) {
+      backlog.push(bullet);
+      continue;
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) continue;
 
     if (!dayGroups.has(dayKey)) {
@@ -21,12 +30,12 @@ export async function listBullets(): Promise<BulletDayGroup[]> {
   const sortedDays = Array.from(dayGroups.keys()).sort((a, b) => b.localeCompare(a));
 
   // Sort bullets within each scheduled day by scheduled time ascending.
-  return sortedDays.map((day) => ({
+  const days: BulletDayGroup[] = sortedDays.map((day) => ({
     day,
-    bullets: dayGroups.get(day)!.sort((a, b) =>
-      new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
-    ),
+    bullets: dayGroups.get(day)!.sort(byScheduledAt),
   }));
+
+  return { days, backlog: backlog.sort(byScheduledAt) };
 }
 
 export async function createBullet(req: CreateBulletRequest): Promise<Bullet> {

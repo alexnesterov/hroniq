@@ -8,7 +8,10 @@ export type Signifier =
   | 'SIGNIFIER_COMPLETED'
   | 'SIGNIFIER_CANCELLED';
 
-export type MigrateTarget = 'today';
+export type MigrateTarget = 'today' | 'tomorrow' | 'backlog';
+
+// куда создаётся локальный булет прототипа future log
+export type LocalDestination = 'tomorrow' | 'backlog';
 
 // как entity.MaxBulletContentLength в journal
 export const MAX_CONTENT_LENGTH = 200;
@@ -18,10 +21,13 @@ export interface Bullet {
   kind: Kind;
   signifier: Signifier;
   content: string;
-  scheduledDate: string;
+  // null — булет из бэклога (future log), не привязан к дню
+  scheduledDate: string | null;
   scheduledAt: string;
   createdAt: string;
   updatedAt: string;
+  // создан в UI-прототипе и живёт только в кэше, на сервер не уходит
+  local?: boolean;
 }
 
 // правка открытой записи: текст и тип
@@ -41,4 +47,10 @@ export interface CreateBulletRequest {
 export interface BulletDayGroup {
   day: string; // YYYY-MM-DD
   bullets: Bullet[];
+}
+
+// Кэш журнала: дни с датой и бэклог (future log) — булеты без даты.
+export interface BulletLog {
+  days: BulletDayGroup[];
+  backlog: Bullet[];
 }

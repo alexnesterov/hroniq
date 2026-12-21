@@ -10,7 +10,7 @@ export function LoginPage() {
   // повторный вход перед сменой пароля: регистрация и восстановление тут не к месту
   if (refresh) {
     return (
-      <AuthLayout title="подтвердите вход" footer={<Link to="/">← в журнал</Link>}>
+      <AuthLayout title="подтвердите вход" footer={<Link to="/today">← в журнал</Link>}>
         <AuthFlowForm key={flowId} kind="login" flowId={flowId} returnTo={returnTo} refresh submitLabel="Подтвердить" />
       </AuthLayout>
     );
