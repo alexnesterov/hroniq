@@ -10,8 +10,8 @@ function trimTrailingPunctuation(url: string): string {
   let trimmed = match[0];
   let core = url.slice(0, url.length - trimmed.length);
 
-  // Keep a single closing paren that balances an opening one inside the URL
-  // itself, e.g. https://en.wikipedia.org/wiki/Foo_(disambiguation).
+  // Оставляем одну закрывающую скобку, если она уравновешивает открывающую внутри
+  // самого URL, например https://en.wikipedia.org/wiki/Foo_(disambiguation).
   if (trimmed.startsWith(")")) {
     const opens = (core.match(/\(/g) ?? []).length;
     const closes = (core.match(/\)/g) ?? []).length;

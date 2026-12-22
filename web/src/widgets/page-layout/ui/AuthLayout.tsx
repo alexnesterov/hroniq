@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { PageLayout } from "./PageLayout";
 
 interface AuthLayoutProps {
-  // Видимого заголовка нет — какая это страница, говорит кнопка; title остаётся для скринридеров.
+  // Видимого заголовка нет: какая это страница, говорит кнопка, а title остаётся для скринридеров.
   title: string;
   children: ReactNode;
   footer?: ReactNode;

@@ -1,5 +1,5 @@
-// Ory Kratos через same-origin прокси gateway (/auth/*). Browser-flow в JSON-режиме:
-// Kratos не редиректит, а отвечает JSON, cookie сессии и CSRF ставит на наш origin.
+// Ory Kratos через same-origin прокси gateway (/auth/*). Browser-flow работает в JSON-режиме:
+// Kratos не делает редирект, а отвечает JSON; cookie сессии и CSRF ставятся на наш origin.
 import {
   Configuration,
   FrontendApi,
@@ -37,13 +37,13 @@ const ory = new FrontendApi(
   new Configuration({
     basePath: "/auth",
     credentials: "include",
-    // без Accept: application/json Kratos отвечает на browser-flow редиректом, а не JSON
+    // Без Accept: application/json Kratos отвечает на browser-flow редиректом, а не JSON.
     headers: { Accept: "application/json" },
   }),
 );
 
-// группы узлов формы, которые мы рендерим: общий CSRF и нужный метод. В settings группу profile
-// (смена email) не показываем — только пароль.
+// Группы узлов формы, которые рендерим: общий CSRF и нужный метод. В settings группу profile
+// (смена email) скрываем — показываем только пароль.
 const RENDERED_GROUPS: Record<AuthFlowKind, Set<string>> = {
   login: new Set(["default", "password"]),
   registration: new Set(["default", "password"]),
@@ -51,7 +51,7 @@ const RENDERED_GROUPS: Record<AuthFlowKind, Set<string>> = {
   settings: new Set(["default", "password"]),
 };
 
-// сообщения о просроченном flow (Kratos их шлёт сам в этих случаях; дублируем при пересоздании)
+// Сообщения о просроченном flow (Kratos шлёт их сам в этих случаях; дублируем при пересоздании).
 const FLOW_EXPIRED: Record<AuthFlowKind, FlowMessage> = {
   login: { id: 4010001, text: "The login flow expired", type: "error" },
   registration: { id: 4040001, text: "The registration flow expired", type: "error" },
@@ -75,7 +75,7 @@ function toMessage(text: UiText): FlowMessage {
 }
 
 function toFieldType(name: string, type: string): FlowFieldType {
-  // hidden первым: refresh-вход отдаёт identifier скрытым — он не должен стать полем ввода
+  // hidden проверяем первым: refresh-вход отдаёт identifier скрытым, и он не должен стать полем ввода.
   if (type === "submit" || type === "hidden") return type;
   if (name === "identifier" || name === "traits.email" || name === "email") return "email";
   if (type === "password") return type;
@@ -128,7 +128,7 @@ export async function logout(): Promise<void> {
     const { logout_token } = await ory.createBrowserLogoutFlow();
     await ory.updateLogoutFlow({ token: logout_token });
   } catch (err) {
-    // сессии уже нет — считаем, что вышли
+    // Сессии уже нет — считаем, что вышли.
     if (status(err) === 401) return;
     throw err;
   }
@@ -160,8 +160,8 @@ function getExistingFlow(kind: AuthFlowKind, id: string): Promise<KratosFlow> {
   }
 }
 
-// flowId — когда Kratos сам отправил браузер на ui_url с ?flow=<id>; просроченный или чужой flow
-// заменяем новым.
+// flowId приходит, когда Kratos сам отправил браузер на ui_url с ?flow=<id>.
+// Просроченный или чужой flow заменяем новым.
 export async function createFlow(kind: AuthFlowKind, flowId?: string, options?: CreateFlowOptions): Promise<AuthFlow> {
   if (flowId) {
     try {
@@ -174,8 +174,8 @@ export async function createFlow(kind: AuthFlowKind, flowId?: string, options?: 
   return createNewFlow(kind, options);
 }
 
-// После верного кода recovery Kratos выдаёт сессию и ведёт на settings-flow: либо 422
-// browser_location_change_required с URL, либо continue_with show_settings_ui. Переводим в путь SPA.
+// После верного кода recovery Kratos выдаёт сессию и ведёт на settings-flow: отвечает 422
+// browser_location_change_required с URL или continue_with show_settings_ui. Превращаем это в путь SPA.
 function settingsPathFromUrl(url: string): string | null {
   const id = new URL(url, window.location.origin).searchParams.get("flow");
   return id ? `/settings?flow=${encodeURIComponent(id)}` : null;
@@ -192,7 +192,7 @@ async function submitRecovery(flowId: string, values: Record<string, string>): P
     updateRecoveryFlowBody: {
       method: "code",
       csrf_token: values.csrf_token,
-      // шаг 1 — email; шаг 2 — code, а кнопка «отправить ещё раз» (submit с name=email) — снова email
+      // Шаг 1 — email, шаг 2 — code; кнопка «отправить ещё раз» (submit с name=email) снова отправляет email.
       ...(values.code !== undefined && values[SUBMITTER] !== "email" ? { code: values.code } : { email: values.email ?? "" }),
     },
   });
@@ -205,7 +205,7 @@ async function submitSettings(flowId: string, values: Record<string, string>): P
     flow: flowId,
     updateSettingsFlowBody: { method: "password", csrf_token: values.csrf_token, password: values.password ?? "" },
   });
-  // успех — тот же flow в state success с сообщением «изменения сохранены»
+  // Успех — тот же flow в state success с сообщением «изменения сохранены».
   return { ok: false, flow: toAuthFlow("settings", flow) };
 }
 
@@ -239,19 +239,19 @@ export async function submitFlow(
   } catch (err) {
     const body = await responseBody(err);
 
-    // смена пароля в старой сессии — нужен повторный вход (проверяем до общего 403 = CSRF)
+    // Смена пароля в старой сессии требует повторного входа. Проверяем это раньше общего 403 (CSRF).
     if (isNeedsPrivilegedSessionError(body)) throw new SessionRefreshRequired();
-    // recovery: код принят, Kratos просит открыть settings-flow
+    // Recovery: код принят, Kratos просит открыть settings-flow.
     if (kind === "recovery" && isBrowserLocationChangeRequired(body) && body.redirect_browser_to) {
       const to = settingsPathFromUrl(body.redirect_browser_to);
       if (to) return { ok: "redirect", to };
     }
 
-    // 400 с flow внутри — ошибки валидации/неверный пароль, показываем их в форме
+    // 400 с flow внутри — ошибки валидации или неверный пароль; показываем их в форме.
     if (status(err) === 400 && isFlow(body)) return { ok: false, flow: toAuthFlow(kind, body) };
-    // уже вошли (например, в соседней вкладке) — для пользователя это успех
+    // Уже вошли (например, в соседней вкладке) — для пользователя это успех.
     if (isSessionAlreadyAvailable(body)) return { ok: true };
-    // flow истёк (410) или сломан CSRF (403) — начинаем заново с понятным сообщением
+    // Flow истёк (410) или сломан CSRF (403) — начинаем заново с понятным сообщением.
     if (status(err) === 410 || status(err) === 403) {
       const fresh = await createNewFlow(kind, options);
       return { ok: false, flow: { ...fresh, messages: [FLOW_EXPIRED[kind]] } };

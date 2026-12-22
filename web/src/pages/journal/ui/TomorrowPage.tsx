@@ -18,7 +18,7 @@ const EMPTY_LOG: BulletLog = { days: [], backlog: [] };
 
 const TOMORROW_MIGRATE_TARGETS: MigrateTarget[] = ['today', 'backlog'];
 
-// Вкладка «Завтра» прототипа future log: конкретный завтрашний день и бессрочный бэклог.
+// Вкладка «Завтра» прототипа future log: завтрашний день и бессрочный бэклог.
 export function TomorrowPage() {
   const { data: log = EMPTY_LOG, isPending, isFetching, isError: listError } = useBulletsQuery();
   const localMoveMutation = useLocalMoveBulletMutation();
@@ -38,7 +38,7 @@ export function TomorrowPage() {
 
   const moveBullet = useCallback(
     (bullet: Bullet, target: MigrateTarget) => {
-      // прототип: переносы из «Завтра» и предстоящего живут только в кэше
+      // Прототип: переносы из «Завтра» и предстоящего живут только в кэше.
       setError(null);
       localMoveMutation.mutate({ bullet, target });
     },

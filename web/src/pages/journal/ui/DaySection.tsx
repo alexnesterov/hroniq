@@ -10,7 +10,7 @@ interface DaySectionProps {
   date: string;
   bullets: Bullet[];
   migrateTargets: MigrateTarget[];
-  // если задано — под списком форма создания записи в эту зону
+  // Если задано, под списком показывается форма создания записи в эту зону.
   formDestination?: FormDestination;
   emptyText?: string;
   onComplete: (bullet: Bullet) => void;

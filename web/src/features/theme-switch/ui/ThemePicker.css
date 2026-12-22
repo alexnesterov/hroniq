@@ -1,4 +1,4 @@
-/* цвета страницы — до того, как образцы ниже переопределят --accent и --paper-line у себя */
+/* Цвета страницы сохраняем до того, как образцы ниже переопределят --accent и --paper-line у себя. */
 .theme-picker {
   --page-accent: var(--accent);
   --page-line: var(--paper-line);
@@ -22,8 +22,9 @@
   gap: 8px;
 }
 
-/* Каждый образец задаёт свои токены, LogoMark внутри красится ими сам
-   (точка — --accent, росчерк — currentColor). Цвета — константы вкусов из app/styles/catppuccin.css, у «Paper» — из index.css. */
+/* Каждый образец задаёт свои токены, и LogoMark внутри красится ими сам
+   (точка — --accent, росчерк — currentColor). Цвета — константы вкусов из app/styles/catppuccin.css,
+   у «Paper» — из index.css. */
 .theme-picker__option--latte {
   --paper: var(--ctp-latte-base);
   --ink: var(--ctp-latte-text);
@@ -71,12 +72,12 @@
   border-radius: 50%;
   color: var(--ink);
   background: var(--paper);
-  /* граница — от токенов страницы (не образца), чтобы кружок читался на любом фоне меню */
+  /* Граница — от токенов страницы, а не образца, чтобы кружок читался на любом фоне меню. */
   box-shadow: inset 0 0 0 1px var(--page-line);
 }
 
 /* Темы по системе — светлая половина слева, тёмная справа:
-   точка ложится на светлую часть, росчерк — на тёмную */
+   точка ложится на светлую часть, росчерк — на тёмную. */
 .theme-picker__option--paper {
   --ink: #ece7de;
   --accent: #b3432f;

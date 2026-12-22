@@ -29,10 +29,10 @@ interface LineStrike {
   width: number;
 }
 
-// Open/completed rows: a mark (icon or complete-button) plus title.
-// The mark is a plain flex sibling of the title, aligned to the top of the
-// row via .log-line__entry's `align-items: flex-start` — which is the first
-// line's top for any number of wrapped lines, no measurement needed.
+// Открытые и выполненные строки: знак (иконка или кнопка выполнения) и текст.
+// Знак — обычный flex-сосед текста; align-items: flex-start в .log-line__entry
+// прижимает его к верху строки, то есть к первой строке текста, сколько бы
+// строк ни было. Измерять ничего не нужно.
 function OpenEntry({
   content,
   Mark,
@@ -62,10 +62,10 @@ function OpenEntry({
   );
 }
 
-// Cancelled rows additionally need a strike drawn over each wrapped line of
-// the title (a single absolutely-positioned line can't follow wrapped
-// text), so — unlike OpenEntry — this one does need to measure the title's
-// line boxes via Range.getClientRects().
+// В отменённых строках нужно зачеркнуть каждую строку заголовка: одна
+// абсолютно спозиционированная линия не повторяет переносы текста. Поэтому,
+// в отличие от OpenEntry, здесь приходится измерять строки текста через
+// Range.getClientRects().
 function CancelledEntry({ content, KindMark }: { content: string; KindMark: () => ReactElement }) {
   const entryRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -87,8 +87,7 @@ function CancelledEntry({ content, KindMark }: { content: string; KindMark: () =
 
       setStrikes(
         lineRects.map((rect, i) => {
-          // First line starts at the signifier mark; wrapped continuation
-          // lines start where the text itself resumes.
+          // Первая линия идёт от знака; продолжения — от начала текста.
           const left = i === 0 ? 0 : rect.left - entryRect.left;
           const right = rect.right - entryRect.left;
           return {
@@ -134,7 +133,7 @@ interface BulletListProps {
   onCancel: (bullet: Bullet) => void;
   onEdit: (bullet: Bullet, edit: BulletEdit) => void;
   onDelete: (bullet: Bullet) => void;
-  // id записи в правке; управляет страница, чтобы карточка была открыта одна
+  // id записи в правке. Управляет страница: так открыта только одна карточка.
   editingId: string | null;
   onEditingChange: (id: string | null) => void;
 }
@@ -182,8 +181,8 @@ export function BulletList({
   return (
     <ul className="log-lines">
       {bullets.map((bullet) => {
-        // only cancelled rows are dimmed (under their strike); completed ones
-        // stay full ink — the cross mark alone says they're done
+        // Приглушаем только отменённые строки — под их зачёркиванием. Выполненные
+        // остаются полным цветом: крестик сам говорит, что дело сделано.
         const cancelled = bullet.signifier === "SIGNIFIER_CANCELLED";
         const isOpen = bullet.signifier === "SIGNIFIER_OPEN";
         const canComplete = bullet.kind === "KIND_TASK" && isOpen;
@@ -196,7 +195,7 @@ export function BulletList({
         const editing = editingId === bullet.id;
 
         const actions: LineAction[] = [];
-        // менять можно только открытую запись: выполненная и отменённая — уже история
+        // Изменять можно только открытую запись: выполненная и отменённая — уже история.
         if (features.bulletEdit && canCancel) {
           actions.push({ key: "edit", label: "Изменить", onSelect: () => onEditingChange(bullet.id) });
         }
@@ -262,7 +261,7 @@ export function BulletList({
                 <ul className="log-line__menu-list" role="menu" aria-label="Действия с записью">
                   {actions.map((action, i) => (
                     <Fragment key={action.key}>
-                      {/* разрушительное действие — отдельной группой под линией */}
+                      {/* Разрушительное действие — отдельной группой под линией. */}
                       {action.danger && i > 0 && <li role="separator" className="log-line__menu-separator" />}
                       <li
                         role="menuitem"

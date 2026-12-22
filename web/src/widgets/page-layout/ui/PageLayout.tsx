@@ -3,7 +3,7 @@ import { PageHeader } from "./PageHeader";
 import "./PageLayout.css";
 
 interface PageLayoutProps {
-  // название страницы для скринридеров (видимого заголовка нет — логотип и есть h1)
+  // Название страницы для скринридеров: видимого заголовка нет, его роль играет логотип.
   title: string;
   showLegend?: boolean;
   children: ReactNode;

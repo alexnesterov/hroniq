@@ -1,6 +1,6 @@
 import { AuthLayout } from "@/widgets/page-layout";
 
-// errorComponent маршрутов входа/регистрации: flow не удалось создать.
+// errorComponent маршрутов авторизации: flow не удалось создать.
 export function AuthFlowFailed() {
   return (
     <AuthLayout title="ошибка входа">

@@ -1,4 +1,4 @@
-/* меню аккаунта в шапке: первая буква email в рукописном кружке, по клику — email и действия */
+/* Меню аккаунта в шапке: первая буква email в рукописном кружке, по клику — email и действия. */
 .account__toggle {
   position: relative;
   anchor-name: --account;
@@ -45,8 +45,8 @@
   text-transform: lowercase;
 }
 
-/* popover живёт в top layer; absolute — от начала документа, поэтому едет вместе со страницей.
-   Фолбэк — правый край колонки .page; где есть anchor positioning — точно под кнопкой. */
+/* Popover живёт в top layer, а absolute считается от начала документа, поэтому едет вместе
+   со страницей. Фолбэк — правый край колонки .page; при поддержке anchor positioning — точно под кнопкой. */
 .account__menu {
   position: absolute;
   inset: auto;
@@ -66,7 +66,7 @@
   box-shadow: 0 8px 24px var(--shadow);
 }
 
-/* display только у открытого: иначе он перебивает display: none, которым браузер прячет popover */
+/* display задаём только открытому: иначе он перебивает display: none, которым браузер прячет popover. */
 .account__menu:popover-open {
   display: flex;
 }
@@ -79,7 +79,7 @@
   }
 }
 
-/* подпись меню: кто вошёл — тише пунктов, отделена чертой */
+/* Подпись меню: кто вошёл — тише пунктов, отделена чертой. */
 .account__email {
   margin: 0 0 4px;
   padding: 6px 10px 10px;
@@ -92,7 +92,7 @@
   white-space: nowrap;
 }
 
-/* пункты — как в меню записи журнала: строка во всю ширину, подсветка при наведении */
+/* Пункты — как в меню записи журнала: строка во всю ширину, подсветка при наведении. */
 .account__link,
 .account__logout {
   display: block;

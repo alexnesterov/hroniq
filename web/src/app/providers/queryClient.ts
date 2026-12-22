@@ -3,7 +3,7 @@ import { ApiError } from "@/shared/api";
 
 const isUnauthorized = (err: unknown) => err instanceof ApiError && err.code === "401";
 
-// onUnauthorized — /api ответил 401: сессия Kratos истекла или вышли в соседней вкладке.
+// onUnauthorized вызывается, когда /api ответил 401: сессия Kratos истекла или пользователь вышел в соседней вкладке.
 export function createQueryClient(onUnauthorized: () => void) {
   const handleError = (err: unknown) => {
     if (isUnauthorized(err)) onUnauthorized();
@@ -14,10 +14,10 @@ export function createQueryClient(onUnauthorized: () => void) {
     mutationCache: new MutationCache({ onError: handleError }),
     defaultOptions: {
       queries: {
-        // данные из loader'а маршрута не перезапрашиваются сразу при монтировании страницы
-        // (с дефолтным 0 был второй GET /api/bullets); мутации обновляют кэш через setQueryData
+        // Loader маршрута уже загрузил данные: без staleTime страница сразу слала бы второй GET /api/bullets.
+        // Мутации обновляют кэш через setQueryData.
         staleTime: 60_000,
-        // 401 повтором не лечится — сразу отдаём ошибку, чтобы увести на вход
+        // 401 не лечится повтором — сразу отдаём ошибку, чтобы увести на вход.
         retry: (failureCount, err) => !isUnauthorized(err) && failureCount < 3,
       },
     },

@@ -1,8 +1,8 @@
-/* Catppuccin 1.8.0 — catppuccin.com/palette, значения из palette.json репозитория catppuccin/palette.
-   --ctp-<flavor>-<color> — все цвета всех вкусов (имена как в официальном @catppuccin/palette/style);
-   --ctp-<color> — тот же цвет активной темы: data-theme на <html> = latte | frappe | macchiato | mocha,
-   или catppuccin — Latte либо Mocha по prefers-color-scheme. Без атрибута тема «Paper» (index.css),
-   и --ctp-<color> не определены. Значения дублируются в index.html (boot-splash, фавикон)
+/* Палитра Catppuccin 1.8.0 (catppuccin.com/palette), значения из palette.json репозитория catppuccin/palette.
+   --ctp-<flavor>-<color> — цвета всех вкусов (имена как в @catppuccin/palette/style);
+   --ctp-<color> — цвет активной темы: data-theme на <html> = latte | frappe | macchiato | mocha,
+   а catppuccin — Latte или Mocha по prefers-color-scheme. Без атрибута действует тема «Paper» (index.css),
+   и --ctp-<color> не определены. Те же значения продублированы в index.html (сплэш, фавикон)
    и в образцах features/theme-switch. */
 
 :root {
@@ -209,7 +209,7 @@
   color-scheme: dark;
 }
 
-/* Latte и Mocha ещё раз — в режиме catppuccin по системной теме (внизу файла) */
+/* Mocha — последняя явная тема. Latte и Mocha для режима catppuccin по системной теме — в @media-блоках ниже. */
 :root[data-theme="mocha"] {
   --ctp-rosewater: var(--ctp-mocha-rosewater);
   --ctp-flamingo: var(--ctp-mocha-flamingo);

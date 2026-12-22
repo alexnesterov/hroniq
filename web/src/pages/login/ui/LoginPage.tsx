@@ -7,7 +7,7 @@ const route = getRouteApi("/login");
 export function LoginPage() {
   const { flow: flowId, return_to: returnTo, refresh } = route.useSearch();
 
-  // повторный вход перед сменой пароля: регистрация и восстановление тут не к месту
+  // Повторный вход перед сменой пароля: регистрация и восстановление здесь ни к чему.
   if (refresh) {
     return (
       <AuthLayout title="подтвердите вход" footer={<Link to="/today">← в журнал</Link>}>

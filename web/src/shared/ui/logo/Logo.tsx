@@ -2,12 +2,12 @@ import { LogoMark } from "./LogoMark";
 import "./Logo.css";
 
 interface LogoProps {
-  // compact — колонтитул журнала, full — страницы входа, где логотип главный.
+  // compact — колонтитул журнала; full — страницы входа, где логотип главный.
   size?: "compact" | "full";
 }
 
 // Знак стоит перед словом, как bullet перед записью.
-// Пометка «preview» — статус продукта: пока он сырой. Убрать, когда выйдет из превью.
+// Пометка «preview» сообщает статус продукта: он ещё сырой. Убрать, когда выйдет из превью.
 export function Logo({ size = "full" }: LogoProps) {
   return (
     <span className={`logo logo--${size}`}>

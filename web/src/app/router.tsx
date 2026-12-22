@@ -21,7 +21,7 @@ interface AuthSearch {
 }
 
 interface LoginSearch extends AuthSearch {
-  // повторный вход при живой сессии (Kratos требует его перед сменой пароля)
+  // Повторный вход при живой сессии: Kratos требует его перед сменой пароля.
   refresh?: boolean;
 }
 
@@ -38,19 +38,19 @@ const validateLoginSearch = (search: Record<string, unknown>): LoginSearch => ({
 });
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
-  // любая страница впервые показывается уже с Caveat/Golos, без подмены системного шрифта
-  // (шрифты Google подключены с display=swap); пока ждём — сплэш из index.html. Для уже загруженных
-  // шрифтов document.fonts.load разрешается сразу, так что на переходах это бесплатно.
+  // Ждём Caveat/Golos до показа страницы, чтобы системный шрифт не подменился на глазах
+  // (Google Fonts подключает их с display=swap). Пока шрифты грузятся, виден сплэш из index.html.
+  // Уже загруженные шрифты document.fonts.load возвращает сразу, поэтому переходы это не замедляет.
   loader: () => waitForFonts(),
   component: Outlet,
   notFoundComponent: () => <Navigate to="/today" />,
 });
 
-// как ensureQueryData: берём кэш при наличии, в сеть идём только без данных
+// Как ensureQueryData: берём кэш, если он есть, и идём в сеть только без данных.
 const ensureSession = (context: RouterContext) =>
   context.queryClient.query({ ...sessionQuery, staleTime: "static" });
 
-// «сегодня» живёт на /today, как «завтра» — на /tomorrow; корень ведёт туда же
+// «Сегодня» живёт на /today, «завтра» — на /tomorrow; корень / ведёт на /today.
 const todayRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/today",
@@ -60,7 +60,7 @@ const todayRoute = createRoute({
       throw redirect({ to: "/login", search: {} });
     }
   },
-  // prefetch, а не ensure: ошибку загрузки записей показывает сама страница
+  // prefetch, а не ensure: ошибку загрузки записей показывает сама страница.
   loader: ({ context }) => context.queryClient.query(bulletsQuery).catch(noop),
   component: JournalPage,
 });
@@ -82,12 +82,12 @@ const tomorrowRoute = createRoute({
       throw redirect({ to: "/login", search: { return_to: location.href } });
     }
   },
-  // prefetch, а не ensure: ошибку загрузки записей показывает сама страница
+  // prefetch, а не ensure: ошибку загрузки записей показывает сама страница.
   loader: ({ context }) => context.queryClient.query(bulletsQuery).catch(noop),
   component: TomorrowPage,
 });
 
-// Залогиненному на страницах входа/регистрации делать нечего.
+// Гостевые страницы: вход, регистрация, восстановление. Залогиненного с них уводим в журнал.
 const guestOnly = async ({ context }: { context: RouterContext }) => {
   const session = await ensureSession(context);
   if (session) throw redirect({ to: "/today" });
@@ -97,7 +97,7 @@ const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
   validateSearch: validateLoginSearch,
-  // повторный вход (refresh) — как раз для залогиненного
+  // Повторный вход (refresh) нужен как раз залогиненному.
   beforeLoad: ({ context, search }) => (search.refresh ? undefined : guestOnly({ context })),
   loaderDeps: ({ search }) => ({ flow: search.flow, refresh: search.refresh ?? false }),
   loader: ({ context, deps }) => context.queryClient.query(authFlowQuery("login", deps.flow, deps.refresh)),
@@ -154,11 +154,11 @@ export function createAppRouter(queryClient: QueryClient) {
   return createRouter({
     routeTree,
     context: { queryClient },
-    // соседняя страница грузится по наведению на ссылку — к клику она уже готова
+    // Соседняя страница грузится при наведении на ссылку — к клику она уже готова.
     defaultPreload: "intent",
-    // свежесть данных решает TanStack Query, роутер всегда зовёт loader (повтор берётся из кэша)
+    // Свежесть данных решает TanStack Query: роутер всегда зовёт loader, а повторный запрос берётся из кэша.
     defaultPreloadStaleTime: 0,
-    // переход внутри SPA затянулся дольше секунды — тоже сплэш
+    // Если переход внутри SPA идёт дольше секунды, показываем сплэш.
     defaultPendingComponent: Splash,
   });
 }

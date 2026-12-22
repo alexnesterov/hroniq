@@ -8,11 +8,11 @@ type BulletDestination = "today" | LocalDestination;
 interface BulletFormProps {
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  // куда попадёт запись: сегодня — через API, «Завтра»/предстоящее — локально, в кэш прототипа
+  // Куда попадёт запись: «сегодня» — через API, «Завтра» и предстоящее — локально, в кэш прототипа.
   destination?: BulletDestination;
 }
 
-// expanded управляет страница: на ней открыта максимум одна карточка — создания или правки
+// expanded задаёт страница: открыта может быть только одна карточка — создания или правки.
 export function BulletForm({ expanded, onExpandedChange, destination = "today" }: BulletFormProps) {
   const createMutation = useCreateBulletMutation();
   const createLocalMutation = useCreateLocalBulletMutation();

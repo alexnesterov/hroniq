@@ -3,8 +3,8 @@ interface UndoToastProps {
   isRestoring: boolean;
 }
 
-// Плашка после удаления: пока она видна, запись можно вернуть. Время показа задаёт
-// useDeleteBulletWithUndo — плашка исчезает вместе с его таймером.
+// Плашка после удаления: пока она видна, запись можно вернуть.
+// Плашку скрывает таймер useDeleteBulletWithUndo.
 export function UndoToast({ onUndo, isRestoring }: UndoToastProps) {
   return (
     <div className="undo-toast" role="status">
