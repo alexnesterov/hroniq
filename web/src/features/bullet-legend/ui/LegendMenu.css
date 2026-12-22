@@ -51,6 +51,8 @@
   top: 60px;
   right: calc(max(0px, (100vw - 640px) / 2) + 24px + 40px + 40px);
   display: none;
+  /* иначе WebKit (iOS Safari) растягивает auto-строки grid на всю высоту вьюпорта */
+  align-content: start;
   gap: 7px;
   min-width: 220px;
   max-width: calc(100vw - 32px);
