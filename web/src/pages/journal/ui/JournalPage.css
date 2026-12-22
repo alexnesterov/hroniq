@@ -569,15 +569,15 @@ button.log-line__mark:hover {
 }
 
 .log-line__title a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-underline-offset: 2px;
+  color: var(--link);
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 1px;
 }
 
 .log-line__title a:hover,
 .log-line__title a:focus-visible {
-  color: var(--accent-strong);
+  text-decoration-line: underline;
 }
 
 .log-line__menu {
