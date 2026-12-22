@@ -11,6 +11,8 @@
   /* «Ручка» sapphire: этим цветом написан заголовок «предстоящее». В Catppuccin это
      цвет из палитры, в Paper — приглушённый аналог. */
   --ink-sapphire: #2e718c;
+  /* Ссылки в записях: в Catppuccin — --ctp-blue, в Paper — приглушённый аналог. */
+  --link: #33548c;
   /* Вкладки журнала: плашка-переключатель на мягкой подложке. */
   --tab-track: color-mix(in srgb, var(--ink) 6%, var(--paper));
   --tab-active-bg: var(--paper);
@@ -45,6 +47,7 @@
     --accent-strong: #ec9a83;
     --done: #8fae7d;
     --ink-sapphire: #7fb9d4;
+    --link: #8eaad8;
     --tab-active-bg: color-mix(in srgb, var(--ink) 10%, var(--paper));
     --line-strength: 8%;
     color-scheme: dark;
@@ -63,6 +66,7 @@
   --accent-strong: color-mix(in srgb, var(--accent) 75%, var(--paper));
   --done: var(--ctp-green);
   --ink-sapphire: var(--ctp-sapphire);
+  --link: var(--ctp-blue);
   --tab-track: var(--ctp-surface0);
   --tab-active-bg: var(--ctp-surface1);
   --shadow: var(--ctp-crust);
