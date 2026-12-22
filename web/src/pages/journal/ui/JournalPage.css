@@ -126,7 +126,7 @@
 .day__head-day {
   font-family: var(--font-hand);
   font-style: normal;
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--ink-hand);
 }
@@ -134,8 +134,8 @@
 .day__head-weekday {
   font-family: var(--font-hand);
   font-style: normal;
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-hand);
