@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query";
+import { noop, type QueryClient } from "@tanstack/react-query";
 import { Navigate, Outlet, createRootRouteWithContext, createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { sessionQuery } from "@/entities/session";
 import { authFlowQuery, ensureSettingsFlow } from "@/features/auth-flow";
@@ -46,18 +46,22 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: () => <Navigate to="/today" />,
 });
 
+// как ensureQueryData: берём кэш при наличии, в сеть идём только без данных
+const ensureSession = (context: RouterContext) =>
+  context.queryClient.query({ ...sessionQuery, staleTime: "static" });
+
 // «сегодня» живёт на /today, как «завтра» — на /tomorrow; корень ведёт туда же
 const todayRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/today",
   beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    const session = await ensureSession(context);
     if (!session) {
       throw redirect({ to: "/login", search: {} });
     }
   },
   // prefetch, а не ensure: ошибку загрузки записей показывает сама страница
-  loader: ({ context }) => context.queryClient.prefetchQuery(bulletsQuery),
+  loader: ({ context }) => context.queryClient.query(bulletsQuery).catch(noop),
   component: JournalPage,
 });
 
@@ -73,19 +77,19 @@ const tomorrowRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/tomorrow",
   beforeLoad: async ({ context, location }) => {
-    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    const session = await ensureSession(context);
     if (!session) {
       throw redirect({ to: "/login", search: { return_to: location.href } });
     }
   },
   // prefetch, а не ensure: ошибку загрузки записей показывает сама страница
-  loader: ({ context }) => context.queryClient.prefetchQuery(bulletsQuery),
+  loader: ({ context }) => context.queryClient.query(bulletsQuery).catch(noop),
   component: TomorrowPage,
 });
 
 // Залогиненному на страницах входа/регистрации делать нечего.
 const guestOnly = async ({ context }: { context: RouterContext }) => {
-  const session = await context.queryClient.ensureQueryData(sessionQuery);
+  const session = await ensureSession(context);
   if (session) throw redirect({ to: "/today" });
 };
 
@@ -96,7 +100,7 @@ const loginRoute = createRoute({
   // повторный вход (refresh) — как раз для залогиненного
   beforeLoad: ({ context, search }) => (search.refresh ? undefined : guestOnly({ context })),
   loaderDeps: ({ search }) => ({ flow: search.flow, refresh: search.refresh ?? false }),
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(authFlowQuery("login", deps.flow, deps.refresh)),
+  loader: ({ context, deps }) => context.queryClient.query(authFlowQuery("login", deps.flow, deps.refresh)),
   errorComponent: AuthFlowFailed,
   component: LoginPage,
 });
@@ -107,7 +111,7 @@ const registrationRoute = createRoute({
   validateSearch: validateAuthSearch,
   beforeLoad: guestOnly,
   loaderDeps: ({ search }) => ({ flow: search.flow }),
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(authFlowQuery("registration", deps.flow)),
+  loader: ({ context, deps }) => context.queryClient.query(authFlowQuery("registration", deps.flow)),
   errorComponent: AuthFlowFailed,
   component: RegistrationPage,
 });
@@ -118,7 +122,7 @@ const recoveryRoute = createRoute({
   validateSearch: validateAuthSearch,
   beforeLoad: guestOnly,
   loaderDeps: ({ search }) => ({ flow: search.flow }),
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(authFlowQuery("recovery", deps.flow)),
+  loader: ({ context, deps }) => context.queryClient.query(authFlowQuery("recovery", deps.flow)),
   errorComponent: AuthFlowFailed,
   component: RecoveryPage,
 });
@@ -128,7 +132,7 @@ const settingsRoute = createRoute({
   path: "/settings",
   validateSearch: (search: Record<string, unknown>): { flow?: string } => ({ flow: optionalString(search.flow) }),
   beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    const session = await ensureSession(context);
     if (!session) throw redirect({ to: "/login", search: { return_to: "/settings" } });
   },
   loaderDeps: ({ search }) => ({ flow: search.flow }),
