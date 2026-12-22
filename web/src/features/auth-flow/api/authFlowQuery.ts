@@ -20,5 +20,6 @@ export function ensureSettingsFlow(queryClient: QueryClient, flowId?: string): P
   if (queryClient.getQueryData(query.queryKey)?.state === "success") {
     queryClient.removeQueries({ queryKey: query.queryKey, exact: true });
   }
-  return queryClient.ensureQueryData(query);
+  // staleTime: "static" — взять закэшированный flow при наличии, как раньше ensureQueryData
+  return queryClient.query({ ...query, staleTime: "static" });
 }
