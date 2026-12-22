@@ -7,7 +7,7 @@ import {
 } from "../api/bulletsQueries";
 import type { Bullet, BulletEdit } from "./bullet";
 
-// Действия над булетом, общие для ленты дней и вкладки «Завтра»:
+// Действия над записью, общие для ленты дней и вкладки «Завтра»:
 // complete, cancel, правка и удаление с Undo.
 export function useBulletActions() {
   const completeMutation = useCompleteBulletMutation();

@@ -21,7 +21,7 @@ const EMPTY_LOG: BulletLog = { days: [], backlog: [] };
 const STAGGER_STEP_MS = 70;
 const MAX_STAGGER_INDEX = 3;
 
-// куда можно перенести открытый булет из ленты дней
+// Куда можно перенести запись из ленты дней.
 function migrateTargetsFor(isToday: boolean): MigrateTarget[] {
   if (!features.futureLog) {
     return isToday ? [] : ['today'];
@@ -60,7 +60,7 @@ export function JournalPage() {
         );
         return;
       }
-      // прототип future log: переносы в «Завтра»/предстоящее живут только в кэше
+      // Прототип future log: переносы в «Завтра» и предстоящее живут только в кэше.
       setError(null);
       localMoveMutation.mutate({ bullet, target });
     },
@@ -78,13 +78,13 @@ export function JournalPage() {
     ? 'не удалось загрузить записи'
     : error ?? deleteErrorMessage;
 
-  // шрифты ждёт корневой loader, записи — loader маршрута; сюда попадаем, только если
-  // записей в кэше всё же нет (например, prefetch ещё не успел)
+  // Шрифты ждёт корневой loader, записи — loader маршрута. Сюда попадаем, только если
+  // записей в кэше всё-таки нет (например, prefetch ещё не успел).
   if (isPending) {
     return <Splash />;
   }
 
-  // завтрашний день живёт во вкладке «Завтра», в ленте его не дублируем
+  // Завтрашний день показывает вкладка «Завтра», в ленте его не дублируем.
   const days = features.futureLog ? log.days.filter((day) => day.day <= today) : log.days;
 
   return (

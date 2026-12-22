@@ -11,7 +11,7 @@ interface BulletEditorProps {
   inputLabel: string;
   submitLabel: string;
   submitting?: boolean;
-  // после успешной отправки вернуть поля к начальным (форма создания остаётся открытой)
+  // После успешной отправки вернуть поля к начальным значениям (форма создания остаётся открытой).
   resetOnSubmit?: boolean;
   errorMessage: (err: unknown) => string;
   onSubmit: (content: string, kind: Kind) => void | Promise<void>;
@@ -19,7 +19,7 @@ interface BulletEditorProps {
 }
 
 // Карточка записи: строка текста, выбор типа и кнопки «отменить»/«отправить».
-// Одна и та же для создания (BulletForm) и для правки строки (BulletList).
+// Одна карточка для создания (BulletForm) и правки строки (BulletList).
 export function BulletEditor({
   initialContent = "",
   initialKind = "KIND_TASK",
@@ -36,8 +36,8 @@ export function BulletEditor({
   const [kind, setKind] = useState<Kind>(initialKind);
   const [typeOpen, setTypeOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // растёт после каждой успешной отправки: локальная мутация резолвится в микротасках,
-  // submitting не успевает отрендериться, и эффект фокуса сам по себе не перезапустится
+  // Растёт после каждой успешной отправки: локальная мутация завершается в микротасках,
+  // submitting не успевает отрендериться, и эффект фокуса сам не перезапустится.
   const [submittedTick, setSubmittedTick] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const typeRef = useRef<HTMLDivElement>(null);
@@ -63,7 +63,7 @@ export function BulletEditor({
     };
   }, [typeOpen]);
 
-  // фокус при открытии и после отправки (на время запроса поле выключено)
+  // Фокус при открытии и после отправки (пока идёт запрос, поле выключено).
   useEffect(() => {
     if (submitting) return;
     inputRef.current?.focus();

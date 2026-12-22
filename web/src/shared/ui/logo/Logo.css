@@ -15,7 +15,7 @@
   stroke-linecap: round;
 }
 
-/* всё в em — размер задаёт font-size модификатора */
+/* Всё в em — размер задаёт font-size модификатора. */
 .logo {
   display: inline-flex;
   align-items: baseline;
@@ -27,7 +27,7 @@
   color: var(--ink);
 }
 
-/* знак на базовой линии слова: svg без baseline, поэтому сдвигаем вручную */
+/* Знак на базовой линии слова: у svg нет baseline, поэтому сдвигаем вручную. */
 .logo__mark {
   width: 1.6em;
   height: 0.64em;
@@ -42,7 +42,7 @@
   color: var(--ink-soft);
 }
 
-/* между записью (24px) и заголовком дня (32px) */
+/* Между записью (24px) и заголовком дня (32px). */
 .logo--compact {
   font-size: 28px;
   color: var(--ink-hand);

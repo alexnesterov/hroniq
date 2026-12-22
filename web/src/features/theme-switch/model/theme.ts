@@ -1,6 +1,6 @@
 // Тема — атрибут data-theme на <html>. «Paper» — без атрибута, «Catppuccin» — Latte или Mocha;
 // обе светлые или тёмные по prefers-color-scheme.
-// Ключ и список тем дублируются inline-скриптом в index.html (он ставит тему до отрисовки).
+// Ключ хранения и список тем дублирует inline-скрипт в index.html: он ставит тему до отрисовки.
 export const THEMES = [
   { id: "paper", label: "Paper" },
   { id: "catppuccin", label: "Catppuccin" },
@@ -35,6 +35,6 @@ export function applyTheme(theme: Theme) {
       localStorage.setItem(STORAGE_KEY, theme);
     }
   } catch {
-    // тема уже применена к <html> выше, не сохранилась только на следующий раз
+    // Тема уже применена к <html> выше; в localStorage она не сохранилась только на следующий раз.
   }
 }

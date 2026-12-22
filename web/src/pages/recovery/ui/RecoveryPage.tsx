@@ -5,7 +5,7 @@ import { AuthLayout } from "@/widgets/page-layout";
 
 const route = getRouteApi("/recovery");
 
-// Шаг 1 — email, шаг 2 — код из письма; после верного кода Kratos ведёт на /settings.
+// Шаг 1 — email, шаг 2 — код из письма. После верного кода Kratos ведёт на /settings.
 const submitLabel = (flow: AuthFlow) => (flow.state === "choose_method" ? "Отправить код" : "Продолжить");
 
 export function RecoveryPage() {

@@ -9,7 +9,7 @@ interface AuthFlowFormProps {
   flowId?: string;
   returnTo?: string;
   refresh?: boolean;
-  // функция — когда текст кнопки зависит от шага flow (recovery: email → код)
+  // Функция — когда текст кнопки зависит от шага flow (recovery: email → код).
   submitLabel: string | ((flow: AuthFlow) => string);
   aside?: ReactNode;
   doneContent?: ReactNode;
@@ -28,9 +28,9 @@ export function AuthFlowForm({ kind, flowId, returnTo, refresh, submitLabel, asi
         pending={submit.isPending}
         onSubmit={(values) => submit.mutate(values)}
       />
-      {/* сплэш — только вход/регистрация: они уходят в журнал, который грузится заметно. Recovery и
-          settings остаются на странице или переходят на лёгкую /settings — там сплэш лишь мигал бы;
-          пока идёт отправка и переход, кнопки неактивны (мутация pending до конца onSuccess) */}
+      {/* Сплэш — только для входа и регистрации: они уходят в журнал, который заметно грузится.
+          Recovery и settings остаются на странице или переходят на лёгкую /settings, где сплэш
+          только мигал бы. Пока идёт отправка и переход, кнопки неактивны: мутация pending до конца onSuccess. */}
       {(kind === "login" || kind === "registration") && (submit.isPending || entering) && <Splash />}
     </>
   );

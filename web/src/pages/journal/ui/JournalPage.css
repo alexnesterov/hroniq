@@ -1,4 +1,4 @@
-/* background sync — a quiet corner pulse, never part of the page flow */
+/* Индикатор фоновой синхронизации: тихий пульс в углу, вне потока страницы. */
 
 .sync-indicator {
   position: fixed;
@@ -30,9 +30,9 @@
   }
 }
 
-/* journal tabs: сегодня | завтра — компактный переключатель на мягкой подложке,
-   в стиле карточек и меню приложения: активная вкладка — как вырезанная из бумаги
-   плашка с лёгкой тенью, печатный Golos (это интерфейс, а не рукопись) */
+/* Вкладки журнала «сегодня | завтра»: компактный переключатель на мягкой подложке,
+   в стиле карточек и меню приложения. Активная вкладка — как вырезанная из бумаги
+   плашка с лёгкой тенью; шрифт печатный Golos, это интерфейс, а не рукопись. */
 
 .journal-tabs {
   display: flex;
@@ -73,7 +73,7 @@
   outline-offset: 2px;
 }
 
-/* the feed — today's open page on top, filled pages below, like flipping a notebook */
+/* Лента: сверху сегодняшняя открытая страница, ниже заполненные — как при перелистывании тетради. */
 
 .days {
   display: flex;
@@ -87,8 +87,8 @@
   gap: 4px;
 }
 
-/* each .day is its own stacking context (the rise animation leaves a
-   transform), so an open row menu would sit under the next day — lift it */
+/* Каждый .day — свой stacking context (анимация rise оставляет transform),
+   поэтому открытое меню строки ушло бы под следующий день — поднимаем его. */
 .day:has(.scribble--type-open),
 .day:has(.scribble-card--type-open),
 .day:has(.log-line.is-picking) {
@@ -113,7 +113,7 @@
   }
 }
 
-/* one header style for every day — nothing marks today as special */
+/* Заголовок дня везде одинаковый: сегодня ничем не выделяется. */
 
 .day__head {
   display: flex;
@@ -122,7 +122,7 @@
   margin-bottom: 6px;
 }
 
-/* the day head is handwritten, like the entries under it */
+/* Заголовок дня рукописный, как и записи под ним. */
 .day__head-day {
   font-family: var(--font-hand);
   font-style: normal;
@@ -142,20 +142,20 @@
 }
 
 /* «предстоящее» — не ещё один день, а коллекция без даты: заголовок тише даты,
-   а перед зоной больше воздуха — как перед новой страницей */
+   а перед зоной больше воздуха — как перед новой страницей. */
 
 .day--future {
   margin-top: 10px;
 }
 
-/* цветом — только рукописный заголовок, как будто его написали другим пером;
-   кнопки и «+» остаются интерфейсными, в общем акценте */
+/* Цветом выделен только рукописный заголовок — будто написанный другим пером;
+   кнопки и «+» остаются интерфейсными, в общем акценте. */
 .day--future .day__head-day {
   font-size: 28px;
   color: var(--ink-sapphire);
 }
 
-/* collapsed capture line — a plain "+" prompt until clicked */
+/* Свёрнутая строка создания: обычная подсказка «+», пока по ней не кликнули. */
 
 .scribble-trigger {
   display: flex;
@@ -179,7 +179,7 @@
 
 .scribble-trigger__mark {
   flex-shrink: 0;
-  /* same 16px mark + 12px gap as .log-line, so the prompt sits in the list's columns */
+  /* Те же 16px знака и 12px зазора, что в .log-line: подсказка выровнена по колонкам списка. */
   width: 16px;
   text-align: center;
   font-family: var(--font-body);
@@ -189,7 +189,7 @@
   color: var(--accent);
 }
 
-/* capture card — expanded form: title line + type pill + actions */
+/* Карточка создания: строка текста, выбор типа и кнопки действий. */
 
 .scribble-card {
   position: relative;
@@ -367,7 +367,7 @@
   color: var(--danger);
 }
 
-/* type dropdown menu — opens under the type pill in the capture card */
+/* Меню типа: открывается под кнопкой типа в карточке создания. */
 
 .scribble__type-menu {
   position: absolute;
@@ -422,7 +422,7 @@
   font-weight: 500;
 }
 
-/* rapid-logged lines — plain ruled entries, no card chrome */
+/* Быстрые записи: простые строки на линейке, без карточного оформления. */
 
 .log-lines {
   list-style: none;
@@ -437,9 +437,9 @@
   padding: 20px 2px;
 }
 
-/* пустая зона списка — ровно в высоту одной строки записи (24px рукописной
-   строки + 2px паддинга), чтобы карточка создания под списком не прыгала,
-   когда на месте подсказки появляется первая запись */
+/* Пустая зона списка высотой ровно в одну строку записи (24px рукописной
+   строки + 2px паддинга): карточка создания под списком не прыгает,
+   когда на месте подсказки появляется первая запись. */
 .log-state--empty {
   margin: 0;
   padding: 2px 2px;
@@ -465,7 +465,7 @@
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  /* centred on the first 24px × 1 handwritten line */
+  /* Центр первой рукописной строки (24px × 1). */
   margin-top: 4px;
   color: var(--ink);
   border: none;
@@ -548,8 +548,8 @@ button.log-line__mark:hover {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  /* entries are handwritten; Caveat runs small, so 24px reads like the
-     16px interface text. It has no italic, so keep it upright */
+  /* Записи рукописные. Caveat мелкий по начертанию, поэтому 24px читается как
+     16px интерфейсного текста. Курсива в нём нет — оставляем прямое начертание. */
   font-family: var(--font-hand);
   font-weight: 400;
   font-style: normal;
@@ -584,11 +584,11 @@ button.log-line__mark:hover {
   position: relative;
   flex-shrink: 0;
   align-self: flex-start;
-  /* centred on the first 24px × 1 handwritten line, like the mark */
+  /* Центр первой рукописной строки, как у знака. */
   margin-top: 1px;
-  /* Reserved even when a row has no actions, so the title's available
-     width — and therefore how many lines it wraps to — stays the same
-     across signifier changes instead of reflowing the rows below it. */
+  /* Ширина зарезервирована даже у строк без действий: доступная ширина
+     заголовка и число переносов не меняются при смене статуса, и строки
+     ниже не перескакивают. */
   width: 22px;
   height: 22px;
 }
@@ -664,13 +664,13 @@ button.log-line__mark:hover {
   background: var(--paper-line);
 }
 
-/* разрушительное действие (сейчас только «Удалить») — красным и отдельно от остальных;
-   «Отменить» — обычное действие нотации, зачёркивает запись, поэтому цвета текста */
+/* Разрушительное действие (сейчас только «Удалить») — красным и отдельно от остальных.
+   «Отменить» — обычное действие нотации: оно зачёркивает запись, поэтому цвета текста. */
 .log-line__menu-option--danger {
   color: var(--danger);
 }
 
-/* та же ширина, что у подсветки пунктов; с gap списка (2px) — по 5px воздуха сверху и снизу */
+/* Та же ширина, что у подсветки пунктов; с gap списка 2px это даёт по 5px воздуха сверху и снизу. */
 .log-line__menu-separator {
   height: 1px;
   margin: 3px 0;
@@ -682,7 +682,7 @@ button.log-line__mark:hover {
 }
 
 /* «Вернуть» после удаления — внизу по центру колонки, в цветах бумаги;
-   индикатор синхронизации остаётся в правом углу */
+   индикатор синхронизации остаётся в правом углу. */
 .undo-toast {
   position: fixed;
   left: 50%;

@@ -18,7 +18,7 @@ interface BacklogSectionProps {
   animationDelay: number;
 }
 
-// Бессрочный список «предстоящее» (Future Log): булеты без даты.
+// Бессрочный список «предстоящее» (Future Log): записи без даты.
 export function BacklogSection({
   bullets,
   onComplete,

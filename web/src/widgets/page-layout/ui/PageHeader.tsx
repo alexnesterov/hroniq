@@ -7,13 +7,13 @@ import { AccountMenu } from "./AccountMenu";
 import "./PageLayout.css";
 
 interface PageHeaderProps {
-  // название страницы для скринридеров (видимого заголовка нет — логотип и есть h1)
+  // Название страницы для скринридеров: видимого заголовка нет, его роль играет логотип.
   title: string;
   showLegend?: boolean;
 }
 
 // Колонтитул тетради — один на все страницы: тихий бренд слева, тема и аккаунт справа.
-// Меню аккаунта — когда есть сессия (журнал, смена пароля, повторный вход, ошибка).
+// Меню аккаунта показывается только с сессией (журнал, смена пароля, повторный вход, ошибка).
 export function PageHeader({ title, showLegend = false }: PageHeaderProps) {
   const { data: session } = useSession();
   const router = useRouter();
@@ -22,7 +22,7 @@ export function PageHeader({ title, showLegend = false }: PageHeaderProps) {
   return (
     <header className="page__header">
       <h1 className="page__brand">
-        {/* логотип ведёт в журнал (гостя оттуда guard отправит на вход) */}
+        {/* Логотип ведёт в журнал; гостя оттуда guard отправит на вход. */}
         <Link to="/today" className="page__home" aria-label="hroniq — в журнал">
           <Logo size="compact" />
         </Link>

@@ -1,4 +1,4 @@
-// bullet-journal style day head: "7.11 сб"
+// Заголовок дня в духе Bullet Journal: «7.11 сб».
 const WEEKDAY_FORMAT = new Intl.DateTimeFormat("ru-RU", { weekday: "short" });
 
 export function todayIsoDate(): string {
@@ -7,7 +7,7 @@ export function todayIsoDate(): string {
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-// завтрашняя дата в той же UTC-шкале, что и todayIsoDate
+// Завтрашняя дата в той же UTC-шкале, что и todayIsoDate.
 export function tomorrowIsoDate(): string {
   return new Date(Date.now() + MS_PER_DAY).toISOString().slice(0, 10);
 }

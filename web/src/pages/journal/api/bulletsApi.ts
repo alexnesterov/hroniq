@@ -7,9 +7,9 @@ const byScheduledAt = (a: Bullet, b: Bullet) =>
 export async function listBullets(): Promise<BulletLog> {
   const bullets = await request<Bullet[]>("/bullets");
 
-  // Group bullets by the date the entry is scheduled for. This is a date-only
-  // value from the API, so it must not be reconstructed from createdAt/timezone.
-  // Bullets without a date belong to the backlog (future log).
+  // Группируем записи по дате, на которую они запланированы. API отдаёт только
+  // дату (YYYY-MM-DD), поэтому её нельзя восстановить из createdAt и часового пояса.
+  // Записи без даты попадают в бэклог (future log).
   const dayGroups = new Map<string, Bullet[]>();
   const backlog: Bullet[] = [];
   for (const bullet of bullets) {
@@ -26,10 +26,10 @@ export async function listBullets(): Promise<BulletLog> {
     dayGroups.get(dayKey)!.push(bullet);
   }
 
-  // Sort days descending (newest first)
+  // Дни — от новых к старым.
   const sortedDays = Array.from(dayGroups.keys()).sort((a, b) => b.localeCompare(a));
 
-  // Sort bullets within each scheduled day by scheduled time ascending.
+  // Внутри дня — по времени планирования по возрастанию.
   const days: BulletDayGroup[] = sortedDays.map((day) => ({
     day,
     bullets: dayGroups.get(day)!.sort(byScheduledAt),

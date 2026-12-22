@@ -8,14 +8,14 @@ import { createQueryClient } from './providers/queryClient'
 import { createAppRouter } from './router'
 
 const queryClient = createQueryClient(() => {
-  // сессии больше нет: guard страницы входа пропустит, журнал не вернёт обратно
+  // Сессия сброшена: guard /login не отправит обратно в журнал.
   queryClient.setQueryData(sessionQuery.queryKey, null)
   void router.navigate({ to: '/login', search: {} })
 })
 const router = createAppRouter(queryClient)
 
-// статический сплэш из index.html убираем, когда первая страница уже нарисована
-// (onResolved — после загрузки данных/шрифтов в loader'ах и коммита в DOM)
+// Убираем статический сплэш из index.html, когда первая страница уже нарисована:
+// onResolved срабатывает после загрузки данных и шрифтов в loader'ах и коммита в DOM.
 const unsubscribe = router.subscribe('onResolved', () => {
   document.getElementById('boot-splash')?.remove()
   unsubscribe()

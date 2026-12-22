@@ -6,7 +6,7 @@ export type AuthFlowKind = "login" | "registration" | "recovery" | "settings";
 export type FlowMessageType = "error" | "info" | "success";
 
 export interface FlowMessage {
-  // id сообщения Kratos (https://www.ory.sh/docs/kratos/concepts/ui-messages) — по нему переводим
+  // id сообщения Kratos (https://www.ory.sh/docs/kratos/concepts/ui-messages): по нему переводим текст.
   id: number;
   text: string;
   type: FlowMessageType;
@@ -20,7 +20,7 @@ export interface FlowField {
   value?: string;
   required?: boolean;
   autocomplete?: string;
-  // текст Kratos у submit-узла (для вторичных кнопок, например «отправить код ещё раз»)
+  // Текст Kratos у submit-узла (для вторичных кнопок, например «отправить код ещё раз»).
   label?: string;
   messages: FlowMessage[];
 }
@@ -28,24 +28,24 @@ export interface FlowField {
 export interface AuthFlow {
   id: string;
   kind: AuthFlowKind;
-  // flow.state Kratos: recovery — choose_method / sent_email / passed_challenge, settings — show_form / success
+  // flow.state Kratos: recovery — choose_method / sent_email / passed_challenge, settings — show_form / success.
   state?: string;
   fields: FlowField[];
   messages: FlowMessage[];
 }
 
-// ключ в values формы: name нажатой submit-кнопки (во flow их может быть несколько)
+// Ключ в values формы: name нажатой submit-кнопки (во flow их может быть несколько).
 export const SUBMITTER = "$submitter";
 
-// redirect — flow продолжается на другой странице SPA (recovery → /settings?flow=<id>)
+// redirect — flow продолжается на другой странице SPA (recovery → /settings?flow=<id>).
 export type SubmitResult = { ok: true } | { ok: false; flow: AuthFlow } | { ok: "redirect"; to: string };
 
 export interface CreateFlowOptions {
-  // только для login: повторный вход при живой сессии (перед сменой пароля)
+  // Только для login: повторный вход при живой сессии (перед сменой пароля).
   refresh?: boolean;
 }
 
-// Kratos требует свежий вход перед сменой пароля (privileged_session_max_age)
+// Kratos требует свежий вход перед сменой пароля (privileged_session_max_age).
 export class SessionRefreshRequired extends Error {
   constructor() {
     super("session refresh required");

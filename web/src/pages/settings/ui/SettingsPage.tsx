@@ -26,7 +26,7 @@ export function SettingsPage() {
   );
 }
 
-// Сохранено — как закрытая задача в журнале: «×» и запись от руки.
+// Сохранено — как закрытая задача в журнале: «×» и рукописная запись.
 function PasswordChanged() {
   return (
     <div className="password-changed" role="status">

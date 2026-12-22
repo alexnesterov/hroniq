@@ -1,4 +1,4 @@
-/* Кнопка и popover — как у меню аккаунта (pages/journal/ui/JournalPage.css .account__*) */
+/* Кнопка и popover — как у меню аккаунта (widgets/page-layout/ui/AccountMenu.css). */
 .theme-menu__toggle {
   --page-line: var(--paper-line);
   position: relative;
@@ -43,8 +43,8 @@
   height: 16px;
 }
 
-/* popover живёт в top layer; фолбэк — левее кнопки аккаунта (32px + 8px зазор) у правого края
-   колонки .page; где есть anchor positioning — точно под кнопкой */
+/* Popover живёт в top layer. Фолбэк — левее кнопки аккаунта (32px + 8px зазор) у правого края
+   колонки .page; при поддержке anchor positioning — точно под кнопкой. */
 .theme-menu__popover {
   position: absolute;
   inset: auto;

@@ -19,7 +19,7 @@ const placeholders: Record<AuthFlowKind, Record<string, string>> = {
   settings: { password: "новый пароль, от 8 символов" },
 };
 
-// вторичные submit-кнопки flow (основная — name=method); текст Kratos — запасной
+// Вторичные submit-кнопки flow (основная — name=method); текст Kratos — запасной вариант.
 const secondaryLabels: Record<string, string> = {
   email: "Отправить код ещё раз",
 };
@@ -29,9 +29,9 @@ interface FlowFormProps {
   submitLabel: string;
   pending: boolean;
   onSubmit: (values: Record<string, string>) => void;
-  // доп. действие в строке с кнопкой (ссылка «забыли пароль?» на входе)
+  // Доп. действие в строке с кнопкой (ссылка «забыли пароль?» на входе).
   aside?: ReactNode;
-  // что показать вместо формы, когда flow завершён (settings: «пароль изменён»)
+  // Что показать вместо формы, когда flow завершён (settings: «пароль изменён»).
   doneContent?: ReactNode;
 }
 
@@ -42,8 +42,8 @@ export function FlowForm({ flow, submitLabel, pending, onSubmit, aside, doneCont
     new FormData(e.currentTarget).forEach((value, key) => {
       if (typeof value === "string") values[key] = value;
     });
-    // во flow бывает несколько submit-кнопок (recovery: «продолжить» и «отправить ещё раз») —
-    // отправляем ту, что нажали; Enter в поле — основная
+    // Во flow бывает несколько submit-кнопок (в recovery — «продолжить» и «отправить ещё раз»).
+    // Отправляем нажатую; Enter в поле нажимает основную.
     const pressed = (e.nativeEvent as SubmitEvent).submitter;
     const submit =
       submits.find((f) => pressed instanceof HTMLButtonElement && f.name === pressed.name && f.value === pressed.value) ?? primary;
@@ -57,7 +57,7 @@ export function FlowForm({ flow, submitLabel, pending, onSubmit, aside, doneCont
   const submits = flow.fields.filter((f) => f.type === "submit");
   const primary = submits.find((f) => f.name === "method") ?? submits[0];
   const secondary = submits.filter((f) => f !== primary);
-  // settings после сохранения: формы больше нет — только сообщение или doneContent страницы
+  // Settings после сохранения: формы больше нет, остаётся только сообщение или doneContent страницы.
   const done = flow.state === "success";
   const alertTone = flow.messages.some((m) => m.type === "error") ? "error" : "info";
 

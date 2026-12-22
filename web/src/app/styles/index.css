@@ -8,17 +8,17 @@
   --accent: #b3432f;
   --accent-strong: #8f3322;
   --done: #7a8a6f;
-  /* «ручка» sapphire: ею написан заголовок «предстоящее» — в Catppuccin это цвет
-     из палитры, в Paper — приглушённый аналог */
+  /* «Ручка» sapphire: этим цветом написан заголовок «предстоящее». В Catppuccin это
+     цвет из палитры, в Paper — приглушённый аналог. */
   --ink-sapphire: #2e718c;
-  /* вкладки журнала: плашка-переключатель на мягкой подложке */
+  /* Вкладки журнала: плашка-переключатель на мягкой подложке. */
   --tab-track: color-mix(in srgb, var(--ink) 6%, var(--paper));
   --tab-active-bg: var(--paper);
   --shadow: rgb(0 0 0 / 12%);
   --line-strength: 14%;
   color-scheme: light;
 
-  /* производные — одинаково для всех тем */
+  /* Производные токены — одинаковы для всех тем. */
   --danger: var(--accent);
   --paper-line: color-mix(
     in srgb,
@@ -28,7 +28,7 @@
   --ink-hand: var(--ink);
 
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  /* interface reads as print, entries as handwriting (--font-hand) */
+  /* Интерфейс набран печатным шрифтом, записи — рукописным (--font-hand). */
   --font-body: 'Golos Text', system-ui, sans-serif;
   --font-hand: 'Caveat', 'Segoe Script', cursive;
 
@@ -58,8 +58,8 @@
   --ink-soft: var(--ctp-subtext0);
   --accent: var(--ctp-flamingo);
   --danger: var(--ctp-red);
-  /* hover акцентных элементов — темнее, к фону: в тёмных темах акцент по яркости почти равен
-     тексту, и смесь с текстом (как в Latte ниже) hover не видно */
+  /* Hover акцентных элементов — темнее, к цвету фона: в тёмных темах акцент почти равен
+     тексту по яркости, и смесь с текстом (как в Latte ниже) незаметна. */
   --accent-strong: color-mix(in srgb, var(--accent) 75%, var(--paper));
   --done: var(--ctp-green);
   --ink-sapphire: var(--ctp-sapphire);
@@ -69,8 +69,8 @@
   --line-strength: 10%;
 }
 
-/* Latte — единственная светлая: crust почти сливается с base, поэтому тень от text,
-   точки сетки на бумаге — гуще, hover акцента — к тёмному тексту */
+/* Latte — единственная светлая тема: crust почти сливается с base, поэтому тень взята
+   от text, точки сетки на бумаге гуще, а hover акцента идёт к тёмному тексту. */
 :root[data-theme='latte'] {
   --shadow: color-mix(in srgb, var(--ctp-text) 16%, transparent);
   --line-strength: 14%;
@@ -113,7 +113,7 @@ button {
   font-family: inherit;
 }
 
-/* скрыто визуально, доступно скринридерам */
+/* Скрыто визуально, но доступно скринридерам. */
 .visually-hidden {
   position: absolute;
   width: 1px;
