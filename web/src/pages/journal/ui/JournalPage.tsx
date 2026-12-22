@@ -18,6 +18,9 @@ import './JournalPage.css';
 
 const EMPTY_LOG: BulletLog = { days: [], backlog: [] };
 
+const STAGGER_STEP_MS = 70;
+const MAX_STAGGER_INDEX = 3;
+
 // куда можно перенести открытый булет из ленты дней
 function migrateTargetsFor(isToday: boolean): MigrateTarget[] {
   if (!features.futureLog) {
@@ -109,7 +112,7 @@ export function JournalPage() {
                 onDelete={deleteBullet}
                 openEditor={openEditor}
                 onOpenEditorChange={setOpenEditor}
-                animationDelay={index * 70}
+                animationDelay={Math.min(index, MAX_STAGGER_INDEX) * STAGGER_STEP_MS}
               />
             );
           })}
