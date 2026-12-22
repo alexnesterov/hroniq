@@ -1,32 +1,194 @@
-# React + TypeScript + Vite
+# Фронтенд Hroniq
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SPA для ведения Bullet Journal: React 19, TypeScript 6, Vite 8,
+TanStack Router и TanStack Query, [`@ory/client-fetch`](https://www.npmjs.com/package/@ory/client-fetch)
+для Ory Kratos, oxlint. Собранный бандл (`web/dist`) встраивается в бинарник
+`gateway` через `//go:embed all:dist` ([embed.go](embed.go)): SPA и API работают
+на одном origin, без отдельного веб-сервера и CORS.
 
-Currently, two official plugins are available:
+Запуск бэкенда и HTTP API описаны в [корневом README](../README.md) и
+[docs/api-design.md](../docs/api-design.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Запуск и сборка
 
-## React Compiler
+Нужны Node 22 и запущенный `gateway` на `http://localhost:8080`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+cd web
+npm ci
+npm run dev       # Vite на http://localhost:5173; /api и /auth проксируются на localhost:8080
+npm run build     # tsc -b && vite build -> web/dist
+npm run lint      # oxlint
+npm run preview   # статический просмотр web/dist (без прокси /api и /auth)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+В Taskfile из корня есть `task web` (`npm ci && npm run build`) и `task web-lint`.
+
+`gateway` отдаёт SPA только из собранного `web/dist` (в git лежит один
+`dist/.gitkeep`), поэтому фронтенд нужно собрать до запуска или сборки `gateway` —
+иначе SPA не отдастся. В CI (`.github/actions/build-frontend`) и в `Dockerfile`
+(стадия `web-builder`) сборка фронтенда идёт до Go-шагов.
+
+`npm run build` сначала запускает `tsc -b`, поэтому ошибка типов ломает сборку.
+
+## Фичефлаги
+
+Флаги — переменные Vite (`import.meta.env`): они читаются **при сборке** и
+попадают в бандл, поэтому без пересборки значение не изменится. Список — в
+[src/shared/config/features.ts](src/shared/config/features.ts).
+
+| Флаг | Что включает | По умолчанию |
+| --- | --- | --- |
+| `VITE_FF_BULLET_EDIT` | действие «Изменить» у открытой записи и Undo-тост после удаления | выключен |
+| `VITE_FF_FUTURE_LOG` | вкладку «завтра» и future log: завтрашний день, бэклог и переносы между «сегодня», «завтра» и «предстоящим» | выключен |
+
+`npm run dev` включает оба флага через [.env.development](.env.development).
+Прод-сборка оставляет их выключенными; локально флаг включают в `.env.local`
+(не коммитить) или в командной строке:
+
+```sh
+VITE_FF_FUTURE_LOG=true npm run build
+```
+
+Удаление (`DELETE /api/bullets/{id}`) работает независимо от
+`VITE_FF_BULLET_EDIT`. Undo отправляет `POST /api/bullets/{id}/restore`, но
+бэкенд RPC `RestoreBullet` пока не реализует, поэтому восстановление завершится
+ошибкой.
+
+## Маршруты
+
+Роутер собирается кодом в [src/app/router.tsx](src/app/router.tsx), без файловых
+маршрутов. `beforeLoad` проверяет доступ через `sessionQuery`, а `loader`
+загружает данные журнала через `prefetchQuery`; ошибку показывает сама страница.
+
+| Путь | Страница | Доступ |
+| --- | --- | --- |
+| `/` | редирект на `/today` | — |
+| `/today` | журнал: лента дней, создание записей | нужна сессия, иначе `/login` |
+| `/tomorrow` | future log: завтра и бэклог (только с `VITE_FF_FUTURE_LOG`, иначе редирект на `/today`) | нужна сессия, иначе `/login` с `return_to` |
+| `/login` | вход (`?flow=`, `?return_to=`, `?refresh=true`) | только гость; с `refresh=true` — повторный вход залогиненного |
+| `/registration` | регистрация (`?flow=`, `?return_to=`) | только гость |
+| `/recovery` | восстановление пароля по коду из письма (`?flow=`) | только гость |
+| `/settings` | смена пароля (`?flow=` из Kratos) | нужна сессия |
+| `/error` | ошибка Kratos flow (`?id=`) | публичная |
+
+Неизвестный путь ведёт на `/today`, а незалогиненного — на `/login`. Если
+переход по SPA не укладывается в секунду, показывается `Splash`; наведение на
+ссылку заранее подгружает соседнюю страницу (`defaultPreload: "intent"`).
+`safeReturnPath` пропускает `return_to` только как локальный путь — это
+защищает от open redirect.
+
+## Аутентификация
+
+Браузер работает с Kratos только через `gateway` по same-origin пути `/auth/*`
+([src/shared/api/auth/kratos.ts](src/shared/api/auth/kratos.ts)). Клиент
+`FrontendApi` смотрит на `basePath: "/auth"` с `credentials: "include"`;
+browser-flow идут в JSON-режиме (`Accept: application/json`).
+
+- `getSession()` (`toSession`) возвращает identity или `null` на `401`/`403`;
+  `sessionQuery` (`entities/session`) кэширует результат.
+- `loader` маршрута создаёт flow (`login`, `registration`, `recovery`,
+  `settings`), а `AuthFlowForm` (`features/auth-flow`) рисует общую форму.
+  Просроченный или чужой flow (`403`/`404`/`410`) при загрузке заменяется
+  новым; если flow истёк при отправке, форма получает новый flow с сообщением.
+  Ошибки валидации (`400` с flow в теле) показываются прямо в форме.
+- `recovery` идёт в два шага: email → код из письма. После принятого кода
+  Kratos выдаёт сессию и переводит на settings-flow (`/settings?flow=...`), где
+  пользователь задаёт новый пароль.
+- Смена пароля требует привилегированной сессии. Если она устарела, клиент
+  бросает `SessionRefreshRequired`, и приложение уводит на
+  `/login?refresh=true&return_to=/settings`, а после входа возвращает
+  пользователя в настройки.
+- [src/shared/ui/flow-form/messages.ts](src/shared/ui/flow-form/messages.ts)
+  переводит тексты Kratos на русский по id сообщения; неизвестные остаются как
+  есть.
+- Выход (`useLogout`) чистит кэш прошлого пользователя. Если `/api` ответил
+  `401`, `QueryClient` сбрасывает сессию и уводит на `/login` (см.
+  [src/app/providers/queryClient.ts](src/app/providers/queryClient.ts)).
+
+## Данные и кэш
+
+Запросы к API идут через `request` в
+[src/shared/api/request.ts](src/shared/api/request.ts): он разворачивает конверт
+`{ "data": ..., "error": ... }` и бросает `ApiError` с кодом-строкой.
+
+- [src/pages/journal/api/bulletsApi.ts](src/pages/journal/api/bulletsApi.ts)
+  содержит методы `GET/POST /api/bullets`, `complete`, `cancel`, `migrate`,
+  `delete`, `restore`. `GET /api/bullets` отдаёт плоский список; `listBullets`
+  группирует его в `BulletLog`: дни по убыванию `scheduledDate`, внутри дня и
+  бэклога — по возрастанию `scheduledAt`. Записи с `scheduledDate: null`
+  попадают в `backlog`.
+- [src/pages/journal/api/bulletsQueries.ts](src/pages/journal/api/bulletsQueries.ts)
+  определяет `bulletsQuery` (добавляет пустой «сегодняшний» день) и мутации.
+  Создание, выполнение, отмена, перенос и правка обновляют кэш оптимистично и
+  откатываются при ошибке; ответ сервера затем заменяет запись в кэше.
+- Удаление сразу уходит на сервер, а запись исчезает из кэша. В течение 5 секунд
+  `UndoToast` может вернуть её; при следующем удалении окно Undo для предыдущей
+  записи закрывается.
+- Записи UI-прототипа future log (`local: true`) удаляются и восстанавливаются
+  только в кэше и на сервер не уходят.
+
+`QueryClient` задаёт `staleTime: 60_000`, до трёх повторов запроса (кроме
+`401`) и общий обработчик `401` для `QueryCache` и `MutationCache`.
+
+## Прототип future log
+
+Прототип включается флагом `VITE_FF_FUTURE_LOG`.
+
+- Вкладки `JournalTabs` переключают `/today` и `/tomorrow`; лента «сегодня» не
+  дублирует завтрашний день.
+- `/tomorrow` содержит две секции: завтрашний день и бессрочный бэклог
+  («предстоящее»).
+- Создание записи в «завтра» и бэклоге, переносы туда и обратно и правка пока
+  меняют только кэш (`useCreateLocalBulletMutation`,
+  `useLocalMoveBulletMutation`, `useUpdateBulletMutation`); в коде это помечено
+  `TODO(backend)`. На сервер уходит только перенос в «сегодня» (`migrate`).
+
+## Оформление, темы и PWA
+
+- Стили — обычный CSS с CSS-переменными, без UI-библиотеки. Общие токены и
+  тема по умолчанию «Paper» лежат в
+  [src/app/styles/index.css](src/app/styles/index.css), палитры Catppuccin — в
+  [src/app/styles/catppuccin.css](src/app/styles/catppuccin.css).
+- Темы — «Paper» (без `data-theme`, светлая или тёмная по
+  `prefers-color-scheme`) и Catppuccin: «Latte», «Frappé», «Macchiato»,
+  «Mocha». `features/theme-switch` хранит выбор в `localStorage` (`hroniq-theme`)
+  и ставит `data-theme` на `<html>`. Inline-скрипт и стили сплэша в
+  [index.html](index.html) дублируют список тем, чтобы применить её до первой
+  отрисовки; при добавлении темы правьте оба места.
+- Шрифты — Caveat (записи) и Golos Text (интерфейс) с Google Fonts. Корневой
+  loader ждёт их загрузку до 2 секунд (`waitForFonts`), пока показывается
+  сплэш; тот же `Splash` приложение показывает при медленных переходах и
+  загрузке записей.
+- Манифест [public/manifest.json](public/manifest.json), иконки `icon-*.png` и
+  `apple-touch-icon.png` и мета-теги в `index.html` оформляют PWA;
+  сервис-воркера нет.
+
+## Структура
+
+Структура в духе Feature-Sliced Design; алиас `@` ведёт на `src` (см.
+`vite.config.ts` и `tsconfig.app.json`).
+
+```text
+src/
+  app/        точка входа, роутер, QueryClient, стили и токены тем
+  pages/      страницы маршрутов: journal (today/tomorrow), login,
+              registration, recovery, settings, auth-error
+  widgets/    page-layout: каркас страницы, шапка, меню аккаунта, AuthLayout
+  features/   auth-flow, bullet-legend, theme-switch
+  entities/   session: запрос сессии и выход
+  shared/     api (request, Kratos), config (фичефлаги), lib (даты, шрифты,
+              linkify), ui (flow-form, logo, splash)
+```
+
+Новые auth-формы переиспользуют `AuthFlowForm` и `flow-form/messages.ts`;
+подписи и иконки типов записей лежат в `pages/journal/ui/bulletMarks.ts` и
+`bulletIcons.tsx`.
+
+## Линтер и проверки
+
+`npm run lint` запускает oxlint с плагинами `react`, `typescript`, `oxc`
+([.oxlintrc.json](.oxlintrc.json)): `react/rules-of-hooks` — ошибка,
+`react/only-export-components` — предупреждение. CI выполняет только
+`npm run build`, который проверяет типы через `tsc -b`. Автотестов у фронтенда
+пока нет; линтер запускают локально через `npm run lint` или `task web-lint`.
