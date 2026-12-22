@@ -20,7 +20,7 @@ export function LegendMenu() {
         <span role="listitem" className="legend-menu__item"><TaskMark /> задача не выполнена</span>
         <span role="listitem" className="legend-menu__item"><CompletedMark /> задача выполнена</span>
         <span role="listitem" className="legend-menu__item"><EventMark /> событие</span>
-        <span role="listitem" className="legend-menu__item"><NoteMark /> мысли и идеи</span>
+        <span role="listitem" className="legend-menu__item"><NoteMark /> заметки</span>
         <span role="listitem" className="legend-menu__item legend-menu__cancelled">
           <TaskMark />
           <span>отменено</span>
