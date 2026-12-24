@@ -3,6 +3,12 @@
 }
 
 {$SITE_ADDRESS:localhost} {
+  @auth expression {env.SITE_LOGIN} != "" && {env.SITE_PASSWORD_HASH} != ""
+
+  basic_auth @auth {
+    {$SITE_LOGIN} {$SITE_PASSWORD_HASH}
+  }
+
   header {
     -Server
 		X-Content-Type-Options nosniff
