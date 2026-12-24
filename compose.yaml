@@ -15,6 +15,8 @@ services:
     environment:
       CADDY_EMAIL: ${CADDY_EMAIL}
       SITE_ADDRESS: ${SITE_ADDRESS}
+      SITE_LOGIN: ${SITE_LOGIN}
+      SITE_PASSWORD_HASH: ${SITE_PASSWORD_HASH}
       GATEWAY_PORT: ${GATEWAY_PORT:-8080}
     volumes:
       - ./deployments/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
