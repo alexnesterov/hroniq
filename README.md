@@ -83,6 +83,17 @@ URL-encode). Изменить уже созданную роль через `.en
 (`KRATOS_APP_URL`) должен быть на HTTPS — иначе браузер не сохранит Secure-cookie
 сессии.
 
+Caddy включает HTTP Basic Auth, если заданы `SITE_LOGIN` и `SITE_PASSWORD_HASH`.
+Пустые значения выключают проверку пароля. Заполняйте обе переменные или ни одной:
+если задана только одна, Caddyfile не загрузится. Хеш пароля генерируется так:
+
+```sh
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'пароль'
+```
+
+Строку с `$` вставляйте в `.env` как есть — Compose сохраняет её в значении
+переменной без изменений.
+
 ### Observability
 
 Логи собирает отдельный стек в `deployments/observability` (Loki, Alloy, Grafana)
@@ -127,10 +138,16 @@ Go-сервисы читают только переменные окружен�
 Дефолты рассчитаны на запуск на хосте с портами, проброшенными из compose
 (`localhost:5432`, `localhost:50052`, `localhost:4433`); в compose их переопределяет
 `.env` (см. `.env.example`). Kratos читает `deployments/kratos/kratos.yml`, а
-`compose.yaml` переопределяет URL, DSN и секреты переменными `KRATOS_*`.
+`compose.yaml` переопределяет URL, DSN и секреты переменными `KRATOS_*`. Caddy
+читает `deployments/caddy/Caddyfile`; `compose.yaml` передаёт ему `CADDY_EMAIL`,
+`SITE_ADDRESS`, `SITE_LOGIN` и `SITE_PASSWORD_HASH`.
 
 | Сервис  | Переменная                   | Дефолт                                                                        |
 | ------- | ---------------------------- | ----------------------------------------------------------------------------- |
+| caddy   | `CADDY_EMAIL`                | `your@mail.com` (в `.env.example`); email ACME-аккаунта                       |
+|         | `SITE_ADDRESS`               | `localhost` (в `.env.example`); в проде — домен; `http://localhost` отключает TLS |
+|         | `SITE_LOGIN`                 | пусто — Basic Auth выключен (в `.env.example` — `admin`)                      |
+|         | `SITE_PASSWORD_HASH`         | пусто — Basic Auth выключен; bcrypt-хеш из `caddy hash-password`              |
 | gateway | `GATEWAY_ENV`                | `local` (в compose — `${ENVIRONMENT}`)                                        |
 |         | `GATEWAY_PORT`               | `8080`                                                                        |
 |         | `GATEWAY_JOURNAL`            | `localhost:50052`                                                             |
