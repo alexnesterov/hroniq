@@ -27,7 +27,7 @@ const byScheduledAt = (a: Bullet, b: Bullet) =>
 
 function ensureDay(days: BulletLog["days"], day: string): BulletLog["days"] {
   if (days.some((group) => group.day === day)) return days;
-  // дни идут от нового к старому
+  // Дни идут от нового к старому.
   const at = days.findIndex((group) => group.day < day);
   const group = { day, bullets: [] };
   return at === -1 ? [...days, group] : [...days.slice(0, at), group, ...days.slice(at)];
@@ -55,7 +55,7 @@ function appendToDay(days: BulletLog["days"], day: string, bullet: Bullet): Bull
   );
 }
 
-// Кладёт булет в его место по scheduledDate: null — бэклог, дата — группа дня.
+// Ставит запись на её место по scheduledDate: null — бэклог, дата — группа дня.
 function appendBullet(log: BulletLog, bullet: Bullet): BulletLog {
   if (bullet.scheduledDate === null) {
     return { ...log, backlog: [...log.backlog, bullet].sort(byScheduledAt) };
@@ -63,7 +63,7 @@ function appendBullet(log: BulletLog, bullet: Bullet): BulletLog {
   return { ...log, days: appendToDay(log.days, bullet.scheduledDate, bullet) };
 }
 
-// Где стоял удалённый булет — чтобы «Вернуть» поставил его на то же место.
+// Место удалённой записи: «Вернуть» вернёт её туда же.
 type BulletLocation =
   | { kind: "day"; day: string; index: number }
   | { kind: "backlog"; index: number };
@@ -83,7 +83,7 @@ function removeFromLog(log: BulletLog, id: string): { log: BulletLog; removed?: 
       removed = { bullet: group.bullets[index], location: { kind: "day", day: group.day, index } };
       return { ...group, bullets: group.bullets.filter((b) => b.id !== id) };
     })
-    // опустевший не-сегодняшний день убираем — сервер пустых групп не отдаёт
+    // Пустой день, кроме сегодняшнего, убираем: сервер пустых групп не отдаёт.
     .filter((group) => group.day === today || group.bullets.length > 0);
 
   if (removed) {
@@ -146,7 +146,7 @@ function movedBullet(bullet: Bullet, target: MigrateTarget, now: string): Bullet
   };
 }
 
-// Ставит булет на новое место (по id) — используется и для оптимистичного переноса.
+// Ставит запись на новое место по id — используется и для оптимистичного переноса.
 function placeBullet(log: BulletLog, bullet: Bullet, target: MigrateTarget): BulletLog {
   const { log: without } = removeFromLog(log, bullet.id);
   return appendBullet(without, movedBullet(bullet, target, new Date().toISOString()));
@@ -273,8 +273,8 @@ interface PendingRemoval extends RemovedBullet {
 
 const UNDO_DELAY_MS = 5000;
 
-// Удаление сразу уходит на сервер; несколько секунд Undo может отправить отдельный запрос
-// восстановления. При новом удалении окно Undo для предыдущей записи закрывается.
+// Удаление сразу уходит на сервер, а Undo в течение нескольких секунд может отправить
+// отдельный запрос на восстановление. Новое удаление закрывает окно Undo для предыдущей записи.
 export function useDeleteBulletWithUndo() {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRemoval | null>(null);
@@ -346,7 +346,7 @@ export function useDeleteBulletWithUndo() {
     })();
   }, [queryClient, settle]);
 
-  // Удаление отправлено сразу; при уходе со страницы закрываем только окно Undo.
+  // Удаление уже отправлено, поэтому при уходе со страницы закрываем только окно Undo.
   useEffect(
     () => () => {
       if (timerRef.current) clearTimeout(timerRef.current);

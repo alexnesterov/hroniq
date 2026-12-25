@@ -17,7 +17,7 @@ import './JournalPage.css';
 
 const EMPTY_LOG: BulletLog = { days: [], backlog: [] };
 
-// куда можно перенести открытый булет из ленты дней
+// Куда можно перенести запись из ленты дней.
 function migrateTargetsFor(isToday: boolean): MigrateTarget[] {
   return isToday ? ['tomorrow', 'backlog'] : ['today', 'tomorrow', 'backlog'];
 }
@@ -64,13 +64,13 @@ export function JournalPage() {
     ? 'не удалось загрузить записи'
     : error ?? deleteErrorMessage;
 
-  // шрифты ждёт корневой loader, записи — loader маршрута; сюда попадаем, только если
-  // записей в кэше всё же нет (например, prefetch ещё не успел)
+  // Шрифты ждёт корневой loader, записи — loader маршрута. Сюда попадаем, только если
+  // записей в кэше всё-таки нет (например, prefetch ещё не успел).
   if (isPending) {
     return <Splash />;
   }
 
-  // завтрашний день живёт во вкладке «Завтра», в ленте его не дублируем
+  // Завтрашний день показывает вкладка «Завтра», в ленте его не дублируем.
   const days = log.days.filter((day) => day.day <= today);
 
   return (

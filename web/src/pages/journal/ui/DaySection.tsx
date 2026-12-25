@@ -11,7 +11,7 @@ interface DaySectionProps {
   bullets: Bullet[];
   migrateTargets: MigrateTarget[];
   allowComplete?: boolean;
-  // если задано — под списком форма создания записи в эту зону
+  // Если задано, под списком показывается форма создания записи в эту зону.
   formDestination?: FormDestination;
   emptyText?: string;
   onComplete: (bullet: Bullet) => void;

@@ -127,7 +127,7 @@ function CancelledEntry({ content, KindMark }: { content: string; KindMark: () =
 interface BulletListProps {
   bullets: Bullet[];
   migrateTargets: MigrateTarget[];
-  // в «Завтра» и бэклоге завершать задачи нельзя — сначала перенос в сегодня
+  // В «Завтра» и бэклоге завершать задачи нельзя: сначала запись переносят в «сегодня».
   allowComplete?: boolean;
   emptyText?: string;
   onComplete: (bullet: Bullet) => void;

@@ -8,7 +8,7 @@ type BulletDestination = "today" | "tomorrow" | "backlog";
 interface BulletFormProps {
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  // куда попадёт запись: today/tomorrow — дата дня, backlog — без даты (предстоящее)
+  // Куда попадёт запись: «сегодня» и «завтра» — дата дня, «предстоящее» — без даты (бэклог).
   destination?: BulletDestination;
 }
 
@@ -23,7 +23,7 @@ function scheduledDateForCreate(destination: BulletDestination): string | null {
   }
 }
 
-// expanded управляет страница: на ней открыта максимум одна карточка — создания или правки
+// expanded задаёт страница: открыта может быть только одна карточка — создания или правки.
 export function BulletForm({ expanded, onExpandedChange, destination = "today" }: BulletFormProps) {
   const createMutation = useCreateBulletMutation();
   const submitting = createMutation.isPending;

@@ -17,7 +17,7 @@ const EMPTY_LOG: BulletLog = { days: [], backlog: [] };
 
 const TOMORROW_MIGRATE_TARGETS: MigrateTarget[] = ['today', 'backlog'];
 
-// Вкладка «Завтра»: конкретный завтрашний день и бессрочный бэклог.
+// Вкладка «Завтра»: завтрашний день и бессрочный бэклог.
 export function TomorrowPage() {
   const { data: log = EMPTY_LOG, isPending, isFetching, isError: listError } = useBulletsQuery();
   const migrateMutation = useMigrateBulletMutation();

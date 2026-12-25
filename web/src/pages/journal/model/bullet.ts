@@ -10,7 +10,7 @@ export type Signifier =
 
 export type MigrateTarget = 'today' | 'tomorrow' | 'backlog';
 
-// как entity.MaxBulletContentLength в journal
+// Совпадает с entity.MaxBulletContentLength в journal.
 export const MAX_CONTENT_LENGTH = 200;
 
 export interface Bullet {
@@ -18,14 +18,14 @@ export interface Bullet {
   kind: Kind;
   signifier: Signifier;
   content: string;
-  // null — булет из бэклога (future log), не привязан к дню
+  // null — запись из бэклога (future log), не привязана к дню.
   scheduledDate: string | null;
   scheduledAt: string;
   createdAt: string;
   updatedAt: string;
 }
 
-// правка открытой записи: текст и тип
+// Правка открытой записи: текст и тип.
 export interface BulletEdit {
   content: string;
   kind: Kind;
@@ -34,19 +34,18 @@ export interface BulletEdit {
 export interface CreateBulletRequest {
   content: string;
   kind: Kind;
-  // YYYY-MM-DD или null — бэклог (предстоящее)
+  // YYYY-MM-DD или null — бэклог (предстоящее).
   scheduledDate: string | null;
 }
 
-// GET /api/bullets отдаёт плоский список; группировку по дню делает listBullets
-// в api/bulletsApi.ts — по scheduledDate, новый день первым, bullets внутри дня
-// по возрастанию scheduledAt.
+// GET /api/bullets отдаёт плоский список. listBullets в api/bulletsApi.ts группирует
+// его по scheduledDate: новые дни первыми, внутри дня — по возрастанию scheduledAt.
 export interface BulletDayGroup {
   day: string; // YYYY-MM-DD
   bullets: Bullet[];
 }
 
-// Кэш журнала: дни с датой и бэклог (future log) — булеты без даты.
+// Кэш журнала: дни с датой и бэклог (future log) — записи без даты.
 export interface BulletLog {
   days: BulletDayGroup[];
   backlog: Bullet[];
