@@ -7,6 +7,7 @@ import (
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"google.golang.org/protobuf/types/known/timestamppb"
+	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 func ToProtoKind(k domain.Kind) (journalv1.Kind, error) {
@@ -45,10 +46,9 @@ func ToProtoBullet(bullet *domain.Bullet) (*journalv1.Bullet, error) {
 		return nil, err
 	}
 
-	var scheduledDate *string
+	var scheduledDate *wrapperspb.StringValue
 	if bullet.ScheduledDate != nil {
-		s := bullet.ScheduledDate.Format(time.DateOnly)
-		scheduledDate = &s
+		scheduledDate = wrapperspb.String(bullet.ScheduledDate.Format(time.DateOnly))
 	}
 
 	var deletedAt *timestamppb.Timestamp

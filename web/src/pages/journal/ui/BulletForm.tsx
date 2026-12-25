@@ -1,22 +1,32 @@
-import { useCreateBulletMutation, useCreateLocalBulletMutation } from "../api/bulletsQueries";
-import type { LocalDestination } from "../model/bullet";
+import { useCreateBulletMutation } from "../api/bulletsQueries";
 import { ApiError } from "@/shared/api";
+import { todayIsoDate, tomorrowIsoDate } from "@/shared/lib";
 import { BulletEditor } from "./BulletEditor";
 
-type BulletDestination = "today" | LocalDestination;
+type BulletDestination = "today" | "tomorrow" | "backlog";
 
 interface BulletFormProps {
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  // Куда попадёт запись: «сегодня» — через API, «Завтра» и предстоящее — локально, в кэш прототипа.
+  // Куда попадёт запись: «сегодня» и «завтра» — дата дня, «предстоящее» — без даты (бэклог).
   destination?: BulletDestination;
+}
+
+function scheduledDateForCreate(destination: BulletDestination): string | null {
+  switch (destination) {
+    case "today":
+      return todayIsoDate();
+    case "tomorrow":
+      return tomorrowIsoDate();
+    case "backlog":
+      return null;
+  }
 }
 
 // expanded задаёт страница: открыта может быть только одна карточка — создания или правки.
 export function BulletForm({ expanded, onExpandedChange, destination = "today" }: BulletFormProps) {
   const createMutation = useCreateBulletMutation();
-  const createLocalMutation = useCreateLocalBulletMutation();
-  const submitting = destination === "today" ? createMutation.isPending : createLocalMutation.isPending;
+  const submitting = createMutation.isPending;
 
   if (!expanded) {
     return (
@@ -36,11 +46,11 @@ export function BulletForm({ expanded, onExpandedChange, destination = "today" }
       resetOnSubmit
       errorMessage={(err) => (err instanceof ApiError ? err.message : "не удалось создать запись")}
       onSubmit={async (content, kind) => {
-        if (destination === "today") {
-          await createMutation.mutateAsync({ content, kind });
-        } else {
-          await createLocalMutation.mutateAsync({ content, kind, destination });
-        }
+        await createMutation.mutateAsync({
+          content,
+          kind,
+          scheduledDate: scheduledDateForCreate(destination),
+        });
       }}
       onCancel={() => onExpandedChange(false)}
     />

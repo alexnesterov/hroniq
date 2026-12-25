@@ -2,6 +2,7 @@ package createbullet
 
 import (
 	"context"
+	"time"
 
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"github.com/google/uuid"
@@ -16,13 +17,14 @@ func NewUsecase(repo *Repository) *Usecase {
 }
 
 type Input struct {
-	UserID  uuid.UUID
-	Kind    domain.Kind
-	Content string
+	UserID        uuid.UUID
+	Kind          domain.Kind
+	Content       string
+	ScheduledDate *time.Time
 }
 
 func (uc *Usecase) Execute(ctx context.Context, in Input) (*domain.Bullet, error) {
-	bullet, err := domain.NewBullet(in.UserID, in.Kind, in.Content)
+	bullet, err := domain.NewBullet(in.UserID, in.Kind, in.Content, in.ScheduledDate)
 	if err != nil {
 		return nil, err
 	}

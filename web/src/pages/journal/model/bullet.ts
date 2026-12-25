@@ -10,9 +10,6 @@ export type Signifier =
 
 export type MigrateTarget = 'today' | 'tomorrow' | 'backlog';
 
-// Куда создаётся локальная запись прототипа future log.
-export type LocalDestination = 'tomorrow' | 'backlog';
-
 // Совпадает с entity.MaxBulletContentLength в journal.
 export const MAX_CONTENT_LENGTH = 200;
 
@@ -26,8 +23,6 @@ export interface Bullet {
   scheduledAt: string;
   createdAt: string;
   updatedAt: string;
-  // Создана в UI-прототипе: живёт только в кэше и на сервер не уходит.
-  local?: boolean;
 }
 
 // Правка открытой записи: текст и тип.
@@ -38,7 +33,9 @@ export interface BulletEdit {
 
 export interface CreateBulletRequest {
   content: string;
-  kind?: Kind;
+  kind: Kind;
+  // YYYY-MM-DD или null — бэклог (предстоящее).
+  scheduledDate: string | null;
 }
 
 // GET /api/bullets отдаёт плоский список. listBullets в api/bulletsApi.ts группирует

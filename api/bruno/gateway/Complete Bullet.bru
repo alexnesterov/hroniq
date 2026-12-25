@@ -45,8 +45,11 @@ example {
             "kind": "KIND_TASK",
             "signifier": "SIGNIFIER_COMPLETED",
             "content": "Оплатить хостинг",
+            "scheduledDate": "2026-11-10",
+            "scheduledAt": "2026-11-10T12:13:10.079754Z",
             "createdAt": "2026-11-10T12:13:10.079754Z",
-            "updatedAt": "2026-11-10T12:13:19.418947924Z"
+            "updatedAt": "2026-11-10T12:13:19.418947924Z",
+            "deletedAt": null
           }
         }
       '''
@@ -71,8 +74,8 @@ example {
     }
 
     status: {
-      code: 500
-      text: Internal Server Error
+      code: 404
+      text: Not Found
     }
 
     body: {
@@ -81,8 +84,8 @@ example {
         {
           "data": null,
           "error": {
-            "code": 500,
-            "message": "Internal Server Error"
+            "code": 404,
+            "message": "NotFound"
           }
         }
       '''
@@ -119,6 +122,41 @@ example {
           "error": {
             "code": 400,
             "message": "Bad Request"
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: scheduled in the future
+
+  request: {
+    url: {{baseUrl}}/api/bullets/73331868-417f-45ea-8dbc-688269fce599/complete
+    method: POST
+    mode: none
+  }
+
+  response: {
+    headers: {
+      content-type: application/json
+      date: Tue, 10 Nov 2026 12:13:19 GMT
+    }
+
+    status: {
+      code: 400
+      text: Bad Request
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "data": null,
+          "error": {
+            "code": 400,
+            "message": "bullet is scheduled in the future"
           }
         }
       '''

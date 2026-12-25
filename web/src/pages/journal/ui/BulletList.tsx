@@ -127,6 +127,8 @@ function CancelledEntry({ content, KindMark }: { content: string; KindMark: () =
 interface BulletListProps {
   bullets: Bullet[];
   migrateTargets: MigrateTarget[];
+  // В «Завтра» и бэклоге завершать задачи нельзя: сначала запись переносят в «сегодня».
+  allowComplete?: boolean;
   emptyText?: string;
   onComplete: (bullet: Bullet) => void;
   onMigrate: (bullet: Bullet, target: MigrateTarget) => void;
@@ -141,6 +143,7 @@ interface BulletListProps {
 export function BulletList({
   bullets,
   migrateTargets,
+  allowComplete = true,
   emptyText = "новый день — с чего начнёшь?",
   onComplete,
   onMigrate,
@@ -185,7 +188,7 @@ export function BulletList({
         // остаются полным цветом: крестик сам говорит, что дело сделано.
         const cancelled = bullet.signifier === "SIGNIFIER_CANCELLED";
         const isOpen = bullet.signifier === "SIGNIFIER_OPEN";
-        const canComplete = bullet.kind === "KIND_TASK" && isOpen;
+        const canComplete = allowComplete && bullet.kind === "KIND_TASK" && isOpen;
         const showMigrate = isOpen && migrateTargets.length > 0;
         const canCancel = isOpen;
         const pickerOpen = openId === bullet.id;

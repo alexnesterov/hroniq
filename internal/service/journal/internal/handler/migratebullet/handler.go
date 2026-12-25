@@ -3,6 +3,7 @@ package migratebullet
 import (
 	"context"
 	"errors"
+	"time"
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
@@ -37,9 +38,19 @@ func (h *Handler) Handle(ctx context.Context,
 		return nil, status.Error(codes.InvalidArgument, "invalid bullet id")
 	}
 
+	var scheduledDate *time.Time
+	if req.GetScheduledDate() != nil {
+		scheduledDate, err = domain.ParseScheduledDate(req.GetScheduledDate().GetValue())
+		if err != nil {
+			log.Warn("invalid scheduled date", "scheduled_date", req.GetScheduledDate().GetValue(), "error", err)
+			return nil, status.Error(codes.InvalidArgument, "invalid scheduled date")
+		}
+	}
+
 	bullet, err := h.uc.Execute(ctx, Input{
-		ID:     bulletID,
-		UserID: userID,
+		ID:            bulletID,
+		UserID:        userID,
+		ScheduledDate: scheduledDate,
 	})
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {

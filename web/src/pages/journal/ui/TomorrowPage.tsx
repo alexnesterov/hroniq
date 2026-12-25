@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Navigate } from '@tanstack/react-router';
 import type { Bullet, BulletLog, MigrateTarget } from '../model/bullet';
-import { useBulletsQuery, useLocalMoveBulletMutation } from '../api/bulletsQueries';
+import { useBulletsQuery, useMigrateBulletMutation } from '../api/bulletsQueries';
 import { useBulletActions } from '../model/useBulletActions';
 import { tomorrowIsoDate } from '@/shared/lib';
 import { Splash } from '@/shared/ui/splash';
@@ -18,10 +17,10 @@ const EMPTY_LOG: BulletLog = { days: [], backlog: [] };
 
 const TOMORROW_MIGRATE_TARGETS: MigrateTarget[] = ['today', 'backlog'];
 
-// Вкладка «Завтра» прототипа future log: завтрашний день и бессрочный бэклог.
+// Вкладка «Завтра»: завтрашний день и бессрочный бэклог.
 export function TomorrowPage() {
   const { data: log = EMPTY_LOG, isPending, isFetching, isError: listError } = useBulletsQuery();
-  const localMoveMutation = useLocalMoveBulletMutation();
+  const migrateMutation = useMigrateBulletMutation();
   const {
     completeBullet,
     cancelBullet,
@@ -38,11 +37,15 @@ export function TomorrowPage() {
 
   const moveBullet = useCallback(
     (bullet: Bullet, target: MigrateTarget) => {
-      // Прототип: переносы из «Завтра» и предстоящего живут только в кэше.
-      setError(null);
-      localMoveMutation.mutate({ bullet, target });
+      migrateMutation.mutate(
+        { bullet, target },
+        {
+          onSuccess: () => setError(null),
+          onError: () => setError('не удалось перенести запись'),
+        },
+      );
     },
-    [localMoveMutation, setError],
+    [migrateMutation, setError],
   );
 
   const deleteErrorMessage =
@@ -54,10 +57,6 @@ export function TomorrowPage() {
   const displayError = listError
     ? 'не удалось загрузить записи'
     : error ?? deleteErrorMessage;
-
-  if (!features.futureLog) {
-    return <Navigate to="/today" />;
-  }
 
   if (isPending) {
     return <Splash />;
@@ -79,6 +78,7 @@ export function TomorrowPage() {
             date={tomorrow}
             bullets={tomorrowBullets}
             migrateTargets={TOMORROW_MIGRATE_TARGETS}
+            allowComplete={false}
             formDestination="tomorrow"
             emptyText="на завтра пока ничего — с чего начнёшь?"
             onComplete={completeBullet}

@@ -14,8 +14,6 @@ import type {
   BulletEdit,
   BulletLog,
   CreateBulletRequest,
-  Kind,
-  LocalDestination,
   MigrateTarget,
 } from "../model/bullet";
 import { todayIsoDate, tomorrowIsoDate } from "@/shared/lib";
@@ -180,41 +178,12 @@ export function useCreateBulletMutation() {
   });
 }
 
-// TODO(backend): записи «Завтра» и бэклога пока создаются только в кэше прототипа.
-export function useCreateLocalBulletMutation() {
-  const queryClient = useQueryClient();
-  return useMutation<Bullet, unknown, { content: string; kind: Kind; destination: LocalDestination }>({
-    mutationFn: async ({ content, kind, destination }) => {
-      const now = new Date().toISOString();
-      return {
-        id: crypto.randomUUID(),
-        kind,
-        signifier: "SIGNIFIER_OPEN",
-        content,
-        scheduledDate: destination === "tomorrow" ? tomorrowIsoDate() : null,
-        scheduledAt: now,
-        createdAt: now,
-        updatedAt: now,
-        local: true,
-      };
-    },
-    onSuccess: (created) => {
-      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
-        appendBullet(withToday(prev ?? EMPTY_LOG), created),
-      );
-    },
-  });
-}
-
 type BulletsSnapshot = { previous: BulletLog | undefined };
 
 export function useCompleteBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, Bullet, BulletsSnapshot>({
-    mutationFn: (bullet) =>
-      bullet.local
-        ? Promise.resolve<Bullet>({ ...bullet, signifier: "SIGNIFIER_COMPLETED", updatedAt: new Date().toISOString() })
-        : markBulletDone(bullet.id),
+    mutationFn: (bullet) => markBulletDone(bullet.id),
     onMutate: async (bullet) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
       const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
@@ -235,10 +204,7 @@ export function useCompleteBulletMutation() {
 export function useCancelBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, Bullet, BulletsSnapshot>({
-    mutationFn: (bullet) =>
-      bullet.local
-        ? Promise.resolve<Bullet>({ ...bullet, signifier: "SIGNIFIER_CANCELLED", updatedAt: new Date().toISOString() })
-        : cancelBullet(bullet.id),
+    mutationFn: (bullet) => cancelBullet(bullet.id),
     onMutate: async (bullet) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
       const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
@@ -259,7 +225,8 @@ export function useCancelBulletMutation() {
 export function useMigrateBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, { bullet: Bullet; target: MigrateTarget }, BulletsSnapshot>({
-    mutationFn: (vars: { bullet: Bullet; target: MigrateTarget }) => migrateBullet(vars.bullet.id),
+    mutationFn: (vars: { bullet: Bullet; target: MigrateTarget }) =>
+      migrateBullet(vars.bullet.id, scheduledDateFor(vars.target)),
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
       const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
@@ -273,17 +240,6 @@ export function useMigrateBulletMutation() {
     },
     onSuccess: (migrated) => {
       queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? putBullet(prev, migrated) : prev));
-    },
-  });
-}
-
-// TODO(backend): переносы в «Завтра» и предстоящее и обратно пока живут только в кэше прототипа.
-export function useLocalMoveBulletMutation() {
-  const queryClient = useQueryClient();
-  return useMutation<Bullet, unknown, { bullet: Bullet; target: MigrateTarget }>({
-    mutationFn: async ({ bullet, target }) => movedBullet(bullet, target, new Date().toISOString()),
-    onSuccess: (moved) => {
-      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? putBullet(prev, moved) : prev));
     },
   });
 }
@@ -319,7 +275,6 @@ const UNDO_DELAY_MS = 5000;
 
 // Удаление сразу уходит на сервер, а Undo в течение нескольких секунд может отправить
 // отдельный запрос на восстановление. Новое удаление закрывает окно Undo для предыдущей записи.
-// Локальные записи прототипа удаляются и возвращаются только в кэше.
 export function useDeleteBulletWithUndo() {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRemoval | null>(null);
@@ -351,18 +306,16 @@ export function useDeleteBulletWithUndo() {
       const pendingRemoval: PendingRemoval = { ...removed, deletePromise: Promise.resolve(false) };
       pendingRef.current = pendingRemoval;
       setPending(pendingRemoval);
-      pendingRemoval.deletePromise = removed.bullet.local
-        ? Promise.resolve(true)
-        : deleteBulletRequest(bullet.id)
-            .then(() => true)
-            .catch(() => {
-              queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
-                prev ? restoreToLog(prev, pendingRemoval) : prev,
-              );
-              setError("delete");
-              if (pendingRef.current === pendingRemoval) settle();
-              return false;
-            });
+      pendingRemoval.deletePromise = deleteBulletRequest(bullet.id)
+        .then(() => true)
+        .catch(() => {
+          queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
+            prev ? restoreToLog(prev, pendingRemoval) : prev,
+          );
+          setError("delete");
+          if (pendingRef.current === pendingRemoval) settle();
+          return false;
+        });
       timerRef.current = setTimeout(settle, UNDO_DELAY_MS);
     },
     [queryClient, settle],
@@ -379,9 +332,7 @@ export function useDeleteBulletWithUndo() {
     void (async () => {
       try {
         if (!(await removed.deletePromise)) return;
-        if (!removed.bullet.local) {
-          await restoreBulletRequest(removed.bullet.id);
-        }
+        await restoreBulletRequest(removed.bullet.id);
         queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
           prev ? restoreToLog(prev, removed) : prev,
         );
