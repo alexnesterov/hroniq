@@ -5,9 +5,9 @@ import (
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/server"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
 	"github.com/google/uuid"
-	"google.golang.org/protobuf/encoding/protojson"
 )
 
 type Handler struct {
@@ -38,14 +38,11 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 	resp, err := h.api.CancelBullet(r.Context(), req)
 	if err != nil {
 		log.Error("failed to cancel bullet", "error", err)
-		respond.Error(w,
-			http.StatusInternalServerError,
-			http.StatusText(http.StatusInternalServerError),
-		)
+		server.RespondGRPCError(w, err)
 		return
 	}
 
-	data, err := protojson.Marshal(resp)
+	data, err := server.MarshalProto(resp)
 	if err != nil {
 		log.Error("failed to marshal response", "error", err)
 		respond.Error(w,

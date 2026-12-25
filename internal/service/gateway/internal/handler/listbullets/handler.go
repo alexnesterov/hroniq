@@ -5,8 +5,8 @@ import (
 
 	journalv1 "github.com/alexnesterov/hroniq/api/gen/journal/v1"
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/server"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
-	"google.golang.org/protobuf/encoding/protojson"
 )
 
 type Handler struct {
@@ -28,18 +28,11 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 	resp, err := h.api.ListBullets(r.Context(), &journalv1.ListBulletsRequest{})
 	if err != nil {
 		log.Error("failed to list bullets", "error", err)
-		respond.Error(w,
-			http.StatusInternalServerError,
-			http.StatusText(http.StatusInternalServerError),
-		)
+		server.RespondGRPCError(w, err)
 		return
 	}
 
-	marshaler := protojson.MarshalOptions{
-		EmitUnpopulated: true,
-	}
-
-	data, err := marshaler.Marshal(resp)
+	data, err := server.MarshalProto(resp)
 	if err != nil {
 		log.Error("failed to marshal response", "error", err)
 		respond.Error(w, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))

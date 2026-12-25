@@ -5,6 +5,7 @@ package journal.v1;
 option go_package = "github.com/alexnesterov/hroniq/api/gen/journal/v1;journalv1";
 
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
 
 enum Kind {
   KIND_UNSPECIFIED = 0;
@@ -21,21 +22,22 @@ enum Signifier {
 }
 
 message Bullet {
-  string                    id             = 1;
-  string                    user_id        = 2;
-  Kind                      kind           = 3;
-  Signifier                 signifier      = 4;
-  string                    content        = 5;
-  optional string           scheduled_date = 6;
-  google.protobuf.Timestamp scheduled_at   = 7;
-  google.protobuf.Timestamp created_at     = 8;
-  google.protobuf.Timestamp updated_at     = 9;
-  google.protobuf.Timestamp deleted_at     = 10;
+  string                      id             = 1;
+  string                      user_id        = 2;
+  Kind                        kind           = 3;
+  Signifier                   signifier      = 4;
+  string                      content        = 5;
+  google.protobuf.StringValue scheduled_date = 6;
+  google.protobuf.Timestamp   scheduled_at   = 7;
+  google.protobuf.Timestamp   created_at     = 8;
+  google.protobuf.Timestamp   updated_at     = 9;
+  google.protobuf.Timestamp   deleted_at     = 10;
 }
 
 message CreateBulletRequest {
-  Kind   kind    = 1;
-  string content = 2;
+  Kind                        kind           = 1;
+  string                      content        = 2;
+  google.protobuf.StringValue scheduled_date = 3;
 }
 
 message CreateBulletResponse {
@@ -57,7 +59,8 @@ message CompleteBulletResponse {
 }
 
 message MigrateBulletRequest {
-  string id = 1;
+  string                      id             = 1;
+  google.protobuf.StringValue scheduled_date = 2;
 }
 
 message MigrateBulletResponse {

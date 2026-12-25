@@ -10,6 +10,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -127,17 +128,17 @@ func (Signifier) EnumDescriptor() ([]byte, []int) {
 }
 
 type Bullet struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Kind          Kind                   `protobuf:"varint,3,opt,name=kind,proto3,enum=journal.v1.Kind" json:"kind,omitempty"`
-	Signifier     Signifier              `protobuf:"varint,4,opt,name=signifier,proto3,enum=journal.v1.Signifier" json:"signifier,omitempty"`
-	Content       string                 `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`
-	ScheduledDate *string                `protobuf:"bytes,6,opt,name=scheduled_date,json=scheduledDate,proto3,oneof" json:"scheduled_date,omitempty"`
-	ScheduledAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	DeletedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Id            string                  `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        string                  `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Kind          Kind                    `protobuf:"varint,3,opt,name=kind,proto3,enum=journal.v1.Kind" json:"kind,omitempty"`
+	Signifier     Signifier               `protobuf:"varint,4,opt,name=signifier,proto3,enum=journal.v1.Signifier" json:"signifier,omitempty"`
+	Content       string                  `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`
+	ScheduledDate *wrapperspb.StringValue `protobuf:"bytes,6,opt,name=scheduled_date,json=scheduledDate,proto3" json:"scheduled_date,omitempty"`
+	ScheduledAt   *timestamppb.Timestamp  `protobuf:"bytes,7,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
+	CreatedAt     *timestamppb.Timestamp  `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp  `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	DeletedAt     *timestamppb.Timestamp  `protobuf:"bytes,10,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -207,11 +208,11 @@ func (x *Bullet) GetContent() string {
 	return ""
 }
 
-func (x *Bullet) GetScheduledDate() string {
-	if x != nil && x.ScheduledDate != nil {
-		return *x.ScheduledDate
+func (x *Bullet) GetScheduledDate() *wrapperspb.StringValue {
+	if x != nil {
+		return x.ScheduledDate
 	}
-	return ""
+	return nil
 }
 
 func (x *Bullet) GetScheduledAt() *timestamppb.Timestamp {
@@ -243,9 +244,10 @@ func (x *Bullet) GetDeletedAt() *timestamppb.Timestamp {
 }
 
 type CreateBulletRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          Kind                   `protobuf:"varint,1,opt,name=kind,proto3,enum=journal.v1.Kind" json:"kind,omitempty"`
-	Content       string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Kind          Kind                    `protobuf:"varint,1,opt,name=kind,proto3,enum=journal.v1.Kind" json:"kind,omitempty"`
+	Content       string                  `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	ScheduledDate *wrapperspb.StringValue `protobuf:"bytes,3,opt,name=scheduled_date,json=scheduledDate,proto3" json:"scheduled_date,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -292,6 +294,13 @@ func (x *CreateBulletRequest) GetContent() string {
 		return x.Content
 	}
 	return ""
+}
+
+func (x *CreateBulletRequest) GetScheduledDate() *wrapperspb.StringValue {
+	if x != nil {
+		return x.ScheduledDate
+	}
+	return nil
 }
 
 type CreateBulletResponse struct {
@@ -507,8 +516,9 @@ func (x *CompleteBulletResponse) GetData() *Bullet {
 }
 
 type MigrateBulletRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Id            string                  `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ScheduledDate *wrapperspb.StringValue `protobuf:"bytes,2,opt,name=scheduled_date,json=scheduledDate,proto3" json:"scheduled_date,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -548,6 +558,13 @@ func (x *MigrateBulletRequest) GetId() string {
 		return x.Id
 	}
 	return ""
+}
+
+func (x *MigrateBulletRequest) GetScheduledDate() *wrapperspb.StringValue {
+	if x != nil {
+		return x.ScheduledDate
+	}
+	return nil
 }
 
 type MigrateBulletResponse struct {
@@ -863,14 +880,14 @@ var File_journal_v1_journal_proto protoreflect.FileDescriptor
 const file_journal_v1_journal_proto_rawDesc = "" +
 	"\n" +
 	"\x18journal/v1/journal.proto\x12\n" +
-	"journal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd5\x03\n" +
+	"journal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xdb\x03\n" +
 	"\x06Bullet\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12$\n" +
 	"\x04kind\x18\x03 \x01(\x0e2\x10.journal.v1.KindR\x04kind\x123\n" +
 	"\tsignifier\x18\x04 \x01(\x0e2\x15.journal.v1.SignifierR\tsignifier\x12\x18\n" +
-	"\acontent\x18\x05 \x01(\tR\acontent\x12*\n" +
-	"\x0escheduled_date\x18\x06 \x01(\tH\x00R\rscheduledDate\x88\x01\x01\x12=\n" +
+	"\acontent\x18\x05 \x01(\tR\acontent\x12C\n" +
+	"\x0escheduled_date\x18\x06 \x01(\v2\x1c.google.protobuf.StringValueR\rscheduledDate\x12=\n" +
 	"\fscheduled_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vscheduledAt\x129\n" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
@@ -878,11 +895,11 @@ const file_journal_v1_journal_proto_rawDesc = "" +
 	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x129\n" +
 	"\n" +
 	"deleted_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAtB\x11\n" +
-	"\x0f_scheduled_date\"U\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAt\"\x9a\x01\n" +
 	"\x13CreateBulletRequest\x12$\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x10.journal.v1.KindR\x04kind\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\tR\acontent\">\n" +
+	"\acontent\x18\x02 \x01(\tR\acontent\x12C\n" +
+	"\x0escheduled_date\x18\x03 \x01(\v2\x1c.google.protobuf.StringValueR\rscheduledDate\">\n" +
 	"\x14CreateBulletResponse\x12&\n" +
 	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"\x14\n" +
 	"\x12ListBulletsRequest\"=\n" +
@@ -891,9 +908,10 @@ const file_journal_v1_journal_proto_rawDesc = "" +
 	"\x15CompleteBulletRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"@\n" +
 	"\x16CompleteBulletResponse\x12&\n" +
-	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"&\n" +
+	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"k\n" +
 	"\x14MigrateBulletRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"?\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12C\n" +
+	"\x0escheduled_date\x18\x02 \x01(\v2\x1c.google.protobuf.StringValueR\rscheduledDate\"?\n" +
 	"\x15MigrateBulletResponse\x12&\n" +
 	"\x04data\x18\x01 \x01(\v2\x12.journal.v1.BulletR\x04data\"%\n" +
 	"\x13CancelBulletRequest\x12\x0e\n" +
@@ -960,42 +978,46 @@ var file_journal_v1_journal_proto_goTypes = []any{
 	(*DeleteBulletResponse)(nil),   // 14: journal.v1.DeleteBulletResponse
 	(*RestoreBulletRequest)(nil),   // 15: journal.v1.RestoreBulletRequest
 	(*RestoreBulletResponse)(nil),  // 16: journal.v1.RestoreBulletResponse
-	(*timestamppb.Timestamp)(nil),  // 17: google.protobuf.Timestamp
+	(*wrapperspb.StringValue)(nil), // 17: google.protobuf.StringValue
+	(*timestamppb.Timestamp)(nil),  // 18: google.protobuf.Timestamp
 }
 var file_journal_v1_journal_proto_depIdxs = []int32{
 	0,  // 0: journal.v1.Bullet.kind:type_name -> journal.v1.Kind
 	1,  // 1: journal.v1.Bullet.signifier:type_name -> journal.v1.Signifier
-	17, // 2: journal.v1.Bullet.scheduled_at:type_name -> google.protobuf.Timestamp
-	17, // 3: journal.v1.Bullet.created_at:type_name -> google.protobuf.Timestamp
-	17, // 4: journal.v1.Bullet.updated_at:type_name -> google.protobuf.Timestamp
-	17, // 5: journal.v1.Bullet.deleted_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: journal.v1.CreateBulletRequest.kind:type_name -> journal.v1.Kind
-	2,  // 7: journal.v1.CreateBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 8: journal.v1.ListBulletsResponse.data:type_name -> journal.v1.Bullet
-	2,  // 9: journal.v1.CompleteBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 10: journal.v1.MigrateBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 11: journal.v1.CancelBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 12: journal.v1.DeleteBulletResponse.data:type_name -> journal.v1.Bullet
-	2,  // 13: journal.v1.RestoreBulletResponse.data:type_name -> journal.v1.Bullet
-	3,  // 14: journal.v1.JournalService.CreateBullet:input_type -> journal.v1.CreateBulletRequest
-	5,  // 15: journal.v1.JournalService.ListBullets:input_type -> journal.v1.ListBulletsRequest
-	7,  // 16: journal.v1.JournalService.CompleteBullet:input_type -> journal.v1.CompleteBulletRequest
-	9,  // 17: journal.v1.JournalService.MigrateBullet:input_type -> journal.v1.MigrateBulletRequest
-	11, // 18: journal.v1.JournalService.CancelBullet:input_type -> journal.v1.CancelBulletRequest
-	13, // 19: journal.v1.JournalService.DeleteBullet:input_type -> journal.v1.DeleteBulletRequest
-	15, // 20: journal.v1.JournalService.RestoreBullet:input_type -> journal.v1.RestoreBulletRequest
-	4,  // 21: journal.v1.JournalService.CreateBullet:output_type -> journal.v1.CreateBulletResponse
-	6,  // 22: journal.v1.JournalService.ListBullets:output_type -> journal.v1.ListBulletsResponse
-	8,  // 23: journal.v1.JournalService.CompleteBullet:output_type -> journal.v1.CompleteBulletResponse
-	10, // 24: journal.v1.JournalService.MigrateBullet:output_type -> journal.v1.MigrateBulletResponse
-	12, // 25: journal.v1.JournalService.CancelBullet:output_type -> journal.v1.CancelBulletResponse
-	14, // 26: journal.v1.JournalService.DeleteBullet:output_type -> journal.v1.DeleteBulletResponse
-	16, // 27: journal.v1.JournalService.RestoreBullet:output_type -> journal.v1.RestoreBulletResponse
-	21, // [21:28] is the sub-list for method output_type
-	14, // [14:21] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	17, // 2: journal.v1.Bullet.scheduled_date:type_name -> google.protobuf.StringValue
+	18, // 3: journal.v1.Bullet.scheduled_at:type_name -> google.protobuf.Timestamp
+	18, // 4: journal.v1.Bullet.created_at:type_name -> google.protobuf.Timestamp
+	18, // 5: journal.v1.Bullet.updated_at:type_name -> google.protobuf.Timestamp
+	18, // 6: journal.v1.Bullet.deleted_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: journal.v1.CreateBulletRequest.kind:type_name -> journal.v1.Kind
+	17, // 8: journal.v1.CreateBulletRequest.scheduled_date:type_name -> google.protobuf.StringValue
+	2,  // 9: journal.v1.CreateBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 10: journal.v1.ListBulletsResponse.data:type_name -> journal.v1.Bullet
+	2,  // 11: journal.v1.CompleteBulletResponse.data:type_name -> journal.v1.Bullet
+	17, // 12: journal.v1.MigrateBulletRequest.scheduled_date:type_name -> google.protobuf.StringValue
+	2,  // 13: journal.v1.MigrateBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 14: journal.v1.CancelBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 15: journal.v1.DeleteBulletResponse.data:type_name -> journal.v1.Bullet
+	2,  // 16: journal.v1.RestoreBulletResponse.data:type_name -> journal.v1.Bullet
+	3,  // 17: journal.v1.JournalService.CreateBullet:input_type -> journal.v1.CreateBulletRequest
+	5,  // 18: journal.v1.JournalService.ListBullets:input_type -> journal.v1.ListBulletsRequest
+	7,  // 19: journal.v1.JournalService.CompleteBullet:input_type -> journal.v1.CompleteBulletRequest
+	9,  // 20: journal.v1.JournalService.MigrateBullet:input_type -> journal.v1.MigrateBulletRequest
+	11, // 21: journal.v1.JournalService.CancelBullet:input_type -> journal.v1.CancelBulletRequest
+	13, // 22: journal.v1.JournalService.DeleteBullet:input_type -> journal.v1.DeleteBulletRequest
+	15, // 23: journal.v1.JournalService.RestoreBullet:input_type -> journal.v1.RestoreBulletRequest
+	4,  // 24: journal.v1.JournalService.CreateBullet:output_type -> journal.v1.CreateBulletResponse
+	6,  // 25: journal.v1.JournalService.ListBullets:output_type -> journal.v1.ListBulletsResponse
+	8,  // 26: journal.v1.JournalService.CompleteBullet:output_type -> journal.v1.CompleteBulletResponse
+	10, // 27: journal.v1.JournalService.MigrateBullet:output_type -> journal.v1.MigrateBulletResponse
+	12, // 28: journal.v1.JournalService.CancelBullet:output_type -> journal.v1.CancelBulletResponse
+	14, // 29: journal.v1.JournalService.DeleteBullet:output_type -> journal.v1.DeleteBulletResponse
+	16, // 30: journal.v1.JournalService.RestoreBullet:output_type -> journal.v1.RestoreBulletResponse
+	24, // [24:31] is the sub-list for method output_type
+	17, // [17:24] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_journal_v1_journal_proto_init() }
@@ -1003,7 +1025,6 @@ func file_journal_v1_journal_proto_init() {
 	if File_journal_v1_journal_proto != nil {
 		return
 	}
-	file_journal_v1_journal_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

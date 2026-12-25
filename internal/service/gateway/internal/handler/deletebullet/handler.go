@@ -7,8 +7,6 @@ import (
 	"github.com/alexnesterov/hroniq/internal/pkg/logger"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/server"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/pkg/respond"
-	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/encoding/protojson"
 )
 
 type Handler struct {
@@ -29,24 +27,11 @@ func (h *Handler) Handle(w http.ResponseWriter, r *http.Request) {
 	resp, err := h.api.DeleteBullet(r.Context(), req)
 	if err != nil {
 		log.Error("failed to delete bullet", "error", err)
-		st, ok := status.FromError(err)
-		if !ok {
-			respond.Error(w,
-				http.StatusInternalServerError,
-				http.StatusText(http.StatusInternalServerError),
-			)
-			return
-		}
-		httpStatus := server.GRPCCodeToHTTPStatus(st.Code())
-		msg := st.Message()
-		if httpStatus >= 500 {
-			msg = http.StatusText(httpStatus)
-		}
-		respond.Error(w, httpStatus, msg)
+		server.RespondGRPCError(w, err)
 		return
 	}
 
-	data, err := protojson.Marshal(resp)
+	data, err := server.MarshalProto(resp)
 	if err != nil {
 		log.Error("failed to marshal response", "error", err)
 		respond.Error(w,

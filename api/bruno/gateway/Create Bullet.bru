@@ -13,12 +13,17 @@ post {
 body:json {
   {
     "kind": "KIND_TASK",
-    "content": "Оплатить хостинг"
+    "content": "Оплатить хостинг",
+    "scheduledDate": "{{scheduledDate}}"
   }
 }
 
+script:pre-request {
+  bru.setVar("scheduledDate", new Date().toISOString().slice(0, 10));
+}
+
 example {
-  name: success
+  name: success (date)
 
   request: {
     url: {{baseUrl}}/api/bullets
@@ -27,7 +32,8 @@ example {
     body:json: {
       {
         "kind": "KIND_TASK",
-        "content": "Оплатить хостинг"
+        "content": "Оплатить хостинг",
+        "scheduledDate": "2026-11-10"
       }
     }
   }
@@ -36,7 +42,6 @@ example {
     headers: {
       content-type: application/json
       date: Tue, 10 Nov 2026 12:13:10 GMT
-      content-length: 284
     }
 
     status: {
@@ -54,8 +59,60 @@ example {
             "kind": "KIND_TASK",
             "signifier": "SIGNIFIER_OPEN",
             "content": "Оплатить хостинг",
+            "scheduledDate": "2026-11-10",
+            "scheduledAt": "2026-11-10T12:13:10.079754128Z",
             "createdAt": "2026-11-10T12:13:10.079754128Z",
-            "updatedAt": "2026-11-10T12:13:10.079754128Z"
+            "updatedAt": "2026-11-10T12:13:10.079754128Z",
+            "deletedAt": null
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: success (backlog)
+
+  request: {
+    url: {{baseUrl}}/api/bullets
+    method: POST
+    mode: json
+    body:json: {
+      {
+        "kind": "KIND_NOTE",
+        "content": "Идея для проекта",
+        "scheduledDate": null
+      }
+    }
+  }
+
+  response: {
+    headers: {
+      content-type: application/json
+      date: Tue, 10 Nov 2026 12:13:10 GMT
+    }
+
+    status: {
+      code: 201
+      text: Created
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "data": {
+            "id": "5b6d1f3e-3c8c-4a38-bc3e-61fb2f1c9d77",
+            "userId": "b5f7e648-d309-4beb-be34-f13c5b00af1a",
+            "kind": "KIND_NOTE",
+            "signifier": "SIGNIFIER_OPEN",
+            "content": "Идея для проекта",
+            "scheduledDate": null,
+            "scheduledAt": "2026-11-10T12:13:10.079754128Z",
+            "createdAt": "2026-11-10T12:13:10.079754128Z",
+            "updatedAt": "2026-11-10T12:13:10.079754128Z",
+            "deletedAt": null
           }
         }
       '''
@@ -79,7 +136,6 @@ example {
     headers: {
       content-type: application/json
       date: Tue, 10 Nov 2026 12:13:10 GMT
-      content-length: 68
     }
 
     status: {
@@ -112,7 +168,8 @@ example {
     body:json: {
       {
         "kind": "task",
-        "content": "Оплатить хостинг"
+        "content": "Оплатить хостинг",
+        "scheduledDate": "2026-11-10"
       }
     }
   }
@@ -121,7 +178,6 @@ example {
     headers: {
       content-type: application/json
       date: Tue, 10 Nov 2026 12:13:10 GMT
-      content-length: 68
     }
 
     status: {
@@ -145,7 +201,7 @@ example {
 }
 
 example {
-  name: validation error
+  name: validation error (empty content)
 
   request: {
     url: {{baseUrl}}/api/bullets
@@ -154,7 +210,8 @@ example {
     body:json: {
       {
         "kind": "KIND_TASK",
-        "content": ""
+        "content": "",
+        "scheduledDate": "2026-11-10"
       }
     }
   }
@@ -163,12 +220,11 @@ example {
     headers: {
       content-type: application/json
       date: Tue, 10 Nov 2026 12:13:10 GMT
-      content-length: 69
     }
 
     status: {
-      code: 500
-      text: Internal Server Error
+      code: 400
+      text: Bad Request
     }
 
     body: {
@@ -177,8 +233,50 @@ example {
         {
           "data": null,
           "error": {
-            "code": 500,
-            "message": "Internal Server Error"
+            "code": 400,
+            "message": "bullet content is required"
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: invalid scheduled date
+
+  request: {
+    url: {{baseUrl}}/api/bullets
+    method: POST
+    mode: json
+    body:json: {
+      {
+        "kind": "KIND_TASK",
+        "content": "Оплатить хостинг",
+        "scheduledDate": "10.11.2026"
+      }
+    }
+  }
+
+  response: {
+    headers: {
+      content-type: application/json
+      date: Tue, 10 Nov 2026 12:13:10 GMT
+    }
+
+    status: {
+      code: 400
+      text: Bad Request
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "data": null,
+          "error": {
+            "code": 400,
+            "message": "invalid scheduled date"
           }
         }
       '''

@@ -6,12 +6,22 @@ meta {
 
 post {
   url: {{baseUrl}}/api/bullets/:id/migrate
-  body: none
+  body: json
   auth: inherit
 }
 
 params:path {
   id: 2433161e-143b-4d82-970a-eb2ae00cf3e9
+}
+
+body:json {
+  {
+    "scheduledDate": "{{scheduledDate}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("scheduledDate", new Date().toISOString().slice(0, 10));
 }
 
 settings {
@@ -20,14 +30,19 @@ settings {
 }
 
 example {
-  name: success
+  name: success (date)
 
   request: {
     url: {{baseUrl}}/api/bullets/:id/migrate
     method: POST
-    mode: none
+    mode: json
     params:path: {
       id: 2433161e-143b-4d82-970a-eb2ae00cf3e9
+    }
+    body:json: {
+      {
+        "scheduledDate": "2026-11-10"
+      }
     }
   }
 
@@ -35,7 +50,6 @@ example {
     headers: {
       content-type: application/json
       date: Tue, 10 Nov 2026 12:13:19 GMT
-      content-length: 311
     }
 
     status: {
@@ -53,8 +67,11 @@ example {
             "kind": "KIND_TASK",
             "signifier": "SIGNIFIER_OPEN",
             "content": "Смигрируй эту задачу на сегодня",
-            "createdAt": "2026-11-10T12:13:19.386253466Z",
-            "updatedAt": "2026-11-10T12:13:19.386253466Z"
+            "scheduledDate": "2026-11-10",
+            "scheduledAt": "2026-11-10T12:13:19.386253466Z",
+            "createdAt": "2026-11-09T12:13:19.386253466Z",
+            "updatedAt": "2026-11-10T12:13:19.386253466Z",
+            "deletedAt": null
           }
         }
       '''
@@ -63,14 +80,19 @@ example {
 }
 
 example {
-  name: validation error
+  name: success (backlog)
 
   request: {
     url: {{baseUrl}}/api/bullets/:id/migrate
     method: POST
-    mode: none
+    mode: json
     params:path: {
-      id: d006ad48-58a2-4173-9c4e-c6d20e462e22
+      id: 2433161e-143b-4d82-970a-eb2ae00cf3e9
+    }
+    body:json: {
+      {
+        "scheduledDate": null
+      }
     }
   }
 
@@ -78,12 +100,59 @@ example {
     headers: {
       content-type: application/json
       date: Tue, 10 Nov 2026 12:13:19 GMT
-      content-length: 69
     }
 
     status: {
-      code: 500
-      text: Internal Server Error
+      code: 200
+      text: OK
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "data": {
+            "id": "2433161e-143b-4d82-970a-eb2ae00cf3e9",
+            "userId": "b5f7e648-d309-4beb-be34-f13c5b00af1a",
+            "kind": "KIND_TASK",
+            "signifier": "SIGNIFIER_OPEN",
+            "content": "Смигрируй эту задачу на сегодня",
+            "scheduledDate": null,
+            "scheduledAt": "2026-11-10T12:13:19.386253466Z",
+            "createdAt": "2026-11-09T12:13:19.386253466Z",
+            "updatedAt": "2026-11-10T12:13:19.386253466Z",
+            "deletedAt": null
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: invalid request body
+
+  request: {
+    url: {{baseUrl}}/api/bullets/:id/migrate
+    method: POST
+    mode: json
+    params:path: {
+      id: 2433161e-143b-4d82-970a-eb2ae00cf3e9
+    }
+    body:json: {
+      не json
+    }
+  }
+
+  response: {
+    headers: {
+      content-type: application/json
+      date: Tue, 10 Nov 2026 12:13:19 GMT
+    }
+
+    status: {
+      code: 400
+      text: Bad Request
     }
 
     body: {
@@ -92,8 +161,51 @@ example {
         {
           "data": null,
           "error": {
-            "code": 500,
-            "message": "Internal Server Error"
+            "code": 400,
+            "message": "invalid request body"
+          }
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: validation error (past date)
+
+  request: {
+    url: {{baseUrl}}/api/bullets/:id/migrate
+    method: POST
+    mode: json
+    params:path: {
+      id: d006ad48-58a2-4173-9c4e-c6d20e462e22
+    }
+    body:json: {
+      {
+        "scheduledDate": "2020-01-01"
+      }
+    }
+  }
+
+  response: {
+    headers: {
+      content-type: application/json
+      date: Tue, 10 Nov 2026 12:13:19 GMT
+    }
+
+    status: {
+      code: 400
+      text: Bad Request
+    }
+
+    body: {
+      type: json
+      content: '''
+        {
+          "data": null,
+          "error": {
+            "code": 400,
+            "message": "bullet scheduled date is past"
           }
         }
       '''

@@ -14,8 +14,6 @@ import type {
   BulletEdit,
   BulletLog,
   CreateBulletRequest,
-  Kind,
-  LocalDestination,
   MigrateTarget,
 } from "../model/bullet";
 import { todayIsoDate, tomorrowIsoDate } from "@/shared/lib";
@@ -29,7 +27,7 @@ const byScheduledAt = (a: Bullet, b: Bullet) =>
 
 function ensureDay(days: BulletLog["days"], day: string): BulletLog["days"] {
   if (days.some((group) => group.day === day)) return days;
-  // Дни идут от нового к старому.
+  // дни идут от нового к старому
   const at = days.findIndex((group) => group.day < day);
   const group = { day, bullets: [] };
   return at === -1 ? [...days, group] : [...days.slice(0, at), group, ...days.slice(at)];
@@ -57,7 +55,7 @@ function appendToDay(days: BulletLog["days"], day: string, bullet: Bullet): Bull
   );
 }
 
-// Ставит запись на её место по scheduledDate: null — бэклог, дата — группа дня.
+// Кладёт булет в его место по scheduledDate: null — бэклог, дата — группа дня.
 function appendBullet(log: BulletLog, bullet: Bullet): BulletLog {
   if (bullet.scheduledDate === null) {
     return { ...log, backlog: [...log.backlog, bullet].sort(byScheduledAt) };
@@ -65,7 +63,7 @@ function appendBullet(log: BulletLog, bullet: Bullet): BulletLog {
   return { ...log, days: appendToDay(log.days, bullet.scheduledDate, bullet) };
 }
 
-// Место удалённой записи: «Вернуть» вернёт её туда же.
+// Где стоял удалённый булет — чтобы «Вернуть» поставил его на то же место.
 type BulletLocation =
   | { kind: "day"; day: string; index: number }
   | { kind: "backlog"; index: number };
@@ -85,7 +83,7 @@ function removeFromLog(log: BulletLog, id: string): { log: BulletLog; removed?: 
       removed = { bullet: group.bullets[index], location: { kind: "day", day: group.day, index } };
       return { ...group, bullets: group.bullets.filter((b) => b.id !== id) };
     })
-    // Пустой день, кроме сегодняшнего, убираем: сервер пустых групп не отдаёт.
+    // опустевший не-сегодняшний день убираем — сервер пустых групп не отдаёт
     .filter((group) => group.day === today || group.bullets.length > 0);
 
   if (removed) {
@@ -148,7 +146,7 @@ function movedBullet(bullet: Bullet, target: MigrateTarget, now: string): Bullet
   };
 }
 
-// Ставит запись на новое место по id — используется и для оптимистичного переноса.
+// Ставит булет на новое место (по id) — используется и для оптимистичного переноса.
 function placeBullet(log: BulletLog, bullet: Bullet, target: MigrateTarget): BulletLog {
   const { log: without } = removeFromLog(log, bullet.id);
   return appendBullet(without, movedBullet(bullet, target, new Date().toISOString()));
@@ -180,41 +178,12 @@ export function useCreateBulletMutation() {
   });
 }
 
-// TODO(backend): записи «Завтра» и бэклога пока создаются только в кэше прототипа.
-export function useCreateLocalBulletMutation() {
-  const queryClient = useQueryClient();
-  return useMutation<Bullet, unknown, { content: string; kind: Kind; destination: LocalDestination }>({
-    mutationFn: async ({ content, kind, destination }) => {
-      const now = new Date().toISOString();
-      return {
-        id: crypto.randomUUID(),
-        kind,
-        signifier: "SIGNIFIER_OPEN",
-        content,
-        scheduledDate: destination === "tomorrow" ? tomorrowIsoDate() : null,
-        scheduledAt: now,
-        createdAt: now,
-        updatedAt: now,
-        local: true,
-      };
-    },
-    onSuccess: (created) => {
-      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
-        appendBullet(withToday(prev ?? EMPTY_LOG), created),
-      );
-    },
-  });
-}
-
 type BulletsSnapshot = { previous: BulletLog | undefined };
 
 export function useCompleteBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, Bullet, BulletsSnapshot>({
-    mutationFn: (bullet) =>
-      bullet.local
-        ? Promise.resolve<Bullet>({ ...bullet, signifier: "SIGNIFIER_COMPLETED", updatedAt: new Date().toISOString() })
-        : markBulletDone(bullet.id),
+    mutationFn: (bullet) => markBulletDone(bullet.id),
     onMutate: async (bullet) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
       const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
@@ -235,10 +204,7 @@ export function useCompleteBulletMutation() {
 export function useCancelBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, Bullet, BulletsSnapshot>({
-    mutationFn: (bullet) =>
-      bullet.local
-        ? Promise.resolve<Bullet>({ ...bullet, signifier: "SIGNIFIER_CANCELLED", updatedAt: new Date().toISOString() })
-        : cancelBullet(bullet.id),
+    mutationFn: (bullet) => cancelBullet(bullet.id),
     onMutate: async (bullet) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
       const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
@@ -259,7 +225,8 @@ export function useCancelBulletMutation() {
 export function useMigrateBulletMutation() {
   const queryClient = useQueryClient();
   return useMutation<Bullet, unknown, { bullet: Bullet; target: MigrateTarget }, BulletsSnapshot>({
-    mutationFn: (vars: { bullet: Bullet; target: MigrateTarget }) => migrateBullet(vars.bullet.id),
+    mutationFn: (vars: { bullet: Bullet; target: MigrateTarget }) =>
+      migrateBullet(vars.bullet.id, scheduledDateFor(vars.target)),
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: bulletsQueryKey });
       const previous = queryClient.getQueryData<BulletLog>(bulletsQueryKey);
@@ -273,17 +240,6 @@ export function useMigrateBulletMutation() {
     },
     onSuccess: (migrated) => {
       queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? putBullet(prev, migrated) : prev));
-    },
-  });
-}
-
-// TODO(backend): переносы в «Завтра» и предстоящее и обратно пока живут только в кэше прототипа.
-export function useLocalMoveBulletMutation() {
-  const queryClient = useQueryClient();
-  return useMutation<Bullet, unknown, { bullet: Bullet; target: MigrateTarget }>({
-    mutationFn: async ({ bullet, target }) => movedBullet(bullet, target, new Date().toISOString()),
-    onSuccess: (moved) => {
-      queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) => (prev ? putBullet(prev, moved) : prev));
     },
   });
 }
@@ -317,9 +273,8 @@ interface PendingRemoval extends RemovedBullet {
 
 const UNDO_DELAY_MS = 5000;
 
-// Удаление сразу уходит на сервер, а Undo в течение нескольких секунд может отправить
-// отдельный запрос на восстановление. Новое удаление закрывает окно Undo для предыдущей записи.
-// Локальные записи прототипа удаляются и возвращаются только в кэше.
+// Удаление сразу уходит на сервер; несколько секунд Undo может отправить отдельный запрос
+// восстановления. При новом удалении окно Undo для предыдущей записи закрывается.
 export function useDeleteBulletWithUndo() {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRemoval | null>(null);
@@ -351,18 +306,16 @@ export function useDeleteBulletWithUndo() {
       const pendingRemoval: PendingRemoval = { ...removed, deletePromise: Promise.resolve(false) };
       pendingRef.current = pendingRemoval;
       setPending(pendingRemoval);
-      pendingRemoval.deletePromise = removed.bullet.local
-        ? Promise.resolve(true)
-        : deleteBulletRequest(bullet.id)
-            .then(() => true)
-            .catch(() => {
-              queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
-                prev ? restoreToLog(prev, pendingRemoval) : prev,
-              );
-              setError("delete");
-              if (pendingRef.current === pendingRemoval) settle();
-              return false;
-            });
+      pendingRemoval.deletePromise = deleteBulletRequest(bullet.id)
+        .then(() => true)
+        .catch(() => {
+          queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
+            prev ? restoreToLog(prev, pendingRemoval) : prev,
+          );
+          setError("delete");
+          if (pendingRef.current === pendingRemoval) settle();
+          return false;
+        });
       timerRef.current = setTimeout(settle, UNDO_DELAY_MS);
     },
     [queryClient, settle],
@@ -379,9 +332,7 @@ export function useDeleteBulletWithUndo() {
     void (async () => {
       try {
         if (!(await removed.deletePromise)) return;
-        if (!removed.bullet.local) {
-          await restoreBulletRequest(removed.bullet.id);
-        }
+        await restoreBulletRequest(removed.bullet.id);
         queryClient.setQueryData<BulletLog>(bulletsQueryKey, (prev) =>
           prev ? restoreToLog(prev, removed) : prev,
         );
@@ -395,7 +346,7 @@ export function useDeleteBulletWithUndo() {
     })();
   }, [queryClient, settle]);
 
-  // Удаление уже отправлено, поэтому при уходе со страницы закрываем только окно Undo.
+  // Удаление отправлено сразу; при уходе со страницы закрываем только окно Undo.
   useEffect(
     () => () => {
       if (timerRef.current) clearTimeout(timerRef.current);

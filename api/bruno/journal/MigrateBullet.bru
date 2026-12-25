@@ -18,7 +18,11 @@ body:grpc {
   content: '''
     {
       "id": "e7c5b764-038f-40a8-b668-a79856dd256a",
-      "user_id": "9b407c26-c6a5-4fd7-b2d5-8b1f2923873b"
+      "scheduledDate": "{{scheduledDate}}"
     }
   '''
+}
+
+script:grpc:before-call-start {
+  bru.setVar("scheduledDate", new Date().toISOString().slice(0, 10));
 }

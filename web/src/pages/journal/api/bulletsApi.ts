@@ -51,9 +51,11 @@ export async function markBulletDone(id: string): Promise<Bullet> {
   });
 }
 
-export async function migrateBullet(id: string): Promise<Bullet> {
+export async function migrateBullet(id: string, scheduledDate: string | null): Promise<Bullet> {
   return request<Bullet>(`/bullets/${id}/migrate`, {
     method: "POST",
+    // null — бэклог (предстоящее)
+    body: JSON.stringify({ scheduledDate }),
   });
 }
 

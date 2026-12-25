@@ -26,7 +26,7 @@ func TestHandle_DeleteBullet(t *testing.T) {
 	h := deletebullet.Setup(pool)
 
 	t.Run("success", func(t *testing.T) {
-		b, err := domain.NewBullet(uuid.New(), domain.KindTask, "удалить меня")
+		b, err := domain.NewBullet(uuid.New(), domain.KindTask, "удалить меня", nil)
 		require.NoError(t, err)
 		require.NoError(t, repo.Save(ctx, b))
 

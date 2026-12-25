@@ -253,9 +253,11 @@ middleware проверки сессии и клиент Kratos (на `httptest`
 Формат ответа единый: `{"data": ...}` при успехе,
 `{"data": null, "error": {"code", "message"}}` при ошибке. Тела запросов и ответов —
 protojson-сообщения `journal` как есть (camelCase, enum'ы вида `SIGNIFIER_OPEN`).
-Ошибки `journal` переводятся в HTTP-статусы пока только в
-`DELETE /api/bullets/{id}`; остальные `/api/*` хендлеры на любую ошибку `journal`
-отвечают `500`. Подробные контракты — в [`docs/api-design.md`](docs/api-design.md).
+`gateway` переводит ошибки `journal` во всех bullet-эндпоинтах в HTTP-статусы через
+`GRPCCodeToHTTPStatus` (`InvalidArgument` → `400`, `NotFound` → `404`, для 5xx —
+`http.StatusText`) и маршалит ответы с `EmitUnpopulated: true`: у активных записей
+приходит `deletedAt: null`, у записей бэклога — `scheduledDate: null`. Подробные
+контракты — в [`docs/api-design.md`](docs/api-design.md).
 
 Все `/api/*` требуют сессию Kratos — cookie браузера или заголовок
 `X-Session-Token` (API-клиенты); без неё — `401`. `/auth/*` — публичный API Kratos
@@ -272,6 +274,12 @@ POST   /api/bullets/{id}/migrate
 POST   /api/bullets/{id}/cancel
 DELETE /api/bullets/{id}
 ```
+
+`POST /api/bullets` принимает `scheduledDate`: `"YYYY-MM-DD"` — дата дня или
+`null` — бэклог (предстоящее, future log); для «сегодня» дату нужно передать явно.
+`POST /api/bullets/{id}/migrate` переносит открытую запись на дату или в бэклог:
+тело обязательно, `{"scheduledDate": "YYYY-MM-DD"}` или `{"scheduledDate": null}`;
+прошлую дату сервер отклоняет.
 
 Удаление работает как soft-delete (`deletedAt`). `RestoreBullet` объявлен в proto:
 фронтенд вызывает его для Undo, но на бэкенде метода пока нет.

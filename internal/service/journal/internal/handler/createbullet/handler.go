@@ -3,6 +3,7 @@ package createbullet
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"google.golang.org/grpc/codes"
@@ -38,10 +39,20 @@ func (h *Handler) Handle(ctx context.Context,
 		return nil, status.Error(codes.InvalidArgument, "invalid kind")
 	}
 
+	var scheduledDate *time.Time
+	if req.GetScheduledDate() != nil {
+		scheduledDate, err = domain.ParseScheduledDate(req.GetScheduledDate().GetValue())
+		if err != nil {
+			log.Warn("invalid scheduled date", "scheduled_date", req.GetScheduledDate().GetValue(), "error", err)
+			return nil, status.Error(codes.InvalidArgument, "invalid scheduled date")
+		}
+	}
+
 	input := Input{
-		UserID:  userID,
-		Kind:    kind,
-		Content: req.GetContent(),
+		UserID:        userID,
+		Kind:          kind,
+		Content:       req.GetContent(),
+		ScheduledDate: scheduledDate,
 	}
 
 	bullet, err := h.uc.Execute(ctx, input)

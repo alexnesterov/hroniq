@@ -19,7 +19,11 @@ body:grpc {
     {
       "kind": 1,
       "content": "test task for delete",
-      "user_id": "9b407c26-c6a5-4fd7-b2d5-8b1f2923873b"
+      "scheduledDate": "{{scheduledDate}}"
     }
   '''
+}
+
+script:grpc:before-call-start {
+  bru.setVar("scheduledDate", new Date().toISOString().slice(0, 10));
 }

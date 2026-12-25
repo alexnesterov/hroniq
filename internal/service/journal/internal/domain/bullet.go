@@ -13,7 +13,6 @@ var ErrBulletContentRequired = errors.New("bullet content is required")
 var ErrBulletContentTooLong = errors.New("bullet content is too long")
 var ErrBulletKindInvalid = errors.New("bullet kind must be task, event or note")
 var ErrBulletSignifierInvalid = errors.New("bullet signifier must be open, completed or cancelled")
-var ErrBulletCreatedToday = errors.New("bullet was created today")
 var ErrBulletUserIDRequired = errors.New("bullet user id is required")
 
 var ErrBulletNotOpen = errors.New("bullet is not open")
@@ -21,6 +20,9 @@ var ErrBulletNotTask = errors.New("bullet is not a task")
 
 var ErrBulletAlreadyCompleted = errors.New("bullet already completed")
 var ErrBulletAlreadyCancelled = errors.New("bullet already cancelled")
+
+var ErrBulletScheduledDatePast = errors.New("bullet scheduled date is past")
+var ErrBulletScheduledInFuture = errors.New("bullet is scheduled in the future")
 
 const MaxBulletContentLength = 200
 
@@ -64,6 +66,28 @@ func (s Signifier) Valid() bool {
 	return false
 }
 
+func ParseScheduledDate(s string) (*time.Time, error) {
+	if s == "" {
+		return nil, nil
+	}
+	t, err := time.Parse(time.DateOnly, s)
+	if err != nil {
+		return nil, fmt.Errorf("invalid scheduled date: %q", s)
+	}
+	return &t, nil
+}
+
+func startOfDay(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
+}
+
+func isPast(d *time.Time) bool {
+	if d == nil {
+		return false
+	}
+	return d.Before(startOfDay(time.Now()))
+}
+
 type Bullet struct {
 	ID            uuid.UUID
 	UserID        uuid.UUID
@@ -77,7 +101,7 @@ type Bullet struct {
 	DeletedAt     *time.Time
 }
 
-func NewBullet(userID uuid.UUID, kind Kind, content string) (*Bullet, error) {
+func NewBullet(userID uuid.UUID, kind Kind, content string, scheduledDate *time.Time) (*Bullet, error) {
 	now := time.Now()
 
 	bullet := &Bullet{
@@ -86,7 +110,7 @@ func NewBullet(userID uuid.UUID, kind Kind, content string) (*Bullet, error) {
 		Signifier:     SignifierOpen,
 		Content:       content,
 		UserID:        userID,
-		ScheduledDate: &now,
+		ScheduledDate: scheduledDate,
 		ScheduledAt:   now,
 		CreatedAt:     now,
 		UpdatedAt:     now,
@@ -94,6 +118,10 @@ func NewBullet(userID uuid.UUID, kind Kind, content string) (*Bullet, error) {
 
 	if err := bullet.Validate(); err != nil {
 		return nil, err
+	}
+
+	if isPast(bullet.ScheduledDate) {
+		return nil, &ValidationError{Err: ErrBulletScheduledDatePast}
 	}
 
 	return bullet, nil
@@ -149,8 +177,13 @@ func (b *Bullet) Complete() error {
 		return &ValidationError{Err: ErrBulletNotTask}
 	}
 
+	now := time.Now()
+	if b.ScheduledDate == nil || b.ScheduledDate.After(startOfDay(now)) {
+		return &ValidationError{Err: ErrBulletScheduledInFuture}
+	}
+
 	b.Signifier = SignifierCompleted
-	b.UpdatedAt = time.Now()
+	b.UpdatedAt = now
 
 	return nil
 }
@@ -161,18 +194,18 @@ func (b *Bullet) Delete() {
 	b.UpdatedAt = now
 }
 
-func (b *Bullet) Migrate() error {
+func (b *Bullet) Migrate(scheduledDate *time.Time) error {
 	if b.Signifier != SignifierOpen {
 		return &ValidationError{Err: ErrBulletNotOpen}
 	}
 
-	if b.CreatedAt.Format("2006-01-02") == time.Now().Format("2006-01-02") {
-		return &ValidationError{Err: ErrBulletCreatedToday}
+	if isPast(scheduledDate) {
+		return &ValidationError{Err: ErrBulletScheduledDatePast}
 	}
 
 	now := time.Now()
 
-	b.ScheduledDate = &now
+	b.ScheduledDate = scheduledDate
 	b.ScheduledAt = now
 	b.UpdatedAt = now
 

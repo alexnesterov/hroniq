@@ -10,7 +10,8 @@ interface DaySectionProps {
   date: string;
   bullets: Bullet[];
   migrateTargets: MigrateTarget[];
-  // Если задано, под списком показывается форма создания записи в эту зону.
+  allowComplete?: boolean;
+  // если задано — под списком форма создания записи в эту зону
   formDestination?: FormDestination;
   emptyText?: string;
   onComplete: (bullet: Bullet) => void;
@@ -27,6 +28,7 @@ export function DaySection({
   date,
   bullets,
   migrateTargets,
+  allowComplete = true,
   formDestination,
   emptyText,
   onComplete,
@@ -49,6 +51,7 @@ export function DaySection({
       <BulletList
         bullets={bullets}
         migrateTargets={migrateTargets}
+        allowComplete={allowComplete}
         emptyText={emptyText}
         onComplete={onComplete}
         onMigrate={onMigrate}

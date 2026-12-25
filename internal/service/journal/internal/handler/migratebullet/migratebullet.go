@@ -2,6 +2,7 @@ package migratebullet
 
 import (
 	"context"
+	"time"
 
 	"github.com/alexnesterov/hroniq/internal/service/journal/internal/domain"
 	"github.com/google/uuid"
@@ -16,8 +17,9 @@ func NewUsecase(repo *Repository) *Usecase {
 }
 
 type Input struct {
-	ID     uuid.UUID
-	UserID uuid.UUID
+	ID            uuid.UUID
+	UserID        uuid.UUID
+	ScheduledDate *time.Time
 }
 
 func (uc *Usecase) Execute(ctx context.Context, in Input) (*domain.Bullet, error) {
@@ -26,7 +28,7 @@ func (uc *Usecase) Execute(ctx context.Context, in Input) (*domain.Bullet, error
 		return nil, err
 	}
 
-	err = bullet.Migrate()
+	err = bullet.Migrate(in.ScheduledDate)
 	if err != nil {
 		return nil, err
 	}
