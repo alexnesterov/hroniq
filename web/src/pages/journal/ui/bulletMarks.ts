@@ -18,8 +18,10 @@ export const KIND_LABELS: Record<Kind, string> = {
   KIND_NOTE: "заметка",
 };
 
+export const MIGRATE_GROUP_LABEL = "Перенести";
+
 export const MIGRATE_TARGET_LABELS: Record<MigrateTarget, string> = {
-  today: "Сегодня",
-  tomorrow: "Завтра",
+  today: "На сегодня",
+  tomorrow: "На завтра",
   backlog: "В предстоящее",
 };

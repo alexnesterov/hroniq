@@ -80,7 +80,7 @@ export function TomorrowPage() {
             migrateTargets={TOMORROW_MIGRATE_TARGETS}
             allowComplete={false}
             formDestination="tomorrow"
-            emptyText="на завтра пока ничего — с чего начнёшь?"
+            emptyText="на завтра пока ничего — что запланируешь?"
             onComplete={completeBullet}
             onMigrate={moveBullet}
             onCancel={cancelBullet}
