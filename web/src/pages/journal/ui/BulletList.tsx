@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import type { Bullet, BulletEdit, MigrateTarget } from "../model/bullet";
 import { BulletEditor } from "./BulletEditor";
-import { MIGRATE_TARGET_LABELS, SIGNIFIER_MARKS, KIND_MARKS } from "./bulletMarks";
+import { MIGRATE_GROUP_LABEL, MIGRATE_TARGET_LABELS, SIGNIFIER_MARKS, KIND_MARKS } from "./bulletMarks";
 import { StrikeLine } from "./bulletIcons";
 import { features } from "@/shared/config";
 import { linkifyText } from "@/shared/lib";
@@ -16,12 +16,9 @@ function MoreIcon() {
   );
 }
 
-interface LineAction {
-  key: string;
-  label: string;
-  danger?: boolean;
-  onSelect: () => void;
-}
+type LineAction =
+  | { key: string; label: string; onSelect: () => void; danger?: boolean; nested?: boolean }
+  | { key: string; label: string; heading: true };
 
 interface LineStrike {
   left: number;
@@ -202,17 +199,20 @@ export function BulletList({
         if (features.bulletEdit && canCancel) {
           actions.push({ key: "edit", label: "Изменить", onSelect: () => onEditingChange(bullet.id) });
         }
+        // Изменить и отменить — прямые действия над записью, перенос — отдельная группа.
+        if (canCancel) {
+          actions.push({ key: "cancel", label: "Отменить запись", onSelect: () => onCancel(bullet) });
+        }
         if (showMigrate) {
+          actions.push({ key: "migrate-heading", label: MIGRATE_GROUP_LABEL, heading: true });
           for (const target of migrateTargets) {
             actions.push({
               key: `migrate-${target}`,
               label: MIGRATE_TARGET_LABELS[target],
+              nested: true,
               onSelect: () => onMigrate(bullet, target),
             });
           }
-        }
-        if (canCancel) {
-          actions.push({ key: "cancel", label: "Отменить", onSelect: () => onCancel(bullet) });
         }
         actions.push({ key: "delete", label: "Удалить", danger: true, onSelect: () => onDelete(bullet) });
 
@@ -262,22 +262,28 @@ export function BulletList({
               )}
               {pickerOpen && (
                 <ul className="log-line__menu-list" role="menu" aria-label="Действия с записью">
-                  {actions.map((action, i) => (
-                    <Fragment key={action.key}>
-                      {/* Разрушительное действие — отдельной группой под линией. */}
-                      {action.danger && i > 0 && <li role="separator" className="log-line__menu-separator" />}
-                      <li
-                        role="menuitem"
-                        className={`log-line__menu-option ${action.danger ? "log-line__menu-option--danger" : ""}`}
-                        onClick={() => {
-                          setOpenId(null);
-                          action.onSelect();
-                        }}
-                      >
+                  {actions.map((action, i) =>
+                    "heading" in action ? (
+                      <li key={action.key} role="presentation" className="log-line__menu-heading">
                         {action.label}
                       </li>
-                    </Fragment>
-                  ))}
+                    ) : (
+                      <Fragment key={action.key}>
+                        {/* Разрушительное действие — отдельной группой под линией. */}
+                        {action.danger && i > 0 && <li role="separator" className="log-line__menu-separator" />}
+                        <li
+                          role="menuitem"
+                          className={`log-line__menu-option ${action.nested ? "log-line__menu-option--nested" : ""} ${action.danger ? "log-line__menu-option--danger" : ""}`}
+                          onClick={() => {
+                            setOpenId(null);
+                            action.onSelect();
+                          }}
+                        >
+                          {action.label}
+                        </li>
+                      </Fragment>
+                    ),
+                  )}
                 </ul>
               )}
             </div>

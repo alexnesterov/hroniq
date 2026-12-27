@@ -39,7 +39,7 @@ export function BacklogSection({
         bullets={bullets}
         migrateTargets={MIGRATE_TARGETS}
         allowComplete={false}
-        emptyText="пока пусто — отложи что-нибудь на потом"
+        emptyText="пока пусто — что отложишь на потом?"
         onComplete={onComplete}
         onMigrate={onMigrate}
         onCancel={onCancel}
