@@ -199,6 +199,15 @@ tasks:
       - echo "✅ Фронтенд собран!"
     silent: true
 
+  web-dev:
+    desc: Dev-сервер фронтенда (Vite, проксирует /api и /auth на localhost:8080)
+    dir: web
+    interactive: true
+    cmds:
+      - echo "🚀 Запуск dev-сервера фронтенда..."
+      - npm run dev
+    silent: true
+
   web-lint:
     desc: Линтер фронтенда
     dir: web
