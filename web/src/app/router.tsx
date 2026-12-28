@@ -39,8 +39,8 @@ const validateLoginSearch = (search: Record<string, unknown>): LoginSearch => ({
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   // Ждём Caveat/Golos до показа страницы, чтобы системный шрифт не подменился на глазах
-  // (Google Fonts подключает их с display=swap). Пока шрифты грузятся, виден сплэш из index.html.
-  // Уже загруженные шрифты document.fonts.load возвращает сразу, поэтому переходы это не замедляет.
+  // (в @font-face стоит font-display: swap). Пока шрифты грузятся, виден сплэш из index.html.
+  // Уже загруженные шрифты document.fonts.load возвращает сразу, поэтому переходы не замедляются.
   loader: () => waitForFonts(),
   component: Outlet,
   notFoundComponent: () => <Navigate to="/today" />,

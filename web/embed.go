@@ -70,7 +70,7 @@ func setRevalidateHeaders(w http.ResponseWriter, etag string) {
 }
 
 // collectETags считает ETag для файлов без хэша в имени,
-// чтобы перепроверка ответа с no-cache возвращала 304 вместо полного тела.
+// чтобы перепроверка ответа с Cache-Control: no-cache возвращала 304 вместо полного тела.
 // У встроенных файлов нулевой ModTime, поэтому net/http не ставит Last-Modified.
 func collectETags(fsys fs.FS) map[string]string {
 	etags := make(map[string]string)
