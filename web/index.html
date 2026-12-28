@@ -24,11 +24,35 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17151b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Hroniq" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Шрифты лежат локально (src/app/styles/fonts), Vite собирает их в assets/ с хэшем.
+         Preload начинает загрузку сразу при разборе HTML, не дожидаясь CSS. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Golos+Text:wght@400;500;600&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/app/styles/fonts/golos-text-cyrillic.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/app/styles/fonts/golos-text-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/app/styles/fonts/caveat-cyrillic.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/app/styles/fonts/caveat-latin.woff2"
+      crossorigin
     />
     <title>Hroniq</title>
     <!-- Сплэш первой загрузки: виден с первого кадра, ещё до загрузки JS и шрифтов. app/main.tsx
