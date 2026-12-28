@@ -312,6 +312,20 @@
   transform: translate(-50%, 0);
 }
 
+/* Тултип кнопки отправки выравниваем по её правому краю: скрытый (opacity: 0)
+   тултип всё равно участвует в scroll overflow, а центрированный выходил
+   за правый край экрана и создавал горизонтальный скролл на узких экранах. */
+.scribble-card__submit[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(4px);
+}
+
+.scribble-card__submit[data-tooltip]:hover::after,
+.scribble-card__submit[data-tooltip]:focus-visible::after {
+  transform: translateY(0);
+}
+
 .scribble-card__cancel {
   width: 32px;
   height: 32px;
