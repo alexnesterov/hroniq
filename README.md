@@ -188,7 +188,7 @@ npm run lint      # oxlint
 
 Те же операции собраны в [Taskfile](https://taskfile.dev/) (`Taskfile.yml`, список —
 `task --list`): `task build`, `task test`, `task test-fast`, `task test-cov` (сквозное
-покрытие), `task mock`, `task buf`, `task web`, `task web-lint`, `task up`/`task down`
+покрытие), `task mock`, `task buf`, `task web`, `task web-dev`, `task web-lint`, `task up`/`task down`
 (`docker compose up -d --build` / `down`), `task prod-up`/`task prod-down`,
 `task obs-up`/`task obs-down`.
 
