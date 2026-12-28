@@ -13,10 +13,11 @@ import (
 func testFS() fstest.MapFS {
 	return fstest.MapFS{
 		"index.html":              {Data: []byte("<html>index</html>")},
-		"manifest.json":           {Data: []byte(`{"name":"Hroniq"}`)},
+		"manifest.webmanifest":    {Data: []byte(`{"name":"Hroniq"}`)},
 		"icon-192.png":            {Data: []byte("png")},
 		"assets/index-abc123.js":  {Data: []byte("console.log(1)")},
 		"assets/index-abc123.css": {Data: []byte("body{}")},
+		"sw.js":                   {Data: []byte("self.addEventListener('fetch', () => {})")},
 	}
 }
 
@@ -24,17 +25,19 @@ func TestHandlerCacheHeaders(t *testing.T) {
 	h := newHandler(testFS())
 
 	tests := []struct {
-		name       string
-		path       string
-		wantStatus int
-		wantCache  string
-		wantETag   bool
+		name            string
+		path            string
+		wantStatus      int
+		wantCache       string
+		wantETag        bool
+		wantContentType string
 	}{
 		{name: "hashed asset", path: "/assets/index-abc123.js", wantStatus: http.StatusOK, wantCache: cacheImmutable},
 		{name: "root", path: "/", wantStatus: http.StatusOK, wantCache: cacheRevalidate, wantETag: true},
 		{name: "spa fallback", path: "/settings", wantStatus: http.StatusOK, wantCache: cacheRevalidate, wantETag: true},
-		{name: "manifest", path: "/manifest.json", wantStatus: http.StatusOK, wantCache: cacheRevalidate, wantETag: true},
+		{name: "manifest", path: "/manifest.webmanifest", wantStatus: http.StatusOK, wantCache: cacheRevalidate, wantETag: true, wantContentType: "application/manifest+json"},
 		{name: "icon", path: "/icon-192.png", wantStatus: http.StatusOK, wantCache: cacheRevalidate, wantETag: true},
+		{name: "service worker", path: "/sw.js", wantStatus: http.StatusOK, wantCache: cacheRevalidate, wantETag: true},
 		{name: "assets dir", path: "/assets/", wantStatus: http.StatusNotFound},
 		{name: "assets dir without slash", path: "/assets", wantStatus: http.StatusNotFound},
 		// http.ServeFileFS снимает Cache-Control и ETag с ответов об ошибке.
@@ -49,6 +52,9 @@ func TestHandlerCacheHeaders(t *testing.T) {
 
 			require.Equal(t, tt.wantStatus, rec.Code)
 			assert.Equal(t, tt.wantCache, rec.Header().Get("Cache-Control"))
+			if tt.wantContentType != "" {
+				assert.Equal(t, tt.wantContentType, rec.Header().Get("Content-Type"))
+			}
 			etag := rec.Header().Get("ETag")
 			if tt.wantETag {
 				assert.NotEmpty(t, etag)

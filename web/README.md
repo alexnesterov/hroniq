@@ -156,13 +156,18 @@ browser-flow идут в JSON-режиме (`Accept: application/json`).
   и ставит `data-theme` на `<html>`. Inline-скрипт и стили сплэша в
   [index.html](index.html) дублируют список тем, чтобы применить её до первой
   отрисовки; при добавлении темы правьте оба места.
-- Шрифты — Caveat (записи) и Golos Text (интерфейс) с Google Fonts. Корневой
-  loader ждёт их загрузку до 2 секунд (`waitForFonts`), пока показывается
-  сплэш; тот же `Splash` приложение показывает при медленных переходах и
-  загрузке записей.
-- Манифест [public/manifest.json](public/manifest.json), иконки `icon-*.png` и
-  `apple-touch-icon.png` и мета-теги в `index.html` оформляют PWA;
-  сервис-воркера нет.
+- Шрифты — Caveat (записи) и Golos Text (интерфейс), локальные копии из
+  Google Fonts в [src/app/styles/fonts](src/app/styles/fonts) (лицензии OFL
+  рядом). Корневой loader ждёт их загрузку до 2 секунд (`waitForFonts`), пока
+  показывается сплэш; тот же `Splash` приложение показывает при медленных
+  переходах и загрузке записей.
+- PWA собирает `vite-plugin-pwa`: в [vite.config.ts](vite.config.ts) описан
+  манифест, плагин генерирует `manifest.webmanifest` и сервис-воркер с precache
+  оболочки (HTML, JS/CSS, шрифты, иконки; `/api` и `/auth` не кэшируются).
+  Новый SW ждёт подтверждения: тост «Доступно обновление» из
+  `features/pwa-update` по кнопке «Обновить» перезагружает вкладку. Иконки
+  `icon-*.png` и `apple-touch-icon.png` лежат в `public/`, мета-теги — в
+  `index.html`.
 
 ## Структура
 
@@ -175,7 +180,7 @@ src/
   pages/      страницы маршрутов: journal (today/tomorrow), login,
               registration, recovery, settings, auth-error
   widgets/    page-layout: каркас страницы, шапка, меню аккаунта, AuthLayout
-  features/   auth-flow, bullet-legend, theme-switch
+  features/   auth-flow, bullet-legend, pwa-update, theme-switch
   entities/   session: запрос сессии и выход
   shared/     api (request, Kratos), config (фичефлаги), lib (даты, шрифты,
               linkify), ui (flow-form, logo, splash)

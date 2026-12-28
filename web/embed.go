@@ -6,6 +6,7 @@ import (
 	"embed"
 	"encoding/hex"
 	"io/fs"
+	"mime"
 	"net/http"
 	"path"
 	"strings"
@@ -14,10 +15,15 @@ import (
 //go:embed all:dist
 var dist embed.FS
 
+func init() {
+	// Go не знает MIME для манифеста PWA; без этого .webmanifest отдался бы как text/plain.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+}
+
 const (
 	// Vite добавляет хэш в имена файлов из assets/, поэтому обновлённый файл получает новое имя.
 	cacheImmutable = "public, max-age=31536000, immutable"
-	// Файлы без хэша в имени (index.html, manifest.json, иконки) браузер перепроверяет на каждом запросе.
+	// Файлы без хэша в имени (index.html, манифест, иконки) браузер перепроверяет на каждом запросе.
 	cacheRevalidate = "no-cache"
 )
 
