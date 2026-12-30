@@ -1,6 +1,6 @@
 import type { Session } from "./types";
 
-// Сессия и выход — обычным fetch через прокси gateway (/auth/*), без @ory/client-fetch:
+// Сессия и выход ходят через прокси gateway (/auth/*) обычным fetch, без @ory/client-fetch:
 // этот модуль попадает в стартовый чанк, а ory SDK грузится только на страницах авторизации.
 
 const AUTH_BASE = "/auth";

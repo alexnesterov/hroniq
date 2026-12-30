@@ -89,7 +89,7 @@ const guestOnly = async ({ context }: { context: RouterContext }) => {
 };
 
 // Страницы авторизации и ory SDK (@ory/client-fetch) грузятся отдельными чанками:
-// в стартовом чанке остаются только журнал и оболочка.
+// в стартовом остаются только журнал и оболочка.
 const AuthFlowFailed = lazyRouteComponent(() => import("@/pages/auth-error"), "AuthFlowFailed");
 
 async function loadAuthFlow(context: RouterContext, kind: AuthFlowKind, flowId?: string, refresh = false) {
