@@ -14,6 +14,7 @@ import (
 	"github.com/alexnesterov/hroniq/internal/pkg/httpx"
 	"github.com/alexnesterov/hroniq/internal/pkg/reqmeta"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/config"
+	"github.com/alexnesterov/hroniq/internal/service/gateway/frontend"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/cancelbullet"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/completebullet"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/handler/createbullet"
@@ -24,7 +25,6 @@ import (
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/kratos"
 	"github.com/alexnesterov/hroniq/internal/service/gateway/internal/platform/middleware"
 	"github.com/alexnesterov/hroniq/internal/service/journal/pkg/journalgrpc"
-	"github.com/alexnesterov/hroniq/web"
 	"google.golang.org/grpc"
 )
 
@@ -53,7 +53,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	defer func() { _ = journalClient.Close() }()
 
 	rootMux := http.NewServeMux()
-	rootMux.Handle("/", web.Handler())
+	rootMux.Handle("/", frontend.Handler())
 	health.Setup(rootMux)
 
 	apiMux := http.NewServeMux()

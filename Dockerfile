@@ -1,6 +1,6 @@
 FROM node:22-alpine AS web-builder
 
-WORKDIR /app/web
+WORKDIR /web
 
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -16,7 +16,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-COPY --from=web-builder /app/web/dist ./web/dist
+COPY --from=web-builder /web/dist ./internal/service/gateway/frontend/dist
 RUN \
   CGO_ENABLED=0 go build -o gateway ./cmd/gateway && \
   CGO_ENABLED=0 go build -o journal ./cmd/journal

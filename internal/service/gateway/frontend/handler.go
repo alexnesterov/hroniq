@@ -1,5 +1,5 @@
 // Пакет web отдаёт собранный фронтенд, встроенный в бинарник API.
-package web
+package frontend
 
 import (
 	"crypto/sha256"
@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-//go:embed all:dist
+//go:embed dist
 var dist embed.FS
 
 func init() {
