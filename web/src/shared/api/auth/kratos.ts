@@ -27,7 +27,6 @@ import {
   type FlowField,
   type FlowFieldType,
   type FlowMessage,
-  type Session,
   type SubmitResult,
 } from "./types";
 
@@ -109,29 +108,6 @@ function toAuthFlow(kind: AuthFlowKind, flow: KratosFlow): AuthFlow {
 
 function isFlow(body: unknown): body is KratosFlow {
   return typeof body === "object" && body !== null && "id" in body && "ui" in body;
-}
-
-export async function getSession(): Promise<Session | null> {
-  try {
-    const session = await ory.toSession();
-    const identity = session.identity;
-    if (!session.active || !identity) return null;
-    return { identityId: identity.id, email: String(identity.traits?.email ?? "") };
-  } catch (err) {
-    if (status(err) === 401 || status(err) === 403) return null;
-    throw err;
-  }
-}
-
-export async function logout(): Promise<void> {
-  try {
-    const { logout_token } = await ory.createBrowserLogoutFlow();
-    await ory.updateLogoutFlow({ token: logout_token });
-  } catch (err) {
-    // Сессии уже нет — считаем, что вышли.
-    if (status(err) === 401) return;
-    throw err;
-  }
 }
 
 async function createNewFlow(kind: AuthFlowKind, { refresh }: CreateFlowOptions = {}): Promise<AuthFlow> {
