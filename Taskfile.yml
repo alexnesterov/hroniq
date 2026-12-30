@@ -1,6 +1,7 @@
 version: '3'
 
 vars:
+  GOLANGCI_LINT_VERSION: v2.15.0
   MOCKERY_VERSION: v3.8.0
   BUF_VERSION: v1.72.0
   PROTOC_GEN_GO_VERSION: v1.36.12
@@ -8,6 +9,7 @@ vars:
   MIGRATE_VERSION: v4.19.1
 
   BIN_DIR: '{{.ROOT_DIR}}/bin'
+  GOLANGCI_LINT: '{{.BIN_DIR}}/golangci-lint'
   MOCKERY: '{{.BIN_DIR}}/mockery'
   BUF: '{{.BIN_DIR}}/buf'
   PROTOC_GEN_GO: '{{.BIN_DIR}}/protoc-gen-go'
@@ -23,6 +25,7 @@ tasks:
     desc: Сборка и быстрые тесты
     cmds:
       - task: build
+      - task: lint
       - task: test-fast
       - echo "🎉 Все проверки пройдены!"
     silent: true
@@ -33,6 +36,25 @@ tasks:
       - echo "🏗️  Сборка всех пакетов..."
       - go build ./...
       - echo "✅ Сборка прошла!"
+    silent: true
+
+  install-golangci-lint:
+    desc: Установка golangci-lint {{.GOLANGCI_LINT_VERSION}}
+    cmds:
+      - echo "📦 Установка golangci-lint {{.GOLANGCI_LINT_VERSION}}..."
+      - GOBIN={{.BIN_DIR}} go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@{{.GOLANGCI_LINT_VERSION}}
+      - echo "✅ golangci-lint установлен в {{.GOLANGCI_LINT}}"
+    status:
+      - '{{.GOLANGCI_LINT}} version --short 2>/dev/null | grep -qx {{trimPrefix "v" .GOLANGCI_LINT_VERSION}}'
+    silent: true
+
+  lint:
+    desc: Линтер Go-кода (golangci-lint)
+    deps: [install-golangci-lint]
+    cmds:
+      - echo "🔍 Линтер Go-кода..."
+      - '{{.GOLANGCI_LINT}} run ./...'
+      - echo "✅ Линтер замечаний не нашёл!"
     silent: true
 
   test:
