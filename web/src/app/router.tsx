@@ -1,8 +1,13 @@
 import { noop, type QueryClient } from "@tanstack/react-query";
-import { Navigate, Outlet, createRootRouteWithContext, createRoute, createRouter, lazyRouteComponent, redirect } from "@tanstack/react-router";
+import { Navigate, Outlet, createRootRouteWithContext, createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { sessionQuery } from "@/entities/session";
+import { authFlowQuery, ensureSettingsFlow } from "@/features/auth-flow";
+import { AuthErrorPage, AuthFlowFailed } from "@/pages/auth-error";
 import { JournalPage, TomorrowPage, bulletsQuery } from "@/pages/journal";
-import type { AuthFlowKind } from "@/shared/api/auth";
+import { LoginPage } from "@/pages/login";
+import { RecoveryPage } from "@/pages/recovery";
+import { SettingsPage } from "@/pages/settings";
+import { RegistrationPage } from "@/pages/registration";
 import { waitForFonts } from "@/shared/lib";
 import { Splash } from "@/shared/ui/splash";
 
@@ -88,15 +93,6 @@ const guestOnly = async ({ context }: { context: RouterContext }) => {
   if (session) throw redirect({ to: "/today" });
 };
 
-// Страницы авторизации и ory SDK (@ory/client-fetch) грузятся отдельными чанками:
-// в стартовом остаются только журнал и оболочка.
-const AuthFlowFailed = lazyRouteComponent(() => import("@/pages/auth-error"), "AuthFlowFailed");
-
-async function loadAuthFlow(context: RouterContext, kind: AuthFlowKind, flowId?: string, refresh = false) {
-  const { authFlowQuery } = await import("@/features/auth-flow");
-  return context.queryClient.query(authFlowQuery(kind, flowId, refresh));
-}
-
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
@@ -104,9 +100,9 @@ const loginRoute = createRoute({
   // Повторный вход (refresh) нужен как раз залогиненному.
   beforeLoad: ({ context, search }) => (search.refresh ? undefined : guestOnly({ context })),
   loaderDeps: ({ search }) => ({ flow: search.flow, refresh: search.refresh ?? false }),
-  loader: ({ context, deps }) => loadAuthFlow(context, "login", deps.flow, deps.refresh),
+  loader: ({ context, deps }) => context.queryClient.query(authFlowQuery("login", deps.flow, deps.refresh)),
   errorComponent: AuthFlowFailed,
-  component: lazyRouteComponent(() => import("@/pages/login"), "LoginPage"),
+  component: LoginPage,
 });
 
 const registrationRoute = createRoute({
@@ -115,9 +111,9 @@ const registrationRoute = createRoute({
   validateSearch: validateAuthSearch,
   beforeLoad: guestOnly,
   loaderDeps: ({ search }) => ({ flow: search.flow }),
-  loader: ({ context, deps }) => loadAuthFlow(context, "registration", deps.flow),
+  loader: ({ context, deps }) => context.queryClient.query(authFlowQuery("registration", deps.flow)),
   errorComponent: AuthFlowFailed,
-  component: lazyRouteComponent(() => import("@/pages/registration"), "RegistrationPage"),
+  component: RegistrationPage,
 });
 
 const recoveryRoute = createRoute({
@@ -126,9 +122,9 @@ const recoveryRoute = createRoute({
   validateSearch: validateAuthSearch,
   beforeLoad: guestOnly,
   loaderDeps: ({ search }) => ({ flow: search.flow }),
-  loader: ({ context, deps }) => loadAuthFlow(context, "recovery", deps.flow),
+  loader: ({ context, deps }) => context.queryClient.query(authFlowQuery("recovery", deps.flow)),
   errorComponent: AuthFlowFailed,
-  component: lazyRouteComponent(() => import("@/pages/recovery"), "RecoveryPage"),
+  component: RecoveryPage,
 });
 
 const settingsRoute = createRoute({
@@ -140,19 +136,16 @@ const settingsRoute = createRoute({
     if (!session) throw redirect({ to: "/login", search: { return_to: "/settings" } });
   },
   loaderDeps: ({ search }) => ({ flow: search.flow }),
-  loader: async ({ context, deps }) => {
-    const { ensureSettingsFlow } = await import("@/features/auth-flow");
-    return ensureSettingsFlow(context.queryClient, deps.flow);
-  },
+  loader: ({ context, deps }) => ensureSettingsFlow(context.queryClient, deps.flow),
   errorComponent: AuthFlowFailed,
-  component: lazyRouteComponent(() => import("@/pages/settings"), "SettingsPage"),
+  component: SettingsPage,
 });
 
 const errorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/error",
   validateSearch: (search: Record<string, unknown>): { id?: string } => ({ id: optionalString(search.id) }),
-  component: lazyRouteComponent(() => import("@/pages/auth-error"), "AuthErrorPage"),
+  component: AuthErrorPage,
 });
 
 const routeTree = rootRoute.addChildren([indexRoute, todayRoute, tomorrowRoute, loginRoute, registrationRoute, recoveryRoute, settingsRoute, errorRoute]);
