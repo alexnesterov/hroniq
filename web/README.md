@@ -3,8 +3,9 @@
 SPA для ведения Bullet Journal: React 19, TypeScript 6, Vite 8,
 TanStack Router и TanStack Query, [`@ory/client-fetch`](https://www.npmjs.com/package/@ory/client-fetch)
 для Ory Kratos, oxlint. Собранный бандл (`web/dist`) встраивается в бинарник
-`gateway` через `//go:embed all:dist` ([embed.go](embed.go)): SPA и API работают
-на одном origin, без отдельного веб-сервера и CORS.
+`gateway` через `//go:embed dist`
+([handler.go](../internal/service/gateway/frontend/handler.go)): SPA и API
+работают на одном origin, без отдельного веб-сервера и CORS.
 
 Запуск бэкенда и HTTP API описаны в [корневом README](../README.md) и
 [docs/api-design.md](../docs/api-design.md).
@@ -24,10 +25,21 @@ npm run preview   # статический просмотр web/dist (без п�
 
 В Taskfile из корня есть `task web` (`npm ci && npm run build`) и `task web-lint`.
 
-`gateway` отдаёт SPA только из собранного `web/dist` (в git лежит один
-`dist/.gitkeep`), поэтому фронтенд нужно собрать до запуска или сборки `gateway` —
-иначе SPA не отдастся. В CI (`.github/actions/build-frontend`) и в `Dockerfile`
-(стадия `web-builder`) сборка фронтенда идёт до Go-шагов.
+`gateway` встраивает `internal/service/gateway/frontend/dist` (`//go:embed dist`),
+а `npm run build` пишет в `web/dist`. В каталоге встраивания в git лежит заглушка
+`index.html`, поэтому Go-сборка проходит и без фронта, но `gateway` отдаёт эту
+заглушку. Чтобы `go run ./cmd/gateway` отдавал настоящий SPA, положите сборку в
+тот же каталог, как это делает `Dockerfile` (стадия `web-builder`):
+
+```sh
+cp -R dist/. ../internal/service/gateway/frontend/dist/
+```
+
+После локальных запусков верните каталог в исходное состояние:
+`git checkout -- internal/service/gateway/frontend/dist && git clean -fd internal/service/gateway/frontend/dist`.
+
+В CI шаг `.github/actions/build-frontend` остался ради проверки типов (`tsc -b`):
+для `go build` и `go test` он больше не нужен.
 
 `npm run build` сначала запускает `tsc -b`, поэтому ошибка типов ломает сборку.
 
@@ -40,14 +52,13 @@ npm run preview   # статический просмотр web/dist (без п�
 | Флаг | Что включает | По умолчанию |
 | --- | --- | --- |
 | `VITE_FF_BULLET_EDIT` | действие «Изменить» у открытой записи и Undo-тост после удаления | выключен |
-| `VITE_FF_FUTURE_LOG` | вкладку «завтра» и future log: завтрашний день, бэклог и переносы между «сегодня», «завтра» и «предстоящим» | выключен |
 
-`npm run dev` включает оба флага через [.env.development](.env.development).
-Прод-сборка оставляет их выключенными; локально флаг включают в `.env.local`
+`npm run dev` включает флаг через [.env.development](.env.development).
+Прод-сборка оставляет его выключенным; локально флаг включают в `.env.local`
 (не коммитить) или в командной строке:
 
 ```sh
-VITE_FF_FUTURE_LOG=true npm run build
+VITE_FF_BULLET_EDIT=true npm run build
 ```
 
 Удаление (`DELETE /api/bullets/{id}`) работает независимо от
@@ -65,7 +76,7 @@ VITE_FF_FUTURE_LOG=true npm run build
 | --- | --- | --- |
 | `/` | редирект на `/today` | — |
 | `/today` | журнал: лента дней, создание записей | нужна сессия, иначе `/login` |
-| `/tomorrow` | future log: завтра и бэклог (только с `VITE_FF_FUTURE_LOG`, иначе редирект на `/today`) | нужна сессия, иначе `/login` с `return_to` |
+| `/tomorrow` | future log: завтра и бэклог | нужна сессия, иначе `/login` с `return_to` |
 | `/login` | вход (`?flow=`, `?return_to=`, `?refresh=true`) | только гость; с `refresh=true` — повторный вход залогиненного |
 | `/registration` | регистрация (`?flow=`, `?return_to=`) | только гость |
 | `/recovery` | восстановление пароля по коду из письма (`?flow=`) | только гость |
@@ -120,29 +131,28 @@ browser-flow идут в JSON-режиме (`Accept: application/json`).
   попадают в `backlog`.
 - [src/pages/journal/api/bulletsQueries.ts](src/pages/journal/api/bulletsQueries.ts)
   определяет `bulletsQuery` (добавляет пустой «сегодняшний» день) и мутации.
-  Создание, выполнение, отмена, перенос и правка обновляют кэш оптимистично и
+  Создание, выполнение, отмена и перенос обновляют кэш оптимистично и
   откатываются при ошибке; ответ сервера затем заменяет запись в кэше.
 - Удаление сразу уходит на сервер, а запись исчезает из кэша. В течение 5 секунд
   `UndoToast` может вернуть её; при следующем удалении окно Undo для предыдущей
   записи закрывается.
-- Записи UI-прототипа future log (`local: true`) удаляются и восстанавливаются
-  только в кэше и на сервер не уходят.
 
 `QueryClient` задаёт `staleTime: 60_000`, до трёх повторов запроса (кроме
 `401`) и общий обработчик `401` для `QueryCache` и `MutationCache`.
 
-## Прототип future log
-
-Прототип включается флагом `VITE_FF_FUTURE_LOG`.
+## Future log
 
 - Вкладки `JournalTabs` переключают `/today` и `/tomorrow`; лента «сегодня» не
   дублирует завтрашний день.
 - `/tomorrow` содержит две секции: завтрашний день и бессрочный бэклог
   («предстоящее»).
-- Создание записи в «завтра» и бэклоге, переносы туда и обратно и правка пока
-  меняют только кэш (`useCreateLocalBulletMutation`,
-  `useLocalMoveBulletMutation`, `useUpdateBulletMutation`); в коде это помечено
-  `TODO(backend)`. На сервер уходит только перенос в «сегодня» (`migrate`).
+- Создание записи в «завтра» и бэклоге уходит на сервер (`POST /api/bullets` с
+  `scheduledDate` нужной даты или `null` для бэклога), переносы между «сегодня»,
+  «завтра» и «предстоящим» — через `POST /api/bullets/{id}/migrate`
+  (`useCreateBulletMutation`, `useMigrateBulletMutation`).
+- Правка записи меняет только кэш (`useUpdateBulletMutation`, `TODO(backend)` в
+  `bulletsQueries.ts`); её интерфейс и Undo-тост закрыты флагом
+  `VITE_FF_BULLET_EDIT`.
 
 ## Оформление, темы и PWA
 
