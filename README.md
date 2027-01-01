@@ -23,8 +23,10 @@ docker compose up
 ```
 
 `docker compose` подхватывает `compose.override.yaml` поверх `compose.yaml`:
-он пробрасывает порты Postgres, `journal` и Kratos на хост, включает локальное
-логирование и запускает Kratos с `--dev` (cookie без Secure по `http://localhost`).
+он выключает `caddy` (профиль `disabled`), пробрасывает порты Postgres, `journal`
+и Kratos на хост (включая admin API Kratos на `:4434`), включает локальное
+логирование, запускает Kratos с `--dev` (cookie без Secure по `http://localhost`)
+и подключает `infra.yaml` с Mailpit.
 
 Приложение доступно на `http://localhost:8080`,
 gRPC `journal` — на `:50052`, публичный API Kratos — на `:4433`, Postgres — на `:5432`.
@@ -40,17 +42,31 @@ Init-скрипты создают базы `journal` и `kratos` в том же
 
 ### Без Docker для самих сервисов
 
-Сервисам нужны Postgres, Kratos и собранный фронтенд: `gateway` отдаёт его из
-`web/dist`, поэтому без сборки фронта `go run`/`go build` для `gateway` падают.
-Проще всего поднять БД и Kratos в Docker, а остальное запустить локально:
+Сервисам нужны Postgres и Kratos, поэтому проще всего поднять их в Docker, а
+остальное запустить локально:
 
 ```sh
 cp .env.example .env
 docker compose up -d postgres kratos
 cd web && npm ci && npm run build && cd ..
+cp -R web/dist/. internal/service/gateway/frontend/dist/
 go run ./cmd/journal      # gRPC на :50052
 go run ./cmd/gateway      # HTTP на :8080
 ```
+
+SPA встроена в бинарник `gateway` (`//go:embed dist` в
+`internal/service/gateway/frontend`). В git в каталоге встраивания лежит заглушка
+`index.html` («No embedded content here»), поэтому `go build ./...` и
+`go run ./cmd/gateway` работают и без сборки фронта, но отдают заглушку.
+Копирование из `web/dist` заменяет её настоящим SPA; `Dockerfile` делает то же
+на стадии `web-builder`.
+
+Копия перезаписывает эту заглушку и добавляет рядом `assets/`, поэтому после
+локальных запусков верните каталог в исходное состояние:
+`git checkout -- internal/service/gateway/frontend/dist && git clean -fd internal/service/gateway/frontend/dist`.
+Без копии `gateway` отдаёт заглушку, но API работает. Для разработки интерфейса
+удобнее `task web-dev`: Vite поднимает dev-сервер и проксирует `/api` и `/auth`
+на `localhost:8080`.
 
 Запустите `journal` до `gateway`, иначе операции с bullet'ами отвечают 500; без
 Kratos любой запрос к `/api/*` отвечает 500 (сессию проверить нечем). Если
@@ -186,11 +202,26 @@ npm run build     # сборка в web/dist
 npm run lint      # oxlint
 ```
 
-Те же операции собраны в [Taskfile](https://taskfile.dev/) (`Taskfile.yml`, список —
-`task --list`): `task build`, `task test`, `task test-fast`, `task test-cov` (сквозное
-покрытие), `task mock`, `task buf`, `task web`, `task web-dev`, `task web-lint`, `task up`/`task down`
-(`docker compose up -d --build` / `down`), `task prod-up`/`task prod-down`,
-`task obs-up`/`task obs-down`.
+Фронт собирается как PWA: `vite-plugin-pwa` кладёт в сборку `manifest.webmanifest`
+и service worker (с `registerType: 'prompt'`), шрифты лежат в бандле. Отдаёт SPA
+`frontend.Handler()` из `internal/service/gateway/frontend`: `assets/*` уходят с
+`Cache-Control: immutable`, файлы без хэша в имени — с `no-cache` и ETag, а
+неизвестный путь без расширения получает `index.html` (SPA-fallback).
+
+Те же операции собраны в [Taskfile](https://taskfile.dev/) (`Taskfile.yml`, полный
+список — `task --list`):
+
+- сборка и проверки: `task` (build + lint + test-fast), `task build`, `task lint`
+  (golangci-lint в `bin/`), `task test`, `task test-fast`, `task test-cov` (сквозное
+  покрытие), `task test-html`;
+- фронтенд: `task web`, `task web-dev`, `task web-lint`;
+- контейнеры: `task up`/`task down` (`docker compose up -d --build` / `down`),
+  `task logs`, `task prod-up`/`task prod-down`/`task prod-logs`,
+  `task obs-up`/`task obs-down`/`task obs-logs`;
+- кодогенерация: `task mock`, `task buf`;
+- миграции `journal`: `task migrate-create SVC=journal NAME=...`, `task migrate-up`,
+  `task migrate-down`, `task migrate-version`, `task migrate-force` (DSN по
+  умолчанию — Postgres из `compose.yaml` на `localhost:5432`).
 
 `task backup` снимает `pg_dump` (custom-формат) БД `journal` и `kratos` через
 Postgres из `compose.yaml` в `backups/<YYYY-MM-DD_HHMMSS>/` (каталог в `.gitignore`)
@@ -236,11 +267,12 @@ gRPC-контракт `api/proto/journal/v1/journal.proto` собирается 
 `protoc-gen-go`/`protoc-gen-go-grpc` в `bin/` и запускает `buf generate`.
 Сгенерированный код в `api/gen/` коммитится, в CI `buf` не запускается.
 
-Тесты покрывают доменную модель `journal` (`domain`), gRPC-хендлер `deletebullet`
-(тест поднимает Postgres в testcontainers — нужен Docker), health-хендлер `gateway`,
-middleware проверки сессии и клиент Kratos (на `httptest`). Остальные хендлеры
-`journal` и `gateway`, загрузку конфигурации, gRPC-клиенты и SPA-fallback проверяйте
-вручную через `docker compose` + `curl`/`grpcurl`.
+Тесты покрывают доменную модель `journal` (`domain`), gRPC-хендлер `deletebullet`,
+SPA-хендлер `internal/service/gateway/frontend` (кэш-заголовки, SPA-fallback,
+ETag), health-хендлер `gateway`, middleware проверки сессии и клиент Kratos. Без
+Docker падает только `deletebullet`: он поднимает Postgres в testcontainers.
+Остальные хендлеры `journal` и `gateway`, загрузку конфигурации и gRPC-клиенты
+проверяйте вручную через `docker compose` и `curl`/`grpcurl`.
 
 Для ручных запросов есть коллекция [Bruno](https://www.usebruno.com/) в
 `api/bruno/`: `auth/` — регистрация и вход через Kratos (сохраняют токен сессии в
@@ -281,8 +313,10 @@ DELETE /api/bullets/{id}
 тело обязательно, `{"scheduledDate": "YYYY-MM-DD"}` или `{"scheduledDate": null}`;
 прошлую дату сервер отклоняет.
 
-Удаление работает как soft-delete (`deletedAt`). `RestoreBullet` объявлен в proto:
-фронтенд вызывает его для Undo, но на бэкенде метода пока нет.
+Удаление работает как soft-delete (`deletedAt`). `RestoreBullet` объявлен в proto,
+но на бэкенде метода ещё нет, поэтому Undo и правка записи закрыты фичефлагом
+`VITE_FF_BULLET_EDIT`: в `npm run dev` он включён (через `web/.env.development`),
+в прод-сборке выключен.
 
 ## Структура
 
@@ -292,12 +326,17 @@ cmd/journal                                  — точка входа journal
 internal/pkg                                 — общий код: logger, reqmeta (request/user ID), transactor (pgx-транзакции), httpx (middleware), protoenum
 internal/service/gateway                     — фасад gateway: Run(ctx, logger)
 internal/service/gateway/config              — конфигурация gateway
+internal/service/gateway/frontend            — SPA, встроенная в бинарник gateway (//go:embed dist)
 internal/service/gateway/pkg/respond         — конверт ответа {"data", "error"}
-internal/service/gateway/internal            — HTTP-хендлеры, middleware, клиент и прокси Kratos
+internal/service/gateway/internal/handler    — HTTP-хендлеры: bullet-операции и health
+internal/service/gateway/internal/platform   — server (маппинг gRPC→HTTP, protojson), middleware (auth, logging, recovery), kratos (клиент и прокси)
 internal/service/journal                     — фасад journal: Run(ctx, logger)
 internal/service/journal/config              — конфигурация journal
 internal/service/journal/pkg/journalgrpc     — gRPC-клиент journal (используется gateway)
-internal/service/journal/internal            — gRPC-хендлеры, домен bullets, postgres-репозитории
+internal/service/journal/internal/handler    — gRPC-хендлеры bullet-операций
+internal/service/journal/internal/domain     — домен bullet'ов
+internal/service/journal/internal/adapter    — адаптер postgres: pgx-репозитории и миграции
+internal/service/journal/internal/platform   — gRPC-сервер, интерсепторы, testutil (testcontainers)
 internal/service/journal/migrations          — SQL-миграции journal
 api/proto, api/gen                           — gRPC-контракт journal и сгенерированный код
 api/bruno                                    — коллекция Bruno для ручных запросов
@@ -305,13 +344,14 @@ deployments/kratos                           — конфиг Ory Kratos и сх
 deployments/caddy                            — Caddyfile прод-прокси
 deployments/observability                    — Loki, Alloy, Grafana (отдельный compose)
 docs/api-design.md                           — контракты API, форматы запросов/ответов
-web                                          — React-интерфейс (Vite + TypeScript)
+web                                          — React-интерфейс (Vite + TypeScript, PWA-сборка)
 compose.yaml                                 — продакшн-стек (включая Postgres)
 compose.override.yaml, infra.yaml            — локальная надстройка и Mailpit для неё
 ```
 
 Реализация сервиса лежит в `internal/service/<name>/internal/...`, и Go разрешает
-импортировать её только коду внутри `internal/service/<name>/` — сервисы не видят
-внутренностей друг друга. Наружу открыты только `config/` и `pkg/`: `gateway` ходит
-в `journal` через gRPC-клиент из его `pkg/`, а в Kratos — по HTTP через свой адаптер
-`internal/adapter/kratos`.
+импортировать её только коду внутри `internal/service/<name>/`: сервисы не видят
+внутренностей друг друга. Наружу сервис отдаёт `config/`, `pkg/` и `frontend/`
+(у `gateway`): `gateway` ходит в `journal` через gRPC-клиент из его `pkg/`, а в
+Kratos — по HTTP через `internal/service/gateway/internal/platform/kratos`
+(`/sessions/whoami` и прокси `/auth/*`).
