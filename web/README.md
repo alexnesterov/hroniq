@@ -2,7 +2,8 @@
 
 SPA для ведения Bullet Journal: React 19, TypeScript 6, Vite 8,
 TanStack Router и TanStack Query, [`@ory/client-fetch`](https://www.npmjs.com/package/@ory/client-fetch)
-для Ory Kratos, oxlint. Собранный бандл (`web/dist`) встраивается в бинарник
+для Ory Kratos, [`@floating-ui/react-dom`](https://floating-ui.com/) для позиционирования
+меню, oxlint. Собранный бандл (`web/dist`) встраивается в бинарник
 `gateway` через `//go:embed dist`
 ([handler.go](../internal/service/gateway/frontend/handler.go)): SPA и API
 работают на одном origin, без отдельного веб-сервера и CORS.
@@ -156,7 +157,8 @@ browser-flow идут в JSON-режиме (`Accept: application/json`).
 
 ## Оформление, темы и PWA
 
-- Стили — обычный CSS с CSS-переменными, без UI-библиотеки. Общие токены и
+- Стили — обычный CSS с CSS-переменными, без UI-библиотеки; выпадающие меню
+  позиционирует Floating UI. Общие токены и
   тема по умолчанию «Paper» лежат в
   [src/app/styles/index.css](src/app/styles/index.css), палитры Catppuccin — в
   [src/app/styles/catppuccin.css](src/app/styles/catppuccin.css).
@@ -193,7 +195,7 @@ src/
   features/   auth-flow, bullet-legend, pwa-update, theme-switch
   entities/   session: запрос сессии и выход
   shared/     api (request, Kratos), config (фичефлаги), lib (даты, шрифты,
-              linkify), ui (flow-form, logo, splash)
+              linkify, useFloatingMenu), ui (flow-form, logo, splash)
 ```
 
 Новые auth-формы переиспользуют `AuthFlowForm` и `flow-form/messages.ts`;

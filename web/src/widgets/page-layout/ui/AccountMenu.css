@@ -1,7 +1,6 @@
 /* Меню аккаунта в шапке: первая буква email в рукописном кружке, по клику — email и действия. */
 .account__toggle {
   position: relative;
-  anchor-name: --account;
   flex-shrink: 0;
   width: 32px;
   height: 32px;
@@ -17,7 +16,7 @@
 }
 
 .account__toggle:hover,
-.account__toggle:has(+ .account__menu:popover-open) {
+.account__toggle[aria-expanded="true"] {
   color: var(--ink);
 }
 
@@ -45,38 +44,23 @@
   text-transform: lowercase;
 }
 
-/* Popover живёт в top layer, а absolute считается от начала документа, поэтому едет вместе
-   со страницей. Фолбэк — правый край колонки .page; при поддержке anchor positioning — точно под кнопкой. */
+/* Позицию задаёт Floating UI (inline-стили). z-index — поверх дней журнала:
+   у каждого .day свой stacking context из-за transform анимации появления. */
 .account__menu {
-  position: absolute;
-  inset: auto;
-  top: 60px;
-  right: calc(max(0px, (100vw - 640px) / 2) + 24px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
   margin: 0;
   min-width: 180px;
   max-width: min(280px, calc(100vw - 32px));
   padding: 6px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--paper-line);
   border-radius: 8px;
   box-shadow: 0 8px 24px var(--shadow);
-}
-
-/* display задаём только открытому: иначе он перебивает display: none, которым браузер прячет popover. */
-.account__menu:popover-open {
-  display: flex;
-}
-
-@supports (position-anchor: --account) {
-  .account__menu {
-    position-anchor: --account;
-    top: calc(anchor(bottom) + 8px);
-    right: anchor(right);
-  }
 }
 
 /* Подпись меню: кто вошёл — тише пунктов, отделена чертой. */
