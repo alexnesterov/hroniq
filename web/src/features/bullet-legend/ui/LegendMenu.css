@@ -1,5 +1,4 @@
 .legend-menu__toggle {
-  anchor-name: --legend-menu;
   position: relative;
   flex-shrink: 0;
   display: grid;
@@ -17,7 +16,7 @@
 }
 
 .legend-menu__toggle:hover,
-.legend-menu__toggle:has(+ .legend-menu__popover:popover-open) {
+.legend-menu__toggle[aria-expanded="true"] {
   color: var(--ink);
 }
 
@@ -45,12 +44,11 @@
   text-align: center;
 }
 
-.legend-menu__popover {
-  position: absolute;
-  inset: auto;
-  top: 60px;
-  right: calc(max(0px, (100vw - 640px) / 2) + 24px + 40px + 40px);
-  display: none;
+/* Позицию задаёт Floating UI (inline-стили). z-index — поверх дней журнала:
+   у каждого .day свой stacking context из-за transform анимации появления. */
+.legend-menu__menu {
+  z-index: 30;
+  display: grid;
   /* Иначе WebKit (iOS Safari) растягивает auto-строки grid на всю высоту вьюпорта. */
   align-content: start;
   gap: 7px;
@@ -65,18 +63,6 @@
   box-shadow: 0 4px 16px color-mix(in srgb, var(--shadow) 60%, transparent);
   font-size: 13px;
   line-height: 1.4;
-}
-
-.legend-menu__popover:popover-open {
-  display: grid;
-}
-
-@supports (position-anchor: --legend-menu) {
-  .legend-menu__popover {
-    position-anchor: --legend-menu;
-    top: calc(anchor(bottom) + 8px);
-    right: anchor(right);
-  }
 }
 
 .legend-menu__item {

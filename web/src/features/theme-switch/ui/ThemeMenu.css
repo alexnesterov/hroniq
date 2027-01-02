@@ -1,8 +1,7 @@
-/* Кнопка и popover — как у меню аккаунта (widgets/page-layout/ui/AccountMenu.css). */
+/* Кнопка и меню — как у меню аккаунта (widgets/page-layout/ui/AccountMenu.css). */
 .theme-menu__toggle {
   --page-line: var(--paper-line);
   position: relative;
-  anchor-name: --theme;
   flex-shrink: 0;
   width: 32px;
   height: 32px;
@@ -18,7 +17,7 @@
 }
 
 .theme-menu__toggle:hover,
-.theme-menu__toggle:has(+ .theme-menu__popover:popover-open) {
+.theme-menu__toggle[aria-expanded="true"] {
   color: var(--ink);
 }
 
@@ -43,27 +42,16 @@
   height: 16px;
 }
 
-/* Popover живёт в top layer. Фолбэк — левее кнопки аккаунта (32px + 8px зазор) у правого края
-   колонки .page; при поддержке anchor positioning — точно под кнопкой. */
-.theme-menu__popover {
-  position: absolute;
-  inset: auto;
-  top: 60px;
-  right: calc(max(0px, (100vw - 640px) / 2) + 24px + 40px);
-  margin: 0;
+/* Позицию задаёт Floating UI (inline-стили). z-index — поверх дней журнала:
+   у каждого .day свой stacking context из-за transform анимации появления. */
+.theme-menu__menu {
+  z-index: 30;
   max-width: calc(100vw - 32px);
+  margin: 0;
   padding: 14px 16px;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--paper-line);
   border-radius: 6px;
   box-shadow: 0 6px 20px var(--shadow);
-}
-
-@supports (position-anchor: --theme) {
-  .theme-menu__popover {
-    position-anchor: --theme;
-    top: calc(anchor(bottom) + 8px);
-    right: anchor(right);
-  }
 }

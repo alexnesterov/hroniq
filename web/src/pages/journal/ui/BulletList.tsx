@@ -1,10 +1,10 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import type { Bullet, BulletEdit, MigrateTarget } from "../model/bullet";
 import { BulletEditor } from "./BulletEditor";
 import { MIGRATE_GROUP_LABEL, MIGRATE_TARGET_LABELS, SIGNIFIER_MARKS, KIND_MARKS } from "./bulletMarks";
 import { StrikeLine } from "./bulletIcons";
 import { features } from "@/shared/config";
-import { linkifyText } from "@/shared/lib";
+import { linkifyText, useFloatingMenu } from "@/shared/lib";
 
 function MoreIcon() {
   return (
@@ -19,6 +19,78 @@ function MoreIcon() {
 type LineAction =
   | { key: string; label: string; onSelect: () => void; danger?: boolean; nested?: boolean }
   | { key: string; label: string; heading: true };
+
+interface LineMenuProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  actions: LineAction[];
+}
+
+// Меню строки — отдельный компонент с постоянной кнопкой-триггером: иначе
+// Floating UI теряет опорный элемент, когда меню открывают у другой строки.
+function LineMenu({ open, onOpenChange, actions }: LineMenuProps) {
+  const {
+    refs: { setReference, setFloating },
+    floatingStyles,
+  } = useFloatingMenu({
+    open,
+    onOpenChange,
+    placement: "bottom-end",
+    gap: 6,
+    scrollable: true,
+  });
+
+  return (
+    <div className="log-line__menu">
+      {actions.length > 0 && (
+        <button
+          type="button"
+          ref={setReference}
+          className="log-line__menu-trigger"
+          onClick={() => onOpenChange(!open)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label="Действия с записью"
+          title="Действия с записью"
+        >
+          <MoreIcon />
+        </button>
+      )}
+      {open && (
+        <ul
+          ref={setFloating}
+          style={floatingStyles}
+          className="log-line__menu-list"
+          role="menu"
+          aria-label="Действия с записью"
+        >
+          {actions.map((action, i) =>
+            "heading" in action ? (
+              <li key={action.key} role="presentation" className="log-line__menu-heading">
+                {action.label}
+              </li>
+            ) : (
+              <Fragment key={action.key}>
+                {/* Разрушительное действие — отдельной группой под линией. */}
+                {action.danger && i > 0 && <li role="separator" className="log-line__menu-separator" />}
+                <li
+                  role="menuitem"
+                  className={`log-line__menu-option ${action.nested ? "log-line__menu-option--nested" : ""} ${action.danger ? "log-line__menu-option--danger" : ""}`}
+                  onClick={() => {
+                    onOpenChange(false);
+                    action.onSelect();
+                  }}
+                >
+                  {action.label}
+                </li>
+              </Fragment>
+            ),
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 interface LineStrike {
   left: number;
@@ -151,28 +223,6 @@ export function BulletList({
   onEditingChange,
 }: BulletListProps) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const pickerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!openId) return;
-
-    function onPointerDown(e: PointerEvent) {
-      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
-        setOpenId(null);
-      }
-    }
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpenId(null);
-    }
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [openId]);
 
   if (bullets.length === 0) {
     return <p className="log-state log-state--empty">{emptyText}</p>;
@@ -246,47 +296,11 @@ export function BulletList({
               />
             )}
             {!editing && (
-            <div className="log-line__menu" ref={pickerOpen ? pickerRef : undefined}>
-              {actions.length > 0 && (
-                <button
-                  type="button"
-                  className="log-line__menu-trigger"
-                  onClick={() => setOpenId(pickerOpen ? null : bullet.id)}
-                  aria-haspopup="menu"
-                  aria-expanded={pickerOpen}
-                  aria-label="Действия с записью"
-                  title="Действия с записью"
-                >
-                  <MoreIcon />
-                </button>
-              )}
-              {pickerOpen && (
-                <ul className="log-line__menu-list" role="menu" aria-label="Действия с записью">
-                  {actions.map((action, i) =>
-                    "heading" in action ? (
-                      <li key={action.key} role="presentation" className="log-line__menu-heading">
-                        {action.label}
-                      </li>
-                    ) : (
-                      <Fragment key={action.key}>
-                        {/* Разрушительное действие — отдельной группой под линией. */}
-                        {action.danger && i > 0 && <li role="separator" className="log-line__menu-separator" />}
-                        <li
-                          role="menuitem"
-                          className={`log-line__menu-option ${action.nested ? "log-line__menu-option--nested" : ""} ${action.danger ? "log-line__menu-option--danger" : ""}`}
-                          onClick={() => {
-                            setOpenId(null);
-                            action.onSelect();
-                          }}
-                        >
-                          {action.label}
-                        </li>
-                      </Fragment>
-                    ),
-                  )}
-                </ul>
-              )}
-            </div>
+              <LineMenu
+                open={pickerOpen}
+                onOpenChange={(next) => setOpenId(next ? bullet.id : null)}
+                actions={actions}
+              />
             )}
           </li>
         );

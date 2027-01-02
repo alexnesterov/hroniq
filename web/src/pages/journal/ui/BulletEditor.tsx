@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MAX_CONTENT_LENGTH, type Kind } from "../model/bullet";
 import { KIND_LABELS, KIND_MARKS } from "./bulletMarks";
+import { useFloatingMenu } from "@/shared/lib";
 
 const KINDS: Kind[] = ["KIND_TASK", "KIND_EVENT", "KIND_NOTE"];
 
@@ -40,28 +41,15 @@ export function BulletEditor({
   // submitting не успевает отрендериться, и эффект фокуса сам не перезапустится.
   const [submittedTick, setSubmittedTick] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const typeRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!typeOpen) return;
-
-    function onPointerDown(e: PointerEvent) {
-      if (typeRef.current && !typeRef.current.contains(e.target as Node)) {
-        setTypeOpen(false);
-      }
-    }
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setTypeOpen(false);
-    }
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [typeOpen]);
+  const {
+    refs: { setReference, setFloating },
+    floatingStyles,
+  } = useFloatingMenu({
+    open: typeOpen,
+    onOpenChange: setTypeOpen,
+    placement: "bottom-start",
+    gap: 6,
+  });
 
   // Фокус при открытии и после отправки (пока идёт запрос, поле выключено).
   useEffect(() => {
@@ -116,9 +104,10 @@ export function BulletEditor({
         aria-label={inputLabel}
       />
       <div className="scribble-card__footer">
-        <div className="scribble-card__type" ref={typeRef}>
+        <div className="scribble-card__type">
           <button
             type="button"
+            ref={setReference}
             className="scribble-card__type-trigger"
             onClick={() => setTypeOpen((v) => !v)}
             disabled={submitting}
@@ -132,7 +121,13 @@ export function BulletEditor({
             {KIND_LABELS[kind]}
           </button>
           {typeOpen && (
-            <ul className="scribble__type-menu" role="listbox" aria-label="Тип записи">
+            <ul
+              ref={setFloating}
+              style={floatingStyles}
+              className="scribble__type-menu"
+              role="listbox"
+              aria-label="Тип записи"
+            >
               {KINDS.map((t) => {
                 const OptionMark = KIND_MARKS[t];
                 return (
